@@ -152,7 +152,8 @@ const ROT = { pendente: "Aguardando almoxarifado", validado: "Em separação", e
 let FILA = null, CAT = [], SEL = null, CAR = [], PEDS = {}, unsubs = {};
 
 function erro(t) { $("erro").hidden = false; $("erro").textContent = t; }
-$("btAlmoco").href = `../almoco_TESTE.html?t=${encodeURIComponent(TID)}&k=${encodeURIComponent(K)}&n=${encodeURIComponent(NOME)}`;
+const RAIZ = /\/almoxarifado\//i.test(location.pathname) ? "../" : "";   // v5: na subpasta (PC) sobe um nível; no GitHub o arquivo está na raiz
+$("btAlmoco").href = `${RAIZ}almoco_TESTE.html?t=${encodeURIComponent(TID)}&k=${encodeURIComponent(K)}&n=${encodeURIComponent(NOME)}`;
 if (!TID || !K) erro("Link inválido. Peça ao ADM o seu link pessoal.");
 else {
   $("ola").textContent = NOME ? "Olá, " + NOME : "";
@@ -389,7 +390,7 @@ function resumoDestino(p) {
 }
 
 // ---------------------------------------------------------------- catálogos (no teste abrem do computador: pasta Atendimentos\catalogos)
-const BASE_CAT = "../catalogos/";
+const BASE_CAT = RAIZ + "catalogos/";
 const CATALOGOS = [
   ["Still", "Still/Catalogo_FF_Still_FMX_FMX_1930_NG.pdf", "Still FMX NG (1930)", ["FMXNG", "1930"]],
   ["Still", "Still/Catalogo_FF_Still_FMX_FMX_2012_Rev_11.pdf", "Still FMX 2012", ["FMX"]],

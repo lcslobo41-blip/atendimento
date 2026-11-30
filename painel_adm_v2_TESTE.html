@@ -1351,7 +1351,7 @@ function refBox(s) {
 function cardSS(s, i, total) {
   const fin = s.status === "aguardando_financeiro";
   return `<article class="ss ${fin ? "fin" : ""} ${ehNova(s) ? "nova" : ""} ${nivelTempo(s) === 2 ? "atraso" : ""}" id="ss${esc(s.id)}">
-    <div class="r1">${fin ? "" : `<span class="ord">${i + 1}</span>`}<span class="ssn">SS ${fmt(s.numero)}</span><span class="emp" title="${esc(s.cliente)}">${esc(s.cliente)}</span>
+    <div class="r1">${fin ? "" : `<span class="ord">${i + 1}</span>`}<span class="ssn">SS ${fmt(s.numero)}</span>${s.ss_pai ? `<span class="chip" style="background:#FFF4D6;border:1px solid #F2B705;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700">R${s.retorno_n || 1} · filha da SS ${fmt(s.ss_pai)}${s.ss_origem && s.ss_origem !== s.ss_pai ? " · original " + fmt(s.ss_origem) : ""}</span>` : ""}<span class="emp" title="${esc(s.cliente)}">${esc(s.cliente)}</span>
       ${fin ? "" : `<span class="mv"><button data-up="${esc(s.id)}" aria-label="Subir prioridade" ${i === 0 ? "disabled" : ""}>▲</button><button data-dn="${esc(s.id)}" aria-label="Descer prioridade" ${i === total - 1 ? "disabled" : ""}>▼</button></span>`}</div>
     ${chips(s)}
     <div class="rel">${esc(s.descricao)}</div>
@@ -1373,12 +1373,32 @@ function tagsDoCliente(s, eSS) {
   if (s.tag && s.tag !== "NI00" && !T.includes(String(s.tag).toUpperCase().trim())) T.unshift(String(s.tag).toUpperCase().trim());
   return T.slice(0, 5);
 }
+const HISTC = {};
+async function historicoTag(tag, atual) {   // v3: 2 SS anteriores do mesmo equipamento (o app do técnico não lê a coleção ss)
+  const t = String(tag || "").toUpperCase().trim(); if (!t || t === "NI00") return [];
+  const key = t + "|" + atual, c = HISTC[key]; if (c && Date.now() - c.t < 300000) return c.v;
+  let v = c ? c.v : [];
+  try {
+    const q = await getDocs(query(collection(db, "ss"), where("tag", "==", tag))), L = [];
+    q.forEach(d => L.push({ id: d.id, ...d.data() }));
+    const ant = L.filter(x => (x.numero || Number(x.id)) < atual && x.status !== "cancelada").sort((a, b) => (b.numero || 0) - (a.numero || 0)).slice(0, 2);
+    v = [];
+    for (const x of ant) {
+      let e = {}; try { const d = await getDoc(doc(db, "execucao_ss", String(x.numero))); if (d.exists()) e = d.data(); } catch (er) { }
+      const iso = z => !z ? "" : z.toDate ? z.toDate().toISOString() : String(z);
+      v.push({ numero: x.numero, em: String((x.etapas || {}).recebida || ""), tipo: x.tipo || "", categoria: x.categoria || "", status: x.status || "", descricao: String(x.descricao || "").slice(0, 400),
+        tecnico: e.tecnico_nome || "", inicio: iso(e.inicio), fim: iso(e.fim_em), pendencia: e.pendencia ? (e.pendencia_texto || "Sim") : "", parado: !!e.parado,
+        horimetros: (e.horimetros || []).map(h => `${h.tag}: ${h.nao_lido ? "não lido" : h.horas + " h"}`).join(" · ") });
+    }
+  } catch (er) { console.warn("histórico", er); }
+  HISTC[key] = { t: Date.now(), v }; return v;
+}
 async function espelharFila() {
   if (!S.user || !S.eq.length) return;
   const EQM = {}; S.eq.forEach(e => { const k = normTag(e.tag); if (k) EQM[k] = e; });
   for (const t of S.tec) {
     if (!t.chave_almoco) continue;
-    const ss = doTec(t.id).map(s => { const e = EQM[normTag(s.tag)] || {}; return { numero: s.numero || Number(s.id), cliente: s.cliente || "", equipamento: s.equipamento || "", tag: s.tag || "", status: s.status, chegou_em: String((s.etapas || {}).chegou || ""), pedido: s.pedido || "", marca: e.marca || "", modelo: e.modelo || "", serie: e.serie || "", tags_cliente: tagsDoCliente(s, e) }; });
+    const ss = await Promise.all(doTec(t.id).map(async s => { const e = EQM[normTag(s.tag)] || {}; return { numero: s.numero || Number(s.id), cliente: s.cliente || "", equipamento: s.equipamento || "", tag: s.tag || "", status: s.status, chegou_em: String((s.etapas || {}).chegou || ""), pedido: s.pedido || "", marca: e.marca || "", modelo: e.modelo || "", serie: e.serie || "", tags_cliente: tagsDoCliente(s, e), contato_nome: s.contato_nome || "", contato_celular: s.contato_celular || "", contato_email: s.contato_email || "", origem: s.origem || "", categoria: s.categoria || "", ss_origem: s.ss_origem || 0, ss_pai: s.ss_pai || 0, retorno_n: s.retorno_n || 0, historico: await historicoTag(s.tag, s.numero || Number(s.id)) }; }));
     const dados = { tecnico_id: t.id, nome: t.nome || "", ss };
     const k = JSON.stringify(dados);
     if (ULTF[t.id] === k) continue;
