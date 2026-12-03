@@ -879,7 +879,7 @@ function copiar(txt, avisar = true) {
 function linkApp(t) {
   if (!t.chave_almoco) return "";
   const base = "https://lcslobo41-blip.github.io/atendimento/";
-  return `${base}pecas_tecnico_v4_TESTE.html?t=${encodeURIComponent(t.id)}&k=${encodeURIComponent(t.chave_almoco)}&n=${encodeURIComponent((t.nome || "").split(" ")[0])}`;
+  return `${base}pecas_tecnico_v5_TESTE.html?t=${encodeURIComponent(t.id)}&k=${encodeURIComponent(t.chave_almoco)}&n=${encodeURIComponent((t.nome || "").split(" ")[0])}`;
 }
 async function gerarLinkApp(tid) {
   const t = S.tec.find(x => x.id === tid); if (!t) return;
