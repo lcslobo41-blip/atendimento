@@ -177,7 +177,7 @@ dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
 
 </head>
 <body>
-<p class="proto">AMBIENTE DE TESTE · v36 · a SS é aberta no sistema novo (nº 200.000.000), sem Sismetro</p>
+<p class="proto">AMBIENTE DE TESTE · v37 · a SS é aberta no sistema novo (nº 200.000.000), sem Sismetro</p>
 <div class="device">
   <header class="top">
     <div class="row">
@@ -232,6 +232,13 @@ const ICON = {
 // ---------------------------------------------------------------- v25: nuvem (Google Apps Script)
 const API = 'https://script.google.com/macros/s/AKfycby-4TprXJgw1HpQZ0F5Qvgy7kdT0G9QqZ2wJRATFL3vZsctJomjxKTZNK6Zoy3O2Fmu/exec';                 // preenchido por gerar_site_v25_TESTE.py
 const QR_TAG = (new URLSearchParams(location.search).get('tag') || '').toUpperCase().replace(/[^A-Z0-9\-]/g, '').slice(0, 12);
+// v37: o QR Code (na empilhadeira) traz a TAG dela e o cliente (?tag=M148&cli=Nome%20do%20Cliente). O cliente ainda informa QUAIS equipamentos precisam de atendimento.
+const _QP = new URLSearchParams(location.search);
+const QR_CLI = (_QP.get('cli') || '').replace(/[<>"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+// lista dos equipamentos do cliente no QR: eq=M148:EMP,B33:BAT,C06:CAR (TAG:tipo) – o cliente só marca qual precisa de atendimento
+const QR_LISTA = (_QP.get('eq') || '').split(',').map(x => x.split(':')).map(([t, k]) => ({tag: String(t || '').toUpperCase().replace(/[^A-Z0-9\-]/g, '').slice(0, 12), tipo: String(k || '').toUpperCase()}))
+  .filter(x => x.tag && ['EMP','BAT','CAR','CRB'].includes(x.tipo)).slice(0, 12);
+const QR_PRONTO = !!(QR_CLI && (QR_TAG || QR_LISTA.length));   // QR completo: pula "Locação/Próprio", a empresa e a TAG da empilhadeira
 async function apiGet(api, q){
   const u = API + '?api=' + api + Object.entries(q || {}).map(([k, v]) => '&' + k + '=' + encodeURIComponent(v || '')).join('');
   const r = await fetch(u); return r.json();
@@ -286,18 +293,18 @@ function progresso(id){
   return {dados: 86, revisao: 94}[id] ?? 100;
 }
 function go(id, push = true){
-  if (id === '__fluxo') id = S.fluxo === 'or' ? 'orc' : 'origem';
+  if (id === '__fluxo') { if (S.fluxo === 'or') id = 'orc'; else if (QR_PRONTO) { iniciarPorQR(); return; } else id = 'origem'; }
   if (id === '__cat') { if (eqAtual() === 'EMP') id = 'cat'; else { S.cat = ''; id = 'relato'; } }   // v17: só empilhadeira
   if (id === '__proxItem') {
     salvarItem();
     if (S.editando) { S.editando = false; render('revisao'); return; }   // v31: correção feita na revisão -> volta para a revisão
-    if (S.k < S.equips.length - 1) { if (push && app.dataset.cur) hist.push({id: app.dataset.cur, k: S.k}); S.k++; carregarItem(S.k); render('ident'); return; }
-    id = 'dados';
+    if (S.k < S.equips.length - 1) { if (push && app.dataset.cur) hist.push({id: app.dataset.cur, k: S.k}); S.k++; carregarItem(S.k); render(QR_LISTA.length && !S.qrManual ? 'parado' : 'ident'); return; }
+    id = precisaEmpresa() ? 'dados' : 'revisao';
   }
   if (push && app.dataset.cur) hist.push({id: app.dataset.cur, k: S.k});
   render(id);
 }
-const CHAVE = 'ff_atend_v36', VALIDADE = 20 * 60 * 1000;   // v28: só a mesma aba, até 20 min (recarga da câmera)
+const CHAVE = 'ff_atend_v37', VALIDADE = 20 * 60 * 1000;   // v28: só a mesma aba, até 20 min (recarga da câmera)
 let RECARREGOU = false;
 function midiaLeve(m){ return {lid:m.lid, tipo:m.tipo, nome:m.nome, seg:m.seg, status:'ok', pct:100, tent:0, mid:m.mid}; }
 function salvarEstado(){
@@ -363,6 +370,13 @@ app.addEventListener('click', e => {
   }
   const th = e.target.closest('.mth.erro');
   if (th) { const x = S.midias.find(x => x.lid == th.dataset.lid); if (x) reenviar(x); return; }
+  const q = e.target.closest('.optq');
+  if (q) {
+    const t = q.dataset.q; S.qrSel = S.qrSel || []; const i = S.qrSel.indexOf(t);
+    if (i >= 0) S.qrSel.splice(i, 1); else S.qrSel.push(t);
+    q.classList.toggle('sel', i < 0); q.setAttribute('aria-pressed', i < 0);
+    document.getElementById('err').textContent = ''; return;
+  }
   const m = e.target.closest('.optm');
   if (m) {
     const v = m.dataset.v, i = S.equips.indexOf(v);
@@ -523,16 +537,18 @@ async function escolherArquivos(lista){
 // ---------------------------------------------------------------- telas
 const TELAS = {
   inicio: () => { const c = campanha(); return `
-    <div class="olabox"><p class="ola">${saudacao()}! <span>Seja bem-vindo(a) à FF Logística.</span></p>${operador(c)}</div>
+    <div class="olabox"><p class="ola">${saudacao()}! <span>${QR_PRONTO ? 'Seja bem-vindo(a), ' + esc(QR_CLI) + '.' : 'Seja bem-vindo(a) à FF Logística.'}</span></p>${operador(c)}</div>
     ${campanhaHtml(c)}
     <h1>Seu equipamento parou ou está apresentando problemas?</h1>
     <p class="lead">Nós cuidamos disso. Em poucos passos você registra a solicitação e já recebe o número da SS (Solicitação de Serviço).</p>
-    <p style="font-weight:600">Como podemos chamar você?</p>
+    <p style="font-weight:600">Seus dados para contato</p>
     <div class="fields">
       ${campo('nome','Seu nome','text','autocomplete="name"')}
+      ${campo('cel','Celular / WhatsApp','tel','inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999"')}
+      ${campo('email','E-mail','email','autocomplete="email" placeholder="Para receber a cópia da SS"')}
     </div>
     <p class="err" id="err"></p>
-    <div class="cta"><button class="btn" style="background:${c.cor};color:${c.tinta}${c.borda ? ';box-shadow:inset 0 0 0 2px ' + c.borda : ''}" onclick="if(validar(['nome'])){S.nome=nomeProprio(S.nome);go('ajuda')}">Iniciar atendimento</button>
+    <div class="cta"><button class="btn" style="background:${c.cor};color:${c.tinta}${c.borda ? ';box-shadow:inset 0 0 0 2px ' + c.borda : ''}" onclick="inicioOk()">Iniciar atendimento</button>
     <p class="hint" style="text-align:center">Tenha à mão a TAG do equipamento (nº da frota FF). Se puder, encaminhe foto(s) e um vídeo de até 30 segundos para agilizarmos a manutenção.</p></div>`; },
 
   ajuda: () => `
@@ -546,8 +562,6 @@ const TELAS = {
     <p class="lead">Quanto mais detalhes, mais certeira será a nossa proposta. Retornamos em até 24 horas.</p>
     <div class="fields">
       ${campo('empresa','Empresa','text','autocomplete="organization"')}
-      ${campo('cel','WhatsApp','tel','inputmode="tel" placeholder="(21) 99999-9999"')}
-      ${campo('email','E-mail','email','autocomplete="email"',false)}
       ${campo('necessidade','O que você precisa?','area','placeholder="Ex.: locação de 2 empilhadeiras elétricas por 6 meses"')}
     </div>
     <p class="err" id="err"></p>
@@ -567,7 +581,13 @@ const TELAS = {
     <h2>O equipamento é…</h2>
     ${opcoes('origem', [['LOC','rent','Locação FF Logística','Alugado com a gente'],['PROP','own','Próprio','Da sua empresa']], 'equip')}`,
 
-  equip: () => `
+  equip: () => (QR_LISTA.length && !S.qrManual) ? `
+    <p class="step">Atendimento técnico</p>
+    <h2>Qual equipamento precisa de atendimento?</h2>
+    <p class="lead">Estes são os equipamentos da FF Logística em ${esc(QR_CLI)}. Marque um ou mais. Para cada um abrimos uma SS (Solicitação de Serviço).</p>
+    <div class="opts">${QR_LISTA.map(q => `<button class="opt optq ${(S.qrSel || []).includes(q.tag) ? 'sel' : ''}" data-q="${q.tag}" aria-pressed="${(S.qrSel || []).includes(q.tag)}">${ICON[{EMP:'fork',BAT:'battery',CAR:'charger',CRB:'cart'}[q.tipo]]}<span>${ROT[q.tipo]}<small>TAG ${esc(q.tag)}</small></span></button>`).join('')}</div>
+    <p class="err" id="err"></p>
+    <div class="cta"><button class="btn" id="eqOk">Continuar</button><button class="btn ghost" onclick="S.qrManual=true;render('equip')">O equipamento não está na lista</button></div>` : `
     <p class="step">Atendimento técnico</p>
     <h2>Quais equipamentos precisam de atendimento?</h2>
     <p class="lead">Marque um ou mais. Para cada equipamento abrimos uma SS (Solicitação de Serviço).</p>
@@ -677,11 +697,9 @@ const TELAS = {
 
   dados: () => `
     <p class="step">Contato</p>
-    <h2>${primeiro(S.nome)}, falta pouco. Como falamos com você?</h2>
+    <h2>${primeiro(S.nome)}, falta pouco. Qual é a sua empresa?</h2>
     <div class="fields">
-      ${precisaEmpresa() ? campo('empresa','Empresa','text','autocomplete="organization"') : ''}
-      ${campo('cel','Celular / WhatsApp','tel','inputmode="tel" placeholder="(21) 99999-9999"')}
-      ${campo('email','E-mail','email','autocomplete="email" placeholder="Para receber o resumo"',false)}
+      ${campo('empresa','Empresa','text','autocomplete="organization"')}
     </div>
     <p class="err" id="err"></p>
     <div class="cta"><button class="btn" onclick="dadosOk(this)">Revisar</button></div>`,
@@ -915,7 +933,21 @@ function corrigirItem(i){
   hist.push({id: 'revisao', k: S.k});
   S.editando = true; S.k = i; carregarItem(i); render('ident');
 }
-function corrigirContato(){ hist.push({id: 'revisao', k: S.k}); S.editando = false; S.emp_ok_nome = ''; render('dados'); }
+function corrigirContato(){ hist.push({id: 'revisao', k: S.k}); S.editando = false; S.emp_ok_nome = ''; S.editContato = true; render('inicio'); }
+function inicioOk(){   // v37: nome, celular e e-mail obrigatórios na 1ª tela
+  if (!validar(['nome','cel','email'])) return;
+  const err = document.getElementById('err');
+  if (S.cel.replace(/\D/g, '').length < 10) { err.textContent = 'Informe o celular com DDD.'; document.getElementById('cel').focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email)) { err.textContent = 'Informe um e-mail válido.'; document.getElementById('email').focus(); return; }
+  S.nome = nomeProprio(S.nome);
+  if (S.editContato) { S.editContato = false; render(precisaEmpresa() ? 'dados' : 'revisao'); return; }
+  go('ajuda');
+}
+function iniciarPorQR(){   // v37: QR completo – equipamento, TAG e cliente já conhecidos
+  hist.push({id: app.dataset.cur, k: S.k});
+  S.origem = 'LOC'; S.empresa = QR_CLI; S.qrManual = false; S.qrSel = QR_TAG ? [QR_TAG] : []; S.equips = []; S.itens = [];
+  render('equip');
+}
 // v33: campanhas de saúde do mês (faixa na tela inicial + fita do topo + botão) – teste: ?mes=1..12
 const CAMPANHAS = [
   {nome:'Janeiro Branco', cor:'#FFFFFF', claro:'#F4F6F8', tinta:'#1B2A3A', borda:'#9AA5B1', msg:'Cuide da sua saúde mental. Converse, descanse e peça ajuda quando precisar.'},
@@ -989,6 +1021,7 @@ async function identLoc(){
   if (!S.tag && !S.serie) {
     if (eqAtual() === 'CRB') { S.cli_sis = ''; S.cli_conf = ''; S.tag_nf = ''; go('parado'); return; }   // v17: carrinho sem TAG segue (SS no NI00)
     document.getElementById('err').textContent = 'Informe a TAG (nº da frota FF) ou o nº de série.'; document.getElementById('tag').focus(); return; }
+  if (QR_PRONTO && !S.qrManual) { S.cli_sis = QR_CLI; S.cli_conf = 'SIM'; S.tag_nf = ''; go('parado'); return; }   // v37: cliente veio do QR Code
   // v16: busca a empresa do equipamento no cadastro (Sismetro) e pede confirmação
   const btn = document.querySelector('.cta .btn'); if (btn) { btn.disabled = true; btn.textContent = 'Localizando…'; }
   let nome = '', existe = true;
@@ -1014,8 +1047,7 @@ function tagCorrigir(){ if (hist.length) { const h = hist.pop(); S.k = h.k; rend
 function tagSeguir(){ S.tagnf_ok = S.tag + '|' + S.serie; identLoc(); }   // v21: segue -> SS no NI00 + alerta ao ADM
 // v22: empresa digitada -> confere no cadastro; sugestão (1, só se muito parecida); se insistir, alerta ao ADM
 async function dadosOk(btn){
-  if (!validar(precisaEmpresa() ? ['empresa','cel'] : ['cel'])) return;
-  ler(['email']);
+  if (!validar(['empresa'])) return;
   S.empresa = nomeEmpresa(S.empresa);   // v30
   S.emp_check = '';
   if (!precisaEmpresa()) { go('revisao'); return; }
@@ -1132,21 +1164,28 @@ async function enviarItens(){
 }
 
 const AFTER = {
-  orc(){ mascaraCel(document.getElementById('cel'));
-    document.getElementById('enviarOrc').onclick = e => { if (validar(['empresa','cel','necessidade'])){ ler(['email']); S.empresa = nomeEmpresa(S.empresa); S.nome = nomeProprio(S.nome); e.target.disabled = true; e.target.textContent = 'Enviando…';
+  inicio(){ mascaraCel(document.getElementById('cel')); },
+  orc(){
+    document.getElementById('enviarOrc').onclick = e => { if (validar(['empresa','necessidade'])){ S.empresa = nomeEmpresa(S.empresa); S.nome = nomeProprio(S.nome); e.target.disabled = true; e.target.textContent = 'Enviando…';
       apiPost('orcamento', {dados: {nome:S.nome, empresa:S.empresa, cel:S.cel, email:S.email, necessidade:S.necessidade}})
         .then(j => { if (!j.ok) throw new Error(j.erro); _prot = j.protocolo; go('fimorc'); })
         .catch(() => { e.target.disabled = false; e.target.textContent = 'Enviar pedido'; document.getElementById('err').textContent = 'Não conseguimos enviar agora. Verifique sua conexão e tente novamente.'; });
     } }; },
   equip(){
     document.getElementById('eqOk').onclick = () => {
+      if (QR_LISTA.length && !S.qrManual) {   // v37: escolhe na lista do cliente (TAG já conhecida)
+        const sel = QR_LISTA.filter(q => (S.qrSel || []).includes(q.tag)).sort((a, b) => ORDEM_EQ.indexOf(a.tipo) - ORDEM_EQ.indexOf(b.tipo));
+        if (!sel.length) { document.getElementById('err').textContent = 'Marque pelo menos um equipamento.'; return; }
+        S.equips = sel.map(q => q.tipo); S.itens = sel.map(q => Object.assign(itemVazio(), {tag: q.tag, cli_sis: QR_CLI, cli_conf: 'SIM'}));
+        S.k = 0; carregarItem(0); go('parado'); return;
+      }
       if (!S.equips.length) { document.getElementById('err').textContent = 'Marque pelo menos um equipamento.'; return; }
       S.itens = S.itens.slice(0, S.equips.length); S.k = 0; carregarItem(0);
-      if (QR_TAG && S.origem === 'LOC' && !S.tag && !(S.itens[0] && S.itens[0].tag)) S.tag = QR_TAG;   // v25: veio do QR Code
+      if (QR_TAG && S.origem === 'LOC' && S.equips[0] === 'EMP' && !S.tag && !(S.itens[0] && S.itens[0].tag)) S.tag = QR_TAG;   // a TAG do QR é só da empilhadeira   // v25: veio do QR Code
       go('ident');
     };
   },
-  dados(){ mascaraCel(document.getElementById('cel')); },
+  dados(){},
   relato(){
     document.querySelectorAll('.fmid').forEach(inp => {
       inp.addEventListener('click', () => { ler(['relato']); salvarEstado(); });   // v26: guarda tudo antes de abrir câmera/galeria
