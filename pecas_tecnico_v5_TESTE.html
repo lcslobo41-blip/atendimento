@@ -103,6 +103,8 @@ select{font:inherit;width:100%;padding:10px;border:1.5px solid var(--ln);border-
     <div id="lSS" class="mut">Carregando…</div>
   </div>
 
+  <div id="cHist"></div>
+
   <div class="card" id="cPed" hidden>
     <h2>Pedir peças · SS <span id="ssSel" class="mono"></span></h2>
     <input id="busca" placeholder="Código ou nome da peça (Enter adiciona)" autocomplete="off">
@@ -190,7 +192,7 @@ function renderSS() {
 document.addEventListener("click", ev => {
   if (ev.target.closest("[data-mnt]")) return;
   const s = ev.target.closest("[data-ss]");
-  if (s) { SEL = (FILA.ss || []).find(x => String(x.numero) === s.dataset.ss); CAR = []; $("cPed").hidden = false; $("ssSel").textContent = fmtSS(SEL.numero); renderSS(); renderCar(); sugerirCatalogo(SEL); $("busca").focus(); return; }
+  if (s) { SEL = (FILA.ss || []).find(x => String(x.numero) === s.dataset.ss); CAR = []; $("cPed").hidden = false; $("ssSel").textContent = fmtSS(SEL.numero); $("cHist").innerHTML = histHtml(SEL, true); renderSS(); renderCar(); sugerirCatalogo(SEL); $("busca").focus(); return; }
   const r = ev.target.closest("[data-add]");
   if (r) { adicionar(r.dataset.add); return; }
   const mn = ev.target.closest("[data-menos]"), ma = ev.target.closest("[data-mais]");
@@ -678,11 +680,27 @@ function telaMnt() {
   if ($("mnIni")) $("mnIni").onclick = ev => iniciarMnt(ev.target);
   if (e && !e.fim_em) montarFim(emp0(), ant);
 }
-function histHtml() {
-  const H = (MN && MN.historico) || [];
-  if (!H.length) return "";
-  return `<div class="card"><details><summary style="font-weight:700;cursor:pointer">📋 Histórico do equipamento (${H.length} SS anterior${H.length > 1 ? "es" : ""})</summary>${H.map(x => `<div style="border-top:1px solid var(--ln);margin-top:8px;padding-top:8px"><b>SS ${fmtSS(x.numero)}</b> · ${hBR(x.em)} · ${esc(x.tipo)}${x.categoria ? " · " + esc(x.categoria) : ""}<div>${esc(x.descricao)}</div>${x.tecnico ? `<div class="mut">Técnico: ${esc(x.tecnico)}${x.fim ? " · finalizada " + hBR(x.fim) : ""}</div>` : ""}${x.horimetros ? `<div class="mut">Horímetro: ${esc(x.horimetros)}</div>` : ""}${x.pendencia ? `<div class="erro">Pendência: ${esc(x.pendencia)}</div>` : ""}${x.parado ? `<div class="mut">Equipamento ficou parado.</div>` : ""}</div>`).join("")}</details></div>`;
+let HF = { num: null, val: null }, HSS = null;
+const catK = c => { const n = norm(String(c || "")); return n.startsWith("EL") ? "e" : n.startsWith("HI") ? "h" : n.startsWith("ME") ? "m" : ""; };
+function histHtml(ss, aberto) {
+  const S = ss || MN; HSS = S;
+  const todas = ((S && S.historico) || []).slice().sort((a, b) => Number(b.numero) - Number(a.numero));
+  if (!todas.length) return "";
+  if (HF.num !== S.numero) HF = { num: S.numero, val: catK(S.categoria) || "t" };
+  const f = HF.val, H = f === "t" ? todas : todas.filter(x => catK(x.categoria) === f);
+  const nc = k => todas.filter(x => catK(x.categoria) === k).length;
+  const chip = (k, t, n) => `<button type="button" data-hf="${k}" style="padding:6px 10px;border-radius:99px;border:1px solid var(--ln);font-weight:700;${f === k ? "background:#0B3D7A;color:#fff" : "background:#fff"}">${t} (${n})</button>`;
+  const um = x => `<div style="border-top:1px solid var(--ln);margin-top:8px;padding-top:8px"><b>SS ${fmtSS(x.numero)}</b> · ${hBR(x.em)} · ${esc(x.tipo)}${x.categoria ? " · " + esc(x.categoria) : ""}<div>${esc(x.descricao)}</div>${x.tecnico ? `<div class="mut">Técnico: ${esc(x.tecnico)}${x.fim ? " · finalizada " + hBR(x.fim) : ""}</div>` : ""}${x.horimetros ? `<div class="mut">Horímetro: ${esc(x.horimetros)}</div>` : ""}${x.pendencia ? `<div class="erro">Pendência: ${esc(x.pendencia)}</div>` : ""}${x.parado ? `<div class="mut">Equipamento ficou parado.</div>` : ""}</div>`;
+  const resto = H.slice(2);
+  return `<div class="card" data-hwrap><details${aberto ? " open" : ""}><summary style="font-weight:700;cursor:pointer">📋 Histórico do equipamento (${todas.length} SS anterior${todas.length > 1 ? "es" : ""})</summary>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${chip("e", "Elétrica", nc("e"))}${chip("h", "Hidráulica", nc("h"))}${chip("m", "Mecânica", nc("m"))}${chip("t", "Todas", todas.length)}</div>
+    ${H.length ? H.slice(0, 2).map(um).join("") : `<div class="mut" style="margin-top:8px">Nenhuma SS anterior dessa categoria.</div>`}${resto.length ? `<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Ver mais ${resto.length} anterior${resto.length > 1 ? "es" : ""}</summary>${resto.map(um).join("")}</details>` : ""}</details></div>`;
 }
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-hf]"); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation(); HF.val = b.dataset.hf;
+  const w = b.closest("[data-hwrap]"); if (w && HSS) { const t = document.createElement("div"); t.innerHTML = histHtml(HSS, true); w.replaceWith(t.firstElementChild); }
+}, true);
 const emp0 = () => /empilhadeira/i.test(MN.equipamento || "");
 function hlHtml(i, tag, fixa) {
   return `<div class="hl" data-hl="${i}"><div style="display:flex;gap:6px"><input data-ht placeholder="TAG" value="${esc(tag)}" ${fixa ? "readonly" : ""} style="text-transform:uppercase;width:42%"><input data-hh inputmode="decimal" placeholder="Horímetro (h)"></div>
