@@ -1,0 +1,1281 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Atendimento FF Logística</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: um "aparelho" de 420px centralizado; uma pergunta por tela, faixa de segurança no topo, ticket de SS no final */
+:root{
+  --bg:#E7EAEE; --surface:#FFFFFF; --field:#F3F5F7; --ink:#15202B; --muted:#5E6B78; --line:#D3D9DF;
+  --brand:#1B2A3A; --safety:#F2B705; --safety-ink:#1B2A3A; --ok:#2E7D4F; --focus:#2D6FB0;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E151C; --surface:#17212B; --field:#1F2B37; --ink:#E8EDF2; --muted:#9AA8B5; --line:#2C3A47;
+  --brand:#0B1219; --safety:#F2B705; --safety-ink:#14202B; --ok:#4FB27A; --focus:#6FA8DC; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E151C; --surface:#17212B; --field:#1F2B37; --ink:#E8EDF2; --muted:#9AA8B5; --line:#2C3A47;
+  --brand:#0B1219; --safety:#F2B705; --safety-ink:#14202B; --ok:#4FB27A; --focus:#6FA8DC; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding-inline:16px;padding-block:20px 40px}
+.device{max-width:420px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-height:640px;display:flex;flex-direction:column}
+.proto{max-width:420px;margin:0 auto 10px;font-size:12px;color:var(--muted);text-align:center}
+
+/* topo */
+.top{background:var(--brand);color:#fff;padding:14px 18px 0}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font:800 22px/1 var(--display);letter-spacing:.02em}
+.logo span{color:var(--safety)}
+.back{background:none;border:0;color:#fff;font:600 14px var(--body);cursor:pointer;padding:6px 0;opacity:.85}
+.back[hidden]{display:none}
+.stripe{height:10px;margin:12px -18px 0;background:repeating-linear-gradient(-45deg,var(--safety) 0 12px,var(--brand) 12px 24px)}
+.olabox{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.olabox svg{flex:0 0 92px;height:104px}
+.ola{font:700 22px var(--display);margin:0;line-height:1.2}
+.ola span{display:block;font:500 16px var(--body, inherit);color:var(--muted, #5B6670);margin-top:2px}
+.camp{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:12px 14px;margin:0 0 16px;border:1px solid transparent}
+.camp svg{flex:0 0 28px;height:36px}
+.camp b{display:block;font-size:15px;margin-bottom:2px}
+.camp p{margin:0;font-size:14px;line-height:1.35}
+.camp .dica{margin-top:6px;font-weight:600}
+.stripe.ok{background:repeating-linear-gradient(-45deg,#2E9E5B 0 12px,#BFE8CD 12px 24px)}   /* v30: SS aberta */
+.stripe.pend{background:repeating-linear-gradient(-45deg,#F2B705 0 12px,#FFE79A 12px 24px)}   /* v30: em confirmação */
+.progress{height:4px;background:var(--line)}
+.progress i{display:block;height:100%;width:0;background:var(--safety);transition:width .35s ease}
+
+/* telas */
+main{flex:1;padding:22px 20px 24px;display:flex;flex-direction:column}
+.screen{display:flex;flex-direction:column;gap:14px;flex:1;animation:in .3s ease}
+@keyframes in{from{opacity:.4;transform:translateX(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.screen{animation:none}.progress i{transition:none}}
+.step{font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 34px/1.05 var(--display);margin:0;text-wrap:balance}
+h2{font:700 27px/1.1 var(--display);margin:0;text-wrap:balance}
+p{margin:0}
+.lead{color:var(--muted);font-size:16px}
+
+/* opções */
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--field);border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;color:var(--ink);font:600 17px var(--body);transition:border-color .15s, transform .1s}
+.opts.two .opt{flex-direction:column;align-items:flex-start;gap:8px}
+.opt:hover{border-color:var(--safety)}
+.opt:active{transform:scale(.98)}
+.opt small{display:block;font:400 14px/1.35 var(--body);color:var(--muted);margin-top:2px}
+.opt svg{flex:none;width:40px;height:40px}
+.opt .ico{stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.opt .ico .fill{fill:var(--safety);stroke:none}
+.opt.sel{border-color:var(--safety);background:color-mix(in srgb,var(--safety) 14%,var(--field))}
+
+/* campos */
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.req{color:#C8372D}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.fields{display:grid;gap:12px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.err{font-size:13px;color:#C8372D;min-height:1em}
+
+/* placa TAG */
+.tagplate{display:flex;align-items:center;gap:12px;background:var(--field);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.plate{flex:none;font:500 15px var(--mono);background:#fff;color:#15202B;border:2px solid #15202B;border-radius:4px;padding:3px 8px;letter-spacing:.06em}
+
+/* fotos */
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;color:var(--muted);font-size:14px}
+.drop strong{color:var(--ink)}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mb{display:flex;align-items:center;gap:8px;margin:0;background:var(--field);border:2px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;font:600 15px var(--body);color:var(--ink)}
+.mb:active{border-color:var(--safety)}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.thumbs img,.thumbs video{aspect-ratio:1;object-fit:cover;border-radius:8px;width:100%;background:var(--brand)}
+.mth{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--brand)}
+.mth img,.mth video{width:100%;height:100%;object-fit:cover;display:block}
+.mth .ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:28px}
+.mth .tg{position:absolute;left:4px;top:4px;font:600 11px var(--body);background:var(--brand);color:#fff;border-radius:4px;padding:1px 5px}
+.mth .tg:empty{display:none}
+.mth .st{position:absolute;left:0;right:0;bottom:0;font:600 11px var(--body);text-align:center;padding:3px 2px;background:rgba(21,32,43,.78);color:#fff}
+.mth.ok .st{background:#1E7D45}
+.mth.erro{cursor:pointer;outline:2px solid #C0392B}
+.mth.erro .st{background:#C0392B}
+.mth .rm{position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font:700 14px/22px var(--body);cursor:pointer;padding:0}
+
+/* botões */
+.cta{margin-top:auto;display:grid;gap:10px;padding-top:10px}
+.btn{width:100%;font:700 19px var(--display);letter-spacing:.04em;text-transform:uppercase;border:0;border-radius:10px;padding:15px;cursor:pointer;background:var(--safety);color:var(--safety-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-size:16px}
+.btn:disabled{opacity:.55;cursor:default}
+
+/* revisão */
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+dt{color:var(--muted)}
+dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.box{background:var(--field);border-radius:12px;padding:14px}
+
+/* processando */
+.proc{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;flex:1;justify-content:center}
+/* animação: bateria carregando (vista lateral) */
+.charge{width:100%;max-width:340px;height:auto;display:block}
+.charge .wl{fill:#F6F7F9}.charge .wb{fill:#0C427E}.charge .fl{fill:#E4E8EC}
+.charge .qd{fill:none;stroke:#D9DEE3;stroke-width:1}
+.charge .sh{fill:#15202B;opacity:.08}
+.charge .stc{font:800 1px "Barlow Condensed","Arial Narrow",Arial,sans-serif;fill:#1D232A;letter-spacing:.05em}
+.charge .cab{stroke:#1B1F24;stroke-width:3.2;fill:none;stroke-linecap:round}
+.charge .flow{stroke:#F2B705;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-dasharray:3 7;animation:flow .8s linear infinite}
+.charge .bolt{fill:#F2B705;animation:led 1.4s ease-in-out infinite}
+.charge .cell{opacity:.12;fill:#D64545;animation:cor 5s linear infinite}
+.charge .k1{animation-name:cor,s1}.charge .k2{animation-name:cor,s2}.charge .k3{animation-name:cor,s3}.charge .k4{animation-name:cor,s4}.charge .k5{animation-name:cor,s5}
+@keyframes cor{0%,18%{fill:#E04848}38%,58%{fill:#F2B705}76%,100%{fill:#3FB26A}}
+@keyframes s1{0%,2%{opacity:.12}5%,94%{opacity:1}100%{opacity:.12}}
+@keyframes s2{0%,19%{opacity:.12}22%,94%{opacity:1}100%{opacity:.12}}
+@keyframes s3{0%,37%{opacity:.12}40%,94%{opacity:1}100%{opacity:.12}}
+@keyframes s4{0%,55%{opacity:.12}58%,94%{opacity:1}100%{opacity:.12}}
+@keyframes s5{0%,73%{opacity:.12}76%,94%{opacity:1}100%{opacity:.12}}
+@keyframes flow{to{stroke-dashoffset:-20}}
+@keyframes led{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.charge .flow,.charge .bolt{animation-duration:4s}.charge .cell{animation-duration:10s}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px;text-align:left;font-size:15px}
+.checks li{color:var(--muted);display:flex;gap:8px;align-items:center}
+.checks li.done{color:var(--ink)}
+.checks li::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none}
+.checks li.done::before{background:var(--ok);border-color:var(--ok)}
+.checks li.ativo:not(.done){color:var(--ink);font-weight:600}
+.checks li.ativo:not(.done)::before{border-color:var(--safety);border-top-color:transparent;animation:spin 1s linear infinite}
+
+/* ticket */
+.ticket{border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.ticket .stripe{margin:0}
+.ticket .in{padding:16px}
+.ssno{font:800 40px/1 var(--display);letter-spacing:.02em}
+.ssno small{display:block;font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.copy{background:none;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font:600 13px var(--body);color:var(--ink);cursor:pointer}
+.thanks{font-size:15px;color:var(--muted)}
+.ex{font-size:11px;color:var(--muted);font-style:italic}
+
+/* v24: falar com um atendente */
+.humano{padding:4px 20px 18px;text-align:center}
+.humano button{background:none;border:0;color:var(--muted);font:600 14px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
+.humano button:hover{color:var(--ink)}
+.sheet{position:fixed;inset:0;background:rgba(10,18,26,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
+.sheet .pn{background:var(--surface);color:var(--ink);width:100%;max-width:420px;border-radius:16px;padding:20px;display:grid;gap:12px;animation:in .25s ease}
+.sheet h3{font:700 24px/1.1 var(--display);margin:0}
+.sheet .bth{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border-radius:12px;border:0;font:700 17px var(--body);cursor:pointer;text-decoration:none}
+.sheet .wa{background:#25D366;color:#fff}
+.sheet .tl{background:var(--brand);color:#fff}
+.sheet .vt{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.sheet .num{font:500 13px var(--mono);color:var(--muted);text-align:center}
+</style>
+
+</head>
+<body>
+<p class="proto">AMBIENTE DE TESTE · v38 · a SS é aberta no sistema novo (nº 200.000.000), sem Sismetro</p>
+<div class="device">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="back" hidden>‹ Voltar</button>
+      <div class="logo">FF <span>LOGÍSTICA</span></div>
+      <button class="back" id="limpar" hidden onclick="limparTudo()" style="margin-left:auto;margin-right:12px">↺ Limpar</button>
+    </div>
+    <div class="stripe" id="topStripe"></div>
+  </header>
+  <div class="progress"><i id="bar"></i></div>
+  <div id="inapp" hidden style="background:#FFF4D6;color:#5A4300;padding:10px 14px;font-size:14px;line-height:1.35;border-bottom:1px solid #E7C66A">Você abriu pelo WhatsApp. Para enviar fotos e vídeo sem falhas, <a id="inappLink" href="#" style="color:#1B2A3A;font-weight:700">abra no Chrome</a>.</div>
+  <main id="app"></main>
+  <div class="humano" id="humano"><button type="button" onclick="abrirHumano()">Prefere falar com um atendente?</button></div>
+</div>
+<div class="sheet" id="sheet" hidden onclick="if(event.target===this)fecharHumano()">
+  <div class="pn" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <h3 id="shT">Falar com um atendente</h3>
+    <p class="lead" id="shTx">Escolha como prefere falar com a nossa equipe. O que você já preencheu segue junto na mensagem.</p>
+    <a class="bth wa" id="shWa" href="#" target="_blank" rel="noopener" onclick="pedirHumano('WhatsApp')">💬 Conversar pelo WhatsApp</a>
+    <a class="bth tl" id="shTl" href="#" onclick="pedirHumano('Ligação')">📞 Ligar para a FF Logística</a>
+    <p class="num" id="shNum"></p>
+    <button class="bth vt" type="button" onclick="fecharHumano()">Voltar ao formulário</button>
+  </div>
+</div>
+<div class="sheet" id="volta" hidden>
+  <div class="pn" role="dialog" aria-modal="true" aria-labelledby="vlT" id="vlPn">
+    <h3 id="vlT">Conseguiu falar com o atendente?</h3>
+    <p class="lead">O que você já preencheu continua guardado.</p>
+    <button class="bth tl" type="button" onclick="voltaLig('sim')">✔ Sim, falei com o atendente</button>
+    <button class="bth vt" type="button" onclick="voltaLig('nao')">✖ Não atenderam – continuar meu chamado</button>
+    <button class="bth vt" type="button" onclick="voltaLig('retorno')">📞 Peça para me ligarem</button>
+  </div>
+</div>
+
+<script>
+const ICON = {
+  quote:'<svg viewBox="0 0 40 40" class="ico"><rect x="8" y="5" width="24" height="30" rx="2"/><path d="M13 13h14M13 19h14M13 25h8"/><circle class="fill" cx="29" cy="30" r="6"/></svg>',
+  tool:'<svg viewBox="0 0 40 40" class="ico"><path d="M25 6a8 8 0 0 0-8 11L6 28l6 6 11-11a8 8 0 0 0 11-8l-5 5-5-1-1-5z"/><circle class="fill" cx="9" cy="31" r="2.5"/></svg>',
+  rent:'<svg viewBox="0 0 40 40" class="ico"><path d="M6 18 20 7l14 11v15H6z"/><rect class="fill" x="15" y="22" width="10" height="11"/></svg>',
+  own:'<svg viewBox="0 0 40 40" class="ico"><circle cx="20" cy="14" r="6"/><path d="M8 34c1-7 6-11 12-11s11 4 12 11"/><circle class="fill" cx="30" cy="10" r="4"/></svg>',
+  fork:'<svg viewBox="0 0 40 40" class="ico"><path d="M8 28V12h10l4 8v8"/><path d="M28 6v24h8"/><circle cx="11" cy="31" r="3"/><circle cx="21" cy="31" r="3"/><rect class="fill" x="10" y="14" width="6" height="5"/></svg>',
+  battery:'<svg viewBox="0 0 40 40" class="ico"><rect x="6" y="11" width="26" height="20" rx="2"/><path d="M32 17h3v8h-3"/><path class="fill" d="M20 14l-5 8h5l-2 6 6-9h-5z"/></svg>',
+  charger:'<svg viewBox="0 0 40 40" class="ico"><rect x="9" y="6" width="18" height="28" rx="2"/><path d="M27 20h5v8"/><path d="M14 34v2M22 34v2"/><path class="fill" d="M19 11l-4 7h4l-2 6 6-8h-4z"/></svg>',
+  elec:'<svg viewBox="0 0 40 40" class="ico"><path class="fill" d="M22 4 9 22h9l-3 14 15-20h-9z"/></svg>',
+  hyd:'<svg viewBox="0 0 40 40" class="ico"><path d="M20 6s-10 12-10 19a10 10 0 0 0 20 0C30 18 20 6 20 6z"/><path class="fill" d="M14 25a6 6 0 0 0 12 0z"/></svg>',
+  mech:'<svg viewBox="0 0 40 40" class="ico"><circle cx="20" cy="20" r="6"/><path d="M20 5v5M20 30v5M5 20h5M30 20h5M9 9l4 4M27 27l4 4M31 9l-4 4M13 27l-4 4"/><circle class="fill" cx="20" cy="20" r="2.5"/></svg>',
+  stop:'<svg viewBox="0 0 40 40" class="ico"><path d="M14 5h12l9 9v12l-9 9H14l-9-9V14z"/><rect class="fill" x="13" y="18" width="14" height="4"/></svg>',
+  cart:'<svg viewBox="0 0 40 40" class="ico"><path d="M5 27h28"/><path d="M31 27V12"/><rect class="fill" x="9" y="14" width="18" height="11" rx="1.5"/><circle cx="11" cy="31" r="3"/><circle cx="27" cy="31" r="3"/></svg>',
+  check:'<svg viewBox="0 0 40 40" class="ico"><rect x="7" y="7" width="26" height="26" rx="4"/><path class="tick" d="M13 20l5 5 10-11"/></svg>'
+};
+
+// ---------------------------------------------------------------- v25: nuvem (Google Apps Script)
+const API = 'https://script.google.com/macros/s/AKfycby-4TprXJgw1HpQZ0F5Qvgy7kdT0G9QqZ2wJRATFL3vZsctJomjxKTZNK6Zoy3O2Fmu/exec';                 // preenchido por gerar_site_v25_TESTE.py
+const QR_TAG = (new URLSearchParams(location.search).get('tag') || '').toUpperCase().replace(/[^A-Z0-9\-]/g, '').slice(0, 12);
+// v37: o QR Code (na empilhadeira) traz a TAG dela e o cliente (?tag=M148&cli=Nome%20do%20Cliente). O cliente ainda informa QUAIS equipamentos precisam de atendimento.
+const _QP = new URLSearchParams(location.search);
+const QR_CLI = (_QP.get('cli') || '').replace(/[<>"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+// lista dos equipamentos do cliente no QR: eq=M148:EMP,B33:BAT,C06:CAR (TAG:tipo) – o cliente só marca qual precisa de atendimento
+const QR_LISTA = (_QP.get('eq') || '').split(',').map(x => x.split(':')).map(([t, k]) => ({tag: String(t || '').toUpperCase().replace(/[^A-Z0-9\-]/g, '').slice(0, 12), tipo: String(k || '').toUpperCase()}))
+  .filter(x => x.tag && ['EMP','BAT','CAR','CRB'].includes(x.tipo)).slice(0, 12);
+const QR_PRONTO = !!(QR_CLI && (QR_TAG || QR_LISTA.length));   // QR completo: pula "Locação/Próprio", a empresa e a TAG da empilhadeira
+async function apiGet(api, q){
+  const u = API + '?api=' + api + Object.entries(q || {}).map(([k, v]) => '&' + k + '=' + encodeURIComponent(v || '')).join('');
+  const r = await fetch(u); return r.json();
+}
+async function apiPost(acao, obj, extra){
+  const r = await fetch(API, Object.assign({method:'POST', body: JSON.stringify(Object.assign({acao}, obj))}, extra || {}));
+  return r.json();
+}
+
+// ---------------------------------------------------------------- estado
+const CAMPOS_ITEM = ['tag','marca','modelo','serie','parado','cat','relato','midias','cli_sis','cli_conf','tag_nf'];
+const S = {fluxo:null, origem:'', equips:[], k:0, itens:[], empresa:'', nome:'', cel:'', email:'', necessidade:'',
+           tag:'', marca:'', modelo:'', serie:'', parado:'', cat:'', relato:'', midias:[], cli_sis:'', cli_conf:''};
+const hist = [];
+let RES = [], _prot = null;
+const app = document.getElementById('app'), bar = document.getElementById('bar'), backBtn = document.getElementById('back');
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const primeiro = n => esc((n || '').trim().split(/\s+/)[0] || 'cliente');
+const ORDEM_EQ = ['EMP','BAT','CAR','CRB'];
+const ROT = {LOC:'Locação FF Logística', PROP:'Equipamento próprio', EMP:'Empilhadeira', BAT:'Bateria', CAR:'Carregador de baterias', CRB:'Carrinho de baterias',
+  ELE:'Elétrico', HID:'Hidráulico', MEC:'Mecânico', SIM:'Sim', NAO:'Não', COR:'Corretiva', PRE:'Preventiva', VIS:'Visita técnica'};
+const EX_TAG = {EMP:'M148', BAT:'B33', CAR:'C06', CRB:'CB01'};
+const DA = {EMP:'da empilhadeira', BAT:'da bateria', CAR:'do carregador', CRB:'do carrinho de baterias'};
+
+function itemVazio(){ return {tag:'', marca:'', modelo:'', serie:'', parado:'', cat:'', relato:'', midias:[], cli_sis:'', cli_conf:'', tag_nf:''}; }
+function salvarItem(){ const it = {}; CAMPOS_ITEM.forEach(c => it[c] = S[c]); S.itens[S.k] = it; }
+function carregarItem(k){ const it = S.itens[k] || itemVazio(); CAMPOS_ITEM.forEach(c => S[c] = Array.isArray(it[c]) ? [...it[c]] : it[c]); }
+const eqAtual = () => S.equips[S.k];
+const multi = () => S.equips.length > 1;
+const etapa = () => multi() ? `Equipamento ${S.k + 1} de ${S.equips.length} · ${ROT[eqAtual()]}` : `Atendimento · ${ROT[eqAtual()] || ''}`;
+// v15: TAG em estêncil na animação (só Locação FF; equipamento próprio sem TAG não mostra plaqueta)
+function tagTxt(eq){
+  if (S.origem !== 'LOC') return '';
+  const i = S.equips.findIndex((e, k) => e === eq && S.itens[k] && S.itens[k].tag);
+  return i < 0 ? '' : esc(String(S.itens[i].tag).toUpperCase().replace(/\s+/g,'').slice(0,7));
+}
+function tagEmp(m){ const t = tagTxt('EMP'); return t ? `<text class="stc" transform="${m}" style="font-size:13px">${t}</text>` : ''; }
+function tagBat(m){ const t = tagTxt('BAT'); return t ? `<text class="stc" transform="${m}" style="font-size:10px">${t}</text>` : ''; }
+function tagCar(m){ const t = tagTxt('CAR'); return t ? `<text class="stc" transform="${m}" style="font-size:7.5px">${t}</text>` : ''; }
+const identItem = it => S.origem === 'LOC' ? (it.tag ? `TAG ${it.tag}` : it.serie ? `série ${it.serie}` : 'sem TAG') : `${it.marca} ${it.modelo}`.trim();
+
+// ---------------------------------------------------------------- navegação
+const POR_ITEM = ['ident','parado','cat','relato'];
+function progresso(id){
+  if (id === 'inicio' || id === 'retomar') return 0;
+  if (id === 'ajuda') return 8;
+  if (S.fluxo === 'or') return 50;
+  if (id === 'origem') return 14;
+  if (id === 'equip') return 20;
+  const i = POR_ITEM.indexOf(['confemp','tagnf'].includes(id) ? 'ident' : id);
+  if (i >= 0) { const n = Math.max(S.equips.length, 1); return 22 + 58 * ((S.k * 4 + i + 1) / (n * 4)); }
+  return {dados: 86, revisao: 94}[id] ?? 100;
+}
+function go(id, push = true){
+  if (id === '__fluxo') { if (S.fluxo === 'or') id = 'orc'; else if (QR_PRONTO) { iniciarPorQR(); return; } else id = 'origem'; }
+  if (id === '__cat') { if (eqAtual() === 'EMP') id = 'cat'; else { S.cat = ''; id = 'relato'; } }   // v17: só empilhadeira
+  if (id === '__proxItem') {
+    salvarItem();
+    if (S.editando) { S.editando = false; render('revisao'); return; }   // v31: correção feita na revisão -> volta para a revisão
+    if (S.k < S.equips.length - 1) { if (push && app.dataset.cur) hist.push({id: app.dataset.cur, k: S.k}); S.k++; carregarItem(S.k); render(QR_LISTA.length && !S.qrManual ? 'parado' : 'ident'); return; }
+    id = precisaEmpresa() ? 'dados' : 'revisao';
+  }
+  if (push && app.dataset.cur) hist.push({id: app.dataset.cur, k: S.k});
+  render(id);
+}
+const CHAVE = 'ff_atend_v38', VALIDADE = 20 * 60 * 1000;   // v28: só a mesma aba, até 20 min (recarga da câmera)
+function midiaLeve(m){ return {i:m.i, ligada:true, lid:m.lid, tipo:m.tipo, nome:m.nome, seg:m.seg, status:'ok', pct:100, tent:0, mid:m.mid}; }
+function salvarEstado(){
+  try {
+    const cur = app.dataset.cur || '';
+    if (cur === 'retomar') return;
+    if (['inicio','proc','fimorc'].includes(cur)) { localStorage.removeItem(CHAVE); return; }
+    if (POR_ITEM.includes(cur)) salvarItem();
+    const copia = JSON.parse(JSON.stringify(Object.assign({}, S, {midias: []}), (k, v) => (k === 'midias' ? [] : v)));
+    copia.midias = S.midias.filter(m => m.status === 'ok' && !m.removida).map(midiaLeve);
+    copia.itens = S.itens.map(it => it ? Object.assign({}, it, {midias: (it.midias || []).filter(m => m.status === 'ok' && !m.removida).map(midiaLeve)}) : it);
+    const dados = JSON.stringify({t: Date.now(), cur, k: S.k, S: copia, hist, lid: _lid, RES: RES.map(r => Object.assign({}, r)), qs: location.search});
+    localStorage.setItem(CHAVE, dados);
+  } catch (e) {}
+}
+function estadoSalvo(){   // v38: guardado no aparelho (localStorage) por 20 min: sobrevive à aba fechada pelo celular
+  try {
+    const txt = localStorage.getItem(CHAVE);
+    if (!txt) return null;
+    const d = JSON.parse(txt);
+    if (!d || Date.now() - d.t > VALIDADE || !d.cur || !TELAS[d.cur] || d.cur === 'retomar') { localStorage.removeItem(CHAVE); return null; }
+    return d;
+  } catch (e) { return null; }
+}
+function restaurarEstado(){
+  try {
+    const d = estadoSalvo(); if (!d) return false;
+    Object.assign(S, d.S); hist.length = 0; (d.hist || []).forEach(h => hist.push(h)); _lid = d.lid || 0;
+    RES = d.RES || [];
+    app.dataset.cur = '';
+    render(d.cur === 'proc' ? 'revisao' : d.cur);
+    return true;
+  } catch (e) { return false; }
+}
+function render(id){
+  if (id === 'revisao') S.editando = false;   // v31
+  app.dataset.cur = id;
+  bar.style.width = progresso(id) + '%';
+  backBtn.hidden = ['inicio','proc','fim','fimorc','retomar'].includes(id);
+  document.getElementById('limpar').hidden = ['inicio','proc','retomar'].includes(id);   // v28: botão Limpar
+  document.getElementById('humano').hidden = id === 'proc';   // v24
+  app.innerHTML = '<section class="screen">' + (S.editando && POR_ITEM.includes(id) ? `<p class="hint" style="background:#FFF4D6;border:1px solid #E7C66A;border-radius:10px;padding:8px 12px;color:#5A4300">✎ Corrigindo o ${multi() ? 'equipamento ' + (S.k + 1) : 'equipamento'}. Ao tocar em <b>Continuar</b> no relato, você volta para a revisão.</p>` : '') + TELAS[id]() + '</section>';
+  const ts = document.getElementById('topStripe');   // v30: fita do topo verde (tudo aberto) / amarela (em confirmação)
+  ts.className = 'stripe' + (id === 'fim' && RES.length ? (RES.every(ssOk) ? ' ok' : ' pend') : '');
+  if (id === 'inicio') { const c = campanha(); ts.style.background = `repeating-linear-gradient(-45deg,${c.cor} 0 12px,${c.borda || c.claro} 12px 24px)`; } else ts.style.background = '';   // v33
+  window.scrollTo({top:0});
+  const f = app.querySelector('input:not([type=file]),textarea'); if (f && matchMedia('(pointer:fine)').matches) f.focus();
+  if (AFTER[id]) AFTER[id]();
+  salvarEstado();
+}
+backBtn.onclick = () => {
+  if (!hist.length) return;
+  const h = hist.pop();
+  if (POR_ITEM.includes(app.dataset.cur)) salvarItem();
+  if (h.k !== S.k) { S.k = h.k; carregarItem(S.k); }
+  render(h.id);
+};
+
+function opcoes(campo, itens, prox, two){
+  return `<div class="opts ${two ? 'two' : ''}">` + itens.map(([v, ico, t, d]) =>
+    `<button class="opt ${S[campo] === v ? 'sel' : ''}" data-c="${campo}" data-v="${esc(v)}" data-n="${prox}">${ICON[ico]}<span>${t}${d ? `<small>${d}</small>` : ''}</span></button>`).join('') + '</div>';
+}
+app.addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) {
+    S.itens.forEach(it => { if (!it) return; const k = it.midias.findIndex(x => x.lid == rm.dataset.rm);
+      if (k >= 0 && it.midias[k].status !== 'ok') { it.midias[k].removida = true; it.midias.splice(k, 1); } });
+    rm.closest('.mth').remove(); return;
+  }
+  const th = e.target.closest('.mth.erro');
+  if (th) { const x = todasMidias().find(x => x.lid == th.dataset.lid); if (x) reenviar(x); return; }
+  const q = e.target.closest('.optq');
+  if (q) {
+    const t = q.dataset.q; S.qrSel = S.qrSel || []; const i = S.qrSel.indexOf(t);
+    if (i >= 0) S.qrSel.splice(i, 1); else S.qrSel.push(t);
+    q.classList.toggle('sel', i < 0); q.setAttribute('aria-pressed', i < 0);
+    document.getElementById('err').textContent = ''; return;
+  }
+  const m = e.target.closest('.optm');
+  if (m) {
+    const v = m.dataset.v, i = S.equips.indexOf(v);
+    if (i >= 0) S.equips.splice(i, 1); else S.equips.push(v);
+    S.equips.sort((a, b) => ORDEM_EQ.indexOf(a) - ORDEM_EQ.indexOf(b));
+    m.classList.toggle('sel', S.equips.includes(v));
+    m.setAttribute('aria-pressed', S.equips.includes(v));
+    document.getElementById('err').textContent = '';
+    return;
+  }
+  const b = e.target.closest('.opt'); if (!b || !b.dataset.n) return;   // v16: botões com onclick próprio (confemp)
+  S[b.dataset.c] = b.dataset.v;
+  b.classList.add('sel');
+  setTimeout(() => go(b.dataset.n), 140);
+});
+
+function campo(id, rot, tipo = 'text', extra = '', obrig = true){
+  return `<div><label for="${id}">${rot} ${obrig ? '<span class="req">*</span>' : ''}</label>` +
+    (tipo === 'area' ? `<textarea id="${id}" ${extra}>${esc(S[id])}</textarea>` : `<input id="${id}" type="${tipo}" value="${esc(S[id])}" ${extra}>`) + '</div>';
+}
+function ler(ids){ ids.forEach(i => { const el = document.getElementById(i); if (el) S[i] = el.value.trim(); }); }
+function validar(ids){
+  ler(ids);
+  const falta = ids.filter(i => !S[i]);
+  document.getElementById('err').textContent = falta.length ? 'Preencha os campos marcados com *.' : '';
+  if (falta.length) document.getElementById(falta[0]).focus();
+  return !falta.length;
+}
+function mascaraCel(el){
+  el.addEventListener('input', () => {
+    let d = el.value.replace(/\D/g,'').slice(0,11);
+    el.value = d.length > 6 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d;
+  });
+}
+// ---------------------------------------------------------------- fotos e vídeo (v11)
+// Cada arquivo sobe sozinho assim que é escolhido (até 5 tentativas). A SS não depende da mídia.
+let _lid = 0;
+const LIM_FOTOS = 4, LIM_VIDEO_SEG = 30;
+const RX_VIDEO = /\.(mp4|mov|3gp|3g2|webm|m4v|mkv|avi|mpe?g|wmv)$/i, RX_FOTO = /\.(jpe?g|png|heic|heif|webp|gif|bmp|tiff?)$/i;
+const fotosDe = it => it.midias.filter(m => m.tipo === 'foto');
+const videoDe = it => it.midias.find(m => m.tipo === 'video');
+function statusTxt(m){ return m.status === 'ok' ? '✓ enviada' : m.status === 'erro' ? '⚠ tocar p/ reenviar' : (m.tent > 1 ? 'tentando de novo… ' : 'enviando ') + m.pct + '%'; }
+function thumbHtml(m){
+  const vis = m.thumb ? (m.tipo === 'video' ? `<video src="${m.thumb}" muted playsinline preload="metadata"></video>` : `<img src="${m.thumb}" alt="Foto anexada">`)
+                      : `<div class="ph">${m.tipo === 'video' ? '🎬' : '📷'}</div>`;
+  return `<div class="mth ${m.status}" id="m${m.lid}" data-lid="${m.lid}">${vis}<span class="tg">${m.tipo === 'video' ? '▶ ' + (m.seg ? m.seg + 's' : 'vídeo') : ''}</span>` +
+         `<span class="st">${statusTxt(m)}</span>${m.status === 'ok' ? '' : `<button type="button" class="rm" data-rm="${m.lid}" aria-label="Remover">×</button>`}</div>`;
+}
+function thumbsHtml(it){ return it.midias.map(thumbHtml).join(''); }
+const itemDe = i => S.itens[i];
+function midiaTxt(it){
+  const f = fotosDe(it).length, v = videoDe(it), err = it.midias.filter(m => m.status === 'erro').length;
+  return (f ? f + ' foto(s)' : 'nenhuma foto') + (v ? ' + 1 vídeo' + (v.seg ? ' (' + v.seg + 's)' : '') : '') + (err ? ` · ${err} com falha no envio` : '');
+}
+function atualizarThumb(m){
+  const el = document.getElementById('m' + m.lid); if (!el) return;
+  el.className = 'mth ' + m.status; el.querySelector('.st').textContent = statusTxt(m);
+  if (m.status === 'ok') { const x = el.querySelector('.rm'); if (x) x.remove(); }
+}
+function todasMidias(){
+  const set = new Set(); S.itens.forEach(it => it && it.midias && it.midias.forEach(m => set.add(m)));
+  return [...set].filter(m => !m.removida);
+}
+// v25: cada arquivo sobe em partes de 2 MB para a nuvem; parte já enviada não sobe de novo
+const PARTE = 2 * 1024 * 1024;
+const novoMid = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
+function b64Parte(blob){
+  return new Promise((res, rej) => { const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(blob); });
+}
+function postParte(corpo){
+  // sem x.upload.onprogress: ouvir o progresso faria o navegador pedir "preflight", que o Apps Script não aceita
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open('POST', API); x.timeout = 5 * 60 * 1000;
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} j.ok ? res(j) : rej(new Error(j.erro || 'falha')); };
+    x.onerror = () => rej(new Error('rede')); x.ontimeout = () => rej(new Error('tempo'));
+    x.send(corpo);
+  });
+}
+async function ligarMidia(m){   // v38: registra na SS (nº) o arquivo já enviado à nuvem
+  if (m.ligada) return;
+  const numero = (RES[m.i] || {}).protocolo;
+  if (!numero) throw new Error('sem SS');
+  for (let t = 0; t < 40 && !window.FB_anexarMidia; t++) await dormir(250);
+  if (!window.FB_anexarMidia) throw new Error('rede');
+  await window.FB_anexarMidia(numero, {mid: m.mid, tipo: m.tipo, nome: m.nome, seg: m.seg || null, bytes: m.blob.size});
+  m.ligada = true;
+}
+async function subir(m){
+  if (m.removida || m.subindo) return;
+  m.subindo = true; m.status = 'enviando'; m.tent++; atualizarThumb(m);
+  if (!m.mid) m.mid = novoMid();
+  m.feitas = m.feitas || new Set();
+  const total = Math.max(1, Math.ceil(m.blob.size / PARTE));
+  try {
+    if (total > 40) throw new Error('arquivo grande demais');
+    for (let i = 0; i < total; i++) {
+      if (m.removida) return;
+      if (m.feitas.has(i)) continue;
+      m.pct = Math.min(95, Math.round((m.feitas.size + 0.3) * 100 / total)); atualizarThumb(m);
+      const b64 = await b64Parte(m.blob.slice(i * PARTE, (i + 1) * PARTE));
+      await postParte(JSON.stringify({acao:'midia_parte', mid:m.mid, parte:i, total, nome:m.nome, mime:m.blob.type || '',
+                                      tipo:m.tipo, bytes:m.blob.size, b64}));
+      m.feitas.add(i);
+      m.pct = Math.min(99, Math.round(m.feitas.size * 100 / total)); atualizarThumb(m);
+    }
+    m.pct = 99; atualizarThumb(m);
+    await ligarMidia(m);
+    m.subindo = false; m.status = 'ok'; m.pct = 100; atualizarThumb(m); salvarEstado();
+  } catch (e) {
+    m.subindo = false;
+    if (m.removida) return;
+    if (m.tent < 5 && String(e.message) !== 'arquivo grande demais') { m.status = 'enviando'; atualizarThumb(m); setTimeout(() => subir(m), 2000 * m.tent); }
+    else { m.status = 'erro'; atualizarThumb(m); }
+  }
+}
+function reenviar(m){ m.tent = 0; subir(m); }
+window.addEventListener('online', () => todasMidias().filter(m => m.status === 'erro').forEach(reenviar));
+function addMidia(i, tipo, blob, nome, thumb, seg){
+  const m = {lid: ++_lid, i, tipo, blob, nome, thumb, seg, status: 'enviando', pct: 0, tent: 0, mid: ''};
+  S.itens[i].midias.push(m);
+  const th = document.getElementById('thumbs' + i); if (th) th.insertAdjacentHTML('beforeend', thumbHtml(m));
+  subir(m);
+}
+async function reduzirFoto(f){
+  // reduz no próprio celular (JPG, maior lado 1600 px); se o navegador não conseguir abrir (ex.: HEIC no PC), sobe o original
+  try {
+    let bmp;
+    try { bmp = await createImageBitmap(f, {imageOrientation: 'from-image'}); } catch (e) { bmp = await createImageBitmap(f); }
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)); try { bmp.close(); } catch (e) {}
+    if (b && b.size > 0) return b;
+  } catch (e) {}
+  return null;
+}
+function lerDuracao(f){
+  return new Promise(res => {
+    const url = URL.createObjectURL(f), v = document.createElement('video');
+    let feito = false; const fim = (seg, ok) => { if (feito) return; feito = true; res({url: ok ? url : null, seg}); if (!ok) URL.revokeObjectURL(url); };
+    v.preload = 'metadata'; v.muted = true;
+    v.onloadedmetadata = () => fim(isFinite(v.duration) ? Math.round(v.duration) : null, true);
+    v.onerror = () => fim(null, false);
+    setTimeout(() => fim(null, false), 5000);
+    v.src = url;
+  });
+}
+async function escolherArquivos(lista, i){
+  const it = S.itens[i], errm = document.getElementById('errmid' + i); const msgs = [];
+  for (const f of lista) {
+    const ehVideo = (f.type || '').startsWith('video/') || RX_VIDEO.test(f.name);
+    const ehFoto = !ehVideo && ((f.type || '').startsWith('image/') || RX_FOTO.test(f.name));
+    if (ehVideo) {
+      if (videoDe(it)) { msgs.push('Você já adicionou um vídeo. Envie apenas 1 vídeo por equipamento.'); continue; }
+      const {url, seg} = await lerDuracao(f);
+      if (seg && seg > LIM_VIDEO_SEG + 1) { msgs.push(`Este vídeo tem ${seg} segundos. Grave um trecho de até ${LIM_VIDEO_SEG} segundos mostrando o problema.`); if (url) URL.revokeObjectURL(url); continue; }
+      addMidia(i, 'video', f, f.name, url, seg);
+    } else if (ehFoto) {
+      if (fotosDe(it).length >= LIM_FOTOS) { msgs.push(`Limite de ${LIM_FOTOS} fotos atingido.`); continue; }
+      const b = await reduzirFoto(f);
+      if (b) addMidia(i, 'foto', b, f.name.replace(/\.[^.]+$/, '') + '.jpg', URL.createObjectURL(b), null);
+      else addMidia(i, 'foto', f, f.name, null, null);
+    } else {
+      msgs.push(`Não reconhecemos o arquivo "${f.name}". Envie foto ou vídeo.`);
+    }
+  }
+  if (errm) errm.textContent = msgs.join(' ');
+}
+
+// ---------------------------------------------------------------- telas
+const TELAS = {
+  retomar: () => { const d = estadoSalvo() || {}, S2 = d.S || {}, min = Math.max(1, Math.round((Date.now() - (d.t || Date.now())) / 60000));
+    return `
+    <p class="step">Atendimento em andamento</p>
+    <h2>A página foi recarregada, mas não se preocupe: seus dados foram mantidos.</h2>
+    <p class="lead">${primeiro(S2.nome)}, encontramos um atendimento que você começou há ${min} min${S2.empresa ? ' (' + esc(S2.empresa) + ')' : ''}. Deseja continuar de onde parou?</p>
+    <div class="cta"><button class="btn" onclick="restaurarEstado()">Continuar de onde parei</button>
+    <button class="btn ghost" onclick="limparTudo()">Começar de novo</button></div>`; },
+
+  inicio: () => { const c = campanha(); return `
+    <div class="olabox"><p class="ola">${saudacao()}! <span>${QR_PRONTO ? 'Seja bem-vindo(a), ' + esc(QR_CLI) + '.' : 'Seja bem-vindo(a) à FF Logística.'}</span></p>${operador(c)}</div>
+    ${campanhaHtml(c)}
+    <h1>Seu equipamento parou ou está apresentando problemas?</h1>
+    <p class="lead">Nós cuidamos disso. Em poucos passos você registra a solicitação e já recebe o número da SS (Solicitação de Serviço).</p>
+    <p style="font-weight:600">Seus dados para contato</p>
+    <div class="fields">
+      ${campo('nome','Seu nome','text','autocomplete="name"')}
+      ${campo('cel','Celular / WhatsApp','tel','inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999"')}
+      ${campo('email','E-mail','email','autocomplete="email" placeholder="Para receber a cópia da SS"')}
+    </div>
+    <p class="err" id="err"></p>
+    <div class="cta"><button class="btn" style="background:${c.cor};color:${c.tinta}${c.borda ? ';box-shadow:inset 0 0 0 2px ' + c.borda : ''}" onclick="inicioOk()">Iniciar atendimento</button>
+    <p class="hint" style="text-align:center">Tenha à mão a TAG do equipamento (nº da frota FF). Se puder, encaminhe foto(s) e um vídeo de até 30 segundos para agilizarmos a manutenção.</p></div>`; },
+
+  ajuda: () => `
+    <p class="step">${esc(S.empresa) || 'Atendimento FF Logística'}</p>
+    <h2>${primeiro(S.nome)}, como podemos ajudar?</h2>
+    ${opcoes('fluxo', [['at','tool','Atendimento técnico','Equipamento com problema ou manutenção'],['or','quote','Orçamento','Locação, venda, peças ou serviços']], '__fluxo')}`,
+
+  orc: () => `
+    <p class="step">Orçamento</p>
+    <h2>${primeiro(S.nome)}, conte o que você precisa</h2>
+    <p class="lead">Quanto mais detalhes, mais certeira será a nossa proposta. Retornamos em até 24 horas.</p>
+    <div class="fields">
+      ${campo('empresa','Empresa','text','autocomplete="organization"')}
+      ${campo('necessidade','O que você precisa?','area','placeholder="Ex.: locação de 2 empilhadeiras elétricas por 6 meses"')}
+    </div>
+    <p class="err" id="err"></p>
+    <div class="cta"><button class="btn" id="enviarOrc">Enviar pedido</button></div>`,
+
+  fimorc: () => `
+    <div class="ticket"><div class="stripe"></div><div class="in" style="display:grid;gap:10px">
+      <h2>Prezado(a) ${primeiro(S.nome)}, recebemos seu pedido.</h2>
+      <p>Nossa equipe entrará em contato em até 24 horas, a fim de entendermos sua necessidade.</p>
+      <p class="thanks">Protocolo <strong style="font-family:var(--mono)">${esc(_prot || '')}</strong></p>
+    </div></div>
+    <p class="thanks">A FF Logística agradece o contato.</p>
+    <div class="cta"><button class="btn ghost" onclick="reiniciar()">Voltar ao início</button></div>`,
+
+  origem: () => `
+    <p class="step">Atendimento técnico</p>
+    <h2>O equipamento é…</h2>
+    ${opcoes('origem', [['LOC','rent','Locação FF Logística','Alugado com a gente'],['PROP','own','Próprio','Da sua empresa']], 'equip')}`,
+
+  equip: () => (QR_LISTA.length && !S.qrManual) ? `
+    <p class="step">Atendimento técnico</p>
+    <h2>Qual equipamento precisa de atendimento?</h2>
+    <p class="lead">Estes são os equipamentos da FF Logística em ${esc(QR_CLI)}. Marque um ou mais. Para cada um abrimos uma SS (Solicitação de Serviço).</p>
+    <div class="opts">${QR_LISTA.map(q => `<button class="opt optq ${(S.qrSel || []).includes(q.tag) ? 'sel' : ''}" data-q="${q.tag}" aria-pressed="${(S.qrSel || []).includes(q.tag)}">${ICON[{EMP:'fork',BAT:'battery',CAR:'charger',CRB:'cart'}[q.tipo]]}<span>${ROT[q.tipo]}<small>TAG ${esc(q.tag)}</small></span></button>`).join('')}</div>
+    <p class="err" id="err"></p>
+    <div class="cta"><button class="btn" id="eqOk">Continuar</button><button class="btn ghost" onclick="S.qrManual=true;render('equip')">O equipamento não está na lista</button></div>` : `
+    <p class="step">Atendimento técnico</p>
+    <h2>Quais equipamentos precisam de atendimento?</h2>
+    <p class="lead">Marque um ou mais. Para cada equipamento abrimos uma SS (Solicitação de Serviço).</p>
+    <div class="opts">${ORDEM_EQ.map(v => `<button class="opt optm ${S.equips.includes(v) ? 'sel' : ''}" data-v="${v}" aria-pressed="${S.equips.includes(v)}">${ICON[{EMP:'fork',BAT:'battery',CAR:'charger',CRB:'cart'}[v]]}<span>${ROT[v]}</span></button>`).join('')}</div>
+    <p class="err" id="err"></p>
+    <div class="cta"><button class="btn" id="eqOk">Continuar</button></div>`,
+
+  ident: () => S.origem === 'LOC' ? `
+    <p class="step">${etapa()}</p>
+    <h2>Identifique ${{EMP:'a empilhadeira', BAT:'a bateria', CAR:'o carregador', CRB:'o carrinho de baterias'}[eqAtual()]}</h2>
+    <div class="tagplate"><span class="plate">${EX_TAG[eqAtual()]}</span><span>A TAG (nº da frota FF) fica na lateral ${DA[eqAtual()]}. Caso não localize, informe o nº de série (plaqueta).${eqAtual() === 'CRB' ? ' Se o carrinho ainda não tiver TAG, pode seguir sem preencher.' : ''}</span></div>
+    <div class="fields">
+      ${campo('tag','TAG (nº da frota FF)','text','autocapitalize="characters" placeholder="Ex.: ' + EX_TAG[eqAtual()] + '" style="text-transform:uppercase;font-family:var(--mono)"', false)}
+      ${campo('serie','Nº de série','text','autocapitalize="characters" style="text-transform:uppercase;font-family:var(--mono)"', false)}
+    </div>
+    <p class="hint">Informe a TAG ou o nº de série.</p>
+    <p class="err" id="err"></p>
+    <div class="cta"><button class="btn" onclick="identLoc()">Continuar</button></div>` : `
+    <p class="step">${etapa()}</p>
+    <h2>Conte sobre o equipamento</h2>
+    <p class="lead">Essas informações ficam na plaqueta do fabricante.</p>
+    <div class="fields">
+      ${campo('marca','Marca','text','placeholder="Ex.: Still, Linde, Paletrans, Moura"')}
+      ${campo('modelo','Modelo','text','placeholder="Ex.: FMX 17"')}
+      ${campo('serie','Nº de série','text','',false)}
+    </div>
+    <p class="err" id="err"></p>
+    <div class="cta"><button class="btn" onclick="if(validar(['marca','modelo'])){ler(['serie']);go('parado')}">Continuar</button></div>`,
+
+  relato: () => `
+    <p class="step">${etapa()}${S.origem === 'LOC' ? ' · ' + esc(S.tag || S.serie) : ''}</p>
+    <h2>Descreva o problema ${DA[eqAtual()]}</h2>
+    <p class="lead">Quanto mais detalhes, melhor o técnico se prepara.</p>
+    <div class="fields">
+      ${campo('relato','Relato do problema','area','placeholder="Ex.: desde ontem não levanta carga acima de 1 metro e faz barulho no motor da bomba."')}
+      <p class="hint" style="background:var(--field);border-radius:10px;padding:10px 12px">📷 <b>Fotos e vídeo:</b> depois de registrar a SS, você poderá enviar até 4 fotos e 1 vídeo de até 30 segundos na tela final.</p>
+    </div>
+    <p class="err" id="err"></p>
+    ${S.k < S.equips.length - 1 ? `<p class="hint">Em seguida: ${ROT[S.equips[S.k + 1]]}.</p>` : ''}
+    <div class="cta"><button class="btn" onclick="if(validar(['relato']))go('__proxItem')">Continuar</button></div>`,
+
+  parado: () => `
+    <p class="step">${etapa()}${S.origem === 'LOC' ? ' · ' + esc(S.tag || S.serie) : ''}</p>
+    <h2>${{EMP:'A empilhadeira', BAT:'A bateria', CAR:'O carregador', CRB:'O carrinho de baterias'}[eqAtual()]} está parad${['CAR','CRB'].includes(eqAtual()) ? 'o' : 'a'}?</h2>
+    ${opcoes('parado', [['SIM','stop','Sim','Não está funcionando'],['NAO','check','Não','Funciona, mas com problema']], '__cat', true)}`,
+
+  cat: () => `
+    <p class="step">${etapa()}${S.origem === 'LOC' ? ' · ' + esc(S.tag || S.serie) : ''}</p>
+    <h2>O problema, a princípio, parece ser:</h2>
+    ${opcoes('cat', [['ELE','elec','Elétrico','Não liga, painel, bateria não carrega'],['HID','hyd','Hidráulico','Vazamento, não levanta, garfo desce sozinho'],['MEC','mech','Mecânico','Ruído, rodas, freio, direção']], 'relato')}
+    <p class="hint">Não tem certeza? Escolha o mais próximo. O técnico confirma na avaliação.</p>`,
+
+  tagnf: () => `
+    <p class="step">${etapa()}</p>
+    <h2>Não localizamos ${S.tag ? 'a TAG <span style="font-family:var(--mono)">' + esc(S.tag) + '</span>' : 'o nº de série <span style="font-family:var(--mono)">' + esc(S.serie) + '</span>'}</h2>
+    <div class="tagplate"><span class="plate">${EX_TAG[eqAtual()]}</span><span>Confira a TAG (nº da frota FF) na lateral ${DA[eqAtual()]}. Ela tem letras e números, como ${EX_TAG[eqAtual()]}.</span></div>
+    <div class="cta">
+      <button class="btn" onclick="tagCorrigir()">Corrigir a TAG</button>
+      <button class="btn ghost" onclick="tagSeguir()">A TAG está correta, continuar</button>
+      <p class="hint" style="text-align:center">Se continuar, registramos a solicitação mesmo assim e nossa equipe confere o equipamento.</p>
+    </div>`,
+
+  empsug: () => `
+    <p class="step">Contato</p>
+    <h2>Você quis dizer <span style="white-space:normal">${esc(S.emp_sug)}</span>?</h2>
+    <p class="lead">Você digitou: <strong>${esc(S.empresa)}</strong></p>
+    <div class="cta">
+      <button class="btn" onclick="empAceita()">Sim, é essa empresa</button>
+      <button class="btn ghost" onclick="empCorrigir()">Corrigir o nome</button>
+      <button class="btn ghost" onclick="empSeguir()">O nome está correto, continuar</button>
+    </div>`,
+
+  empnf: () => `
+    <p class="step">Contato</p>
+    <h2>Não localizamos a empresa <span style="white-space:normal">${esc(S.empresa)}</span> no nosso cadastro</h2>
+    <p class="lead">Confira se o nome está completo e correto (de preferência a razão social).</p>
+    <div class="cta">
+      <button class="btn" onclick="empCorrigir()">Corrigir o nome</button>
+      <button class="btn ghost" onclick="empSeguir()">O nome está correto, continuar</button>
+      <p class="hint" style="text-align:center">Se continuar, registramos a solicitação mesmo assim e nossa equipe confere o cadastro.</p>
+    </div>`,
+
+  confemp: () => `
+    <p class="step">${etapa()} · ${esc(S.tag || S.serie)}</p>
+    <h2>Este equipamento está cadastrado para:</h2>
+    <div class="box" style="font:700 22px/1.2 var(--display);letter-spacing:.02em">${esc(S.cli_sis)}</div>
+    <p class="lead">${primeiro(S.nome)}, confere?</p>
+    <div class="opts two">
+      <button class="opt" onclick="confEmp(true)">${ICON.check}<span>Sim, confere</span></button>
+      <button class="opt" onclick="confEmp(false)">${ICON.stop}<span>Não confere</span></button>
+    </div>
+    <p class="hint">Se não conferir, verifique a TAG (toque em ‹ Voltar) ou siga em frente e informe o nome da empresa no final.</p>`,
+
+  dados: () => `
+    <p class="step">Contato</p>
+    <h2>${primeiro(S.nome)}, falta pouco. Qual é a sua empresa?</h2>
+    <div class="fields">
+      ${campo('empresa','Empresa','text','autocomplete="organization"')}
+    </div>
+    <p class="err" id="err"></p>
+    <div class="cta"><button class="btn" onclick="dadosOk(this)">Revisar</button></div>`,
+
+  revisao: () => `
+    <p class="step">Revisão</p>
+    <h2>${primeiro(S.nome)}, confira antes de enviar</h2>
+    ${S.itens.map((it, i) => `<div class="box"><dl>
+      <dt>${multi() ? 'Equipamento ' + (i + 1) : 'Equipamento'}</dt><dd><strong>${ROT[S.equips[i]]}</strong> · ${ROT[S.origem]}</dd>
+      ${S.origem === 'LOC' ? `<dt>TAG (nº da frota FF)</dt><dd style="font-family:var(--mono)">${esc(it.tag) || '-'}</dd><dt>Nº de série</dt><dd style="font-family:var(--mono)">${esc(it.serie) || '-'}</dd>` : `<dt>Marca/modelo</dt><dd>${esc(it.marca)} ${esc(it.modelo)}${it.serie ? ' · série ' + esc(it.serie) : ''}</dd>`}
+      <dt>Equipamento parado</dt><dd>${ROT[it.parado]}</dd>
+      ${it.cat ? `<dt>Problema</dt><dd>${ROT[it.cat]}</dd>` : ''}
+      <dt>Relato</dt><dd>${esc(it.relato)}</dd>
+      <dt>Fotos / vídeo</dt><dd>${midiaTxt(it)}</dd>
+    </dl><div style="text-align:right;margin-top:8px"><button class="copy" onclick="corrigirItem(${i})">✎ Corrigir ${multi() ? 'equipamento ' + (i + 1) : 'equipamento'}</button></div></div>`).join('')}
+    <div class="box"><dl><dt>Contato</dt><dd>${esc(S.nome)} · ${esc(S.empresa)}<br>${esc(S.cel)}${S.email ? '<br>' + esc(S.email) : ''}</dd></dl><div style="text-align:right;margin-top:8px"><button class="copy" onclick="corrigirContato()">✎ Corrigir contato</button></div></div>
+    ${multi() ? `<p class="hint">Serão abertas ${S.itens.length} SS, uma para cada equipamento.</p>` : ''}
+    <div class="cta"><button class="btn" id="enviarAt">Confirmar e enviar</button></div>`,
+
+  proc: () => `
+    <div class="proc">
+      <svg class="charge" viewBox="0 0 340 170" role="status" aria-label="Registrando ${multi() ? 'suas solicitações' : 'sua solicitação'}">
+<defs><g id="ffl"><path fill="#0C427E" d="M0 58V20Q0 0 20 0H80Q100 0 100 20V30H86V22Q86 14 78 14H22Q14 14 14 22V30H74V44H14V58Z"/><path fill="#E75723" transform="rotate(180 50 50)" d="M0 58V20Q0 0 20 0H80Q100 0 100 20V30H86V22Q86 14 78 14H22Q14 14 14 22V30H74V44H14V58Z"/></g>
+<clipPath id="cbody"><path d="M60 92 Q60 82 70 82 H120 Q128 82 128 90 V130 Q128 136 122 136 H66 Q60 136 60 130 Z"/></clipPath>
+<clipPath id="cchg"><rect x="262" y="86" width="40" height="54" rx="3"/></clipPath>
+<clipPath id="ccena"><rect x="0" y="0" width="340" height="170" rx="12"/></clipPath></defs>
+<g clip-path="url(#ccena)">
+<rect class="wl" x="0" y="0" width="340" height="140"/>
+<rect class="wb" x="0" y="128" width="340" height="12"/>
+<rect class="fl" x="0" y="140" width="340" height="30"/>
+<rect x="0" y="157" width="340" height="2.5" fill="#F2C200"/>
+<rect class="qd" x="270" y="30" width="24" height="32" rx="2.5"/><line class="qd" x1="274" y1="38" x2="290" y2="38"/><rect class="qd" x="279" y="44" width="6" height="9" rx="1.5"/>
+<ellipse class="sh" cx="70" cy="140" rx="68" ry="3.5"/><ellipse class="sh" cx="190" cy="140" rx="46" ry="3"/><ellipse class="sh" cx="282" cy="140" rx="24" ry="3"/>
+<rect x="6" y="131" width="62" height="6" rx="3" fill="#8A939C"/><circle cx="12" cy="136" r="4" fill="#E75723"/>
+<rect x="22" y="30" width="7" height="108" rx="2" fill="#3E444B"/><rect x="30" y="36" width="3.5" height="100" rx="1.5" fill="#545B63"/>
+<rect x="13" y="98" width="9" height="38" rx="2" fill="#2C3137"/><path d="M15 135.5 H1" stroke="#2C3137" stroke-width="4" stroke-linecap="round"/>
+<rect x="34" y="86" width="26" height="44" rx="3" fill="#1B1F24"/><rect x="37" y="90" width="20" height="36" rx="2" fill="#2B3037"/>
+<rect x="30" y="128" width="100" height="9" rx="3.5" fill="#A9B1B8"/>
+<path d="M60 92 Q60 82 70 82 H120 Q128 82 128 90 V130 Q128 136 122 136 H66 Q60 136 60 130 Z" fill="#F2C200"/>
+<polygon points="116,80 140,80 140,140 98,140" fill="#A9B1B8" clip-path="url(#cbody)"/>
+<rect x="60" y="82" width="68" height="3" rx="1.5" fill="#FFDA55" clip-path="url(#cbody)"/>
+<path d="M46 77 V42 Q46 30 58 30 H110 Q120 30 120 40 V77" fill="none" stroke="#A9B1B8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M58 30 H110" stroke="#8A939C" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="34" y="75" width="86" height="9" rx="4.5" fill="#262B31"/>
+<rect x="98" y="62" width="9" height="14" rx="3" fill="#262B31"/>
+<path d="M72 75 L68 64" stroke="#262B31" stroke-width="3" stroke-linecap="round"/><rect x="62" y="61" width="12" height="3" rx="1.5" fill="#262B31"/>
+<circle cx="111" cy="135" r="7.5" fill="#E75723"/><circle cx="111" cy="135" r="3.5" fill="#2C3137"/>
+<g transform="translate(64,88) scale(.13)"><use href="#ffl"/></g>
+${tagEmp('translate(64,121)')}
+<rect x="146" y="126" width="86" height="6" rx="2.5" fill="#545B63"/>
+<path d="M230 128 V102 Q230 98 234 98" fill="none" stroke="#545B63" stroke-width="3" stroke-linecap="round"/>
+<circle cx="155" cy="136" r="4" fill="#1E2227"/><circle cx="223" cy="136" r="4" fill="#1E2227"/>
+<rect x="152" y="76" width="72" height="50" rx="4" fill="#F07A1E"/>
+<rect x="152" y="76" width="72" height="4" rx="2" fill="#FF9B50"/>
+<rect x="154" y="70" width="68" height="8" rx="3.5" fill="#2C3137"/>
+<rect x="205" y="63" width="12" height="8" rx="2.5" fill="#1E2227"/>
+<rect x="158" y="84" width="16" height="21" rx="1.5" fill="#fff"/><path d="M161 89H171M161 93H171M161 97H168M161 101H171" stroke="#9AA3AD" stroke-width="1"/>
+${tagBat('translate(178,95)')}
+<rect x="205" y="82" width="13" height="40" rx="2.5" fill="#1B1F24"/>
+<rect class="cell k1" x="207.5" y="114" width="8" height="6" rx="1"/><rect class="cell k2" x="207.5" y="106.5" width="8" height="6" rx="1"/><rect class="cell k3" x="207.5" y="99" width="8" height="6" rx="1"/><rect class="cell k4" x="207.5" y="91.5" width="8" height="6" rx="1"/><rect class="cell k5" x="207.5" y="84" width="8" height="6" rx="1"/>
+<path class="cab" d="M211 64 C212 30 258 34 262 110"/><path class="flow" d="M262 110 C258 34 212 30 211 64"/>
+<rect x="262" y="86" width="40" height="54" rx="3" fill="#F2C200"/>
+<polygon points="262,108 262,140 290,140" fill="#A9B1B8" clip-path="url(#cchg)"/>
+<rect x="260" y="80" width="44" height="8" rx="3" fill="#30353C"/>
+<circle cx="268" cy="84" r="1.3" fill="#121518"/><circle cx="276" cy="84" r="1.3" fill="#121518"/><circle cx="284" cy="84" r="1.3" fill="#121518"/><circle cx="292" cy="84" r="1.3" fill="#121518"/>
+<rect x="277" y="94" width="21" height="12" rx="2" fill="#15191D"/><path class="bolt" d="M283 96 l-3 4.5 h2.5 l-1.5 4 l4.5 -5.5 h-2.5 l1.5 -3 z"/>
+<rect class="cell k1" x="288" y="98" width="1.6" height="4"/><rect class="cell k2" x="290.2" y="98" width="1.6" height="4"/><rect class="cell k3" x="292.4" y="98" width="1.6" height="4"/><rect class="cell k4" x="294.6" y="98" width="1.6" height="4"/><rect class="cell k5" x="296.8" y="98" width="1" height="4"/>
+${tagCar('translate(275,123)')}
+</g>
+      </svg>
+      <h2>Registrando ${multi() ? 'suas solicitações' : 'sua solicitação'}</h2>
+      <p class="lead">Aguarde, estamos abrindo ${multi() ? 'as suas SS' : 'a sua SS'}.</p>
+      <ul class="checks" id="checks">
+        ${S.itens.map((it, i) => `<li id="ck${i}">${ROT[S.equips[i]]} · ${esc(identItem(it))}</li>`).join('')}
+      </ul>
+      <p class="hint" id="midst"></p>
+    </div>`,
+
+  fim: () => {
+    const okRes = RES.filter(r => r.numero_ss && (r.salva || r.repetida));
+    const quando = new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+    const cartoes = RES.map((r, i) => {
+      const it = S.itens[i], ok = r.numero_ss && (r.salva || r.repetida);
+      return `<div class="ticket"><div class="stripe ${ok ? 'ok' : 'pend'}"></div><div class="in" style="display:grid;gap:8px">
+        <div class="ssno"><small>${ROT[S.equips[i]]} · ${esc(identItem(it))}${r.repetida ? ' · já registrada' : ''}</small>
+          <span class="ssn">${ok ? esc(r.numero_ss) : 'Em confirmação'}</span></div>
+        ${ok ? `<div><button class="copy" data-n="${esc(r.numero_ss)}">Copiar número</button></div>` :
+               `<p class="thanks">Protocolo <strong style="font-family:var(--mono)">${esc(r.protocolo || '')}</strong>. Nossa equipe em breve confirmará o número da SS aberta através do WhatsApp do cadastro.</p>`}
+        <dl><dt>Problema</dt><dd>${it.cat ? ROT[it.cat] + ' · ' : ''}equipamento parado: ${ROT[it.parado]}</dd><dt>Registrada em</dt><dd>${quando}</dd></dl>
+        ${ok ? midiaBloco(i) : ''}
+      </div></div>`;
+    }).join('');
+    let texto;
+    if (!multi()) {
+      const r = RES[0] || {};
+      texto = r.repetida ? `<h2>Sua solicitação já estava registrada</h2>
+        <p>${primeiro(S.nome)}, recebemos este mesmo pedido há pouco e ele já está com a nossa equipe de programação técnica (SS nº ${esc(r.numero_ss)}). Não é preciso enviar de novo.</p>`
+        : okRes.length ? `<h2>✔ SS (Solicitação de Serviço) nº ${esc(r.numero_ss)} registrada</h2>
+        <p>${primeiro(S.nome)}, ${saudacao().toLowerCase()}! Sua solicitação já está com a nossa equipe de programação. Assim que um técnico for designado, você receberá um aviso via WhatsApp com as informações sobre o atendimento.</p>`
+        : `<h2>Recebemos sua solicitação, ${primeiro(S.nome)}.</h2>
+        <p>Nossa equipe de programação técnica confirma o número da SS (Solicitação de Serviço) e entra em contato pelo WhatsApp informado.</p>`;
+    } else {
+      texto = `<h2>✔ ${okRes.length} de ${RES.length} SS (Solicitações de Serviço) registradas</h2>
+        <p>${primeiro(S.nome)}, ${saudacao().toLowerCase()}! Suas solicitações já estão com a nossa equipe de programação. Assim que um técnico for designado, você receberá um aviso via WhatsApp com as informações sobre o atendimento.</p>`;
+    }
+    return `${cartoes}${texto}
+      ${RES.some(r => !r.protocolo) ? `<p class="thanks" style="color:#B91C1C;font-weight:600">⚠ Não conseguimos registrar ${multi() ? 'todos os pedidos' : 'o pedido'} por falha de conexão. <a href="${linkWa(msgHumano(false))}" target="_blank" rel="noopener">Fale com a FF pelo WhatsApp</a> ou tente novamente.</p>` : ''}
+      <div id="midfim">${midFimHtml()}</div>
+      <p class="thanks">A FF Logística agradece o contato.</p>
+      <div class="cta">
+        ${okRes.length ? `<a class="btn ghost" href="${linkAcompanhar()}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Acompanhar o atendimento</a>` : ''}
+        <button class="btn ghost" onclick="reiniciar()">Fazer outra solicitação</button></div>`;
+  }
+};
+
+// ---------------------------------------------------------------- v24: falar com um atendente
+const FONE_FF = '5521981038612';            // preenchido pelo programa (abrir_ss_v24_TESTE.py)
+const FONE_FF_TXT = '(21) 98103-8612';
+const linkWa = t => 'https://wa.me/' + FONE_FF + '?text=' + encodeURIComponent(t);
+function resumoHumano(){
+  const tela = app.dataset.cur || '';
+  if (POR_ITEM.includes(tela)) { try { salvarItem(); } catch(e){} }
+  const eqs = S.equips.map((e, i) => {
+    const it = S.itens[i] || {};
+    const id = S.origem === 'LOC' ? (it.tag ? 'TAG ' + it.tag : '') : `${it.marca || ''} ${it.modelo || ''}`.trim();
+    return [ROT[e], id, it.relato ? '"' + it.relato + '"' : ''].filter(Boolean).join(' · ');
+  });
+  const ss = RES.filter(r => r.numero_ss).map(r => r.numero_ss);
+  return {tela, nome: S.nome, empresa: S.empresa, celular: S.cel,
+          fluxo: S.fluxo === 'or' ? 'Orçamento' : S.fluxo ? 'Atendimento técnico' : '',
+          origem: ROT[S.origem] || '', equipamentos: eqs, ss};
+}
+function msgHumano(midia){
+  const r = resumoHumano(), L = [];
+  L.push(midia ? 'Olá! Segue foto/vídeo da minha solicitação de manutenção.' : 'Olá! Gostaria de falar com um atendente.');
+  if (r.nome) L.push('Nome: ' + r.nome);
+  if (r.empresa) L.push('Empresa: ' + r.empresa);
+  if (r.fluxo) L.push('Assunto: ' + r.fluxo + (r.origem ? ' (' + r.origem + ')' : ''));
+  r.equipamentos.forEach(e => L.push('Equipamento: ' + e));
+  if (r.ss.length) L.push('SS nº ' + r.ss.join(', '));
+  return L.join('\n');
+}
+function abrirHumano(){
+  document.getElementById('shWa').href = linkWa(msgHumano(false));
+  document.getElementById('shTl').href = 'tel:+' + FONE_FF;
+  document.getElementById('shNum').textContent = FONE_FF_TXT;
+  document.getElementById('sheet').hidden = false;
+}
+function fecharHumano(){ document.getElementById('sheet').hidden = true; }
+// v34: na volta da ligação, pergunta se falou com o atendente (a página não enxerga a chamada)
+const LIG_KEY = 'ff_ligou';
+function marcarLigacao(){ try { sessionStorage.setItem(LIG_KEY, String(Date.now())); } catch (e) {} }
+function checarVoltaLigacao(){
+  let t = 0; try { t = Number(sessionStorage.getItem(LIG_KEY) || 0); } catch (e) {}
+  if (!t || document.visibilityState !== 'visible') return;
+  if (Date.now() - t < 3000) return;                       // ainda abrindo o discador
+  try { sessionStorage.removeItem(LIG_KEY); } catch (e) {}
+  if (Date.now() - t > 2 * 60 * 60 * 1000) return;         // ligação muito antiga: ignora
+  document.getElementById('volta').hidden = false;
+}
+document.addEventListener('visibilitychange', checarVoltaLigacao);
+window.addEventListener('focus', checarVoltaLigacao);
+function voltaLig(r){
+  const pn = document.getElementById('vlPn'), fechar = () => { document.getElementById('volta').hidden = true; };
+  if (r === 'nao') { fechar(); return; }
+  if (r === 'sim') {
+    try { apiPost('humano', {dados: Object.assign(resumoHumano(), {canal: 'Ligação atendida'})}, {keepalive: true}).catch(() => {}); } catch (e) {}
+    pn.innerHTML = `<h3>Ótimo!</h3><p class="lead">O atendente vai concluir a sua solicitação com você. Se ele pedir, o que você preencheu aqui continua guardado.</p>
+      <button class="bth vt" type="button" onclick="document.getElementById('volta').hidden=true">Fechar</button>`;
+    return;
+  }
+  // retorno de ligação: confirma o telefone
+  const cel = S.cel || '';
+  pn.innerHTML = `<h3>Vamos ligar para você</h3><p class="lead">Confirme o número para retorno:</p>
+    <input id="vlCel" type="tel" inputmode="tel" value="${esc(cel)}" placeholder="(21) 99999-9999" style="font-size:18px;padding:12px;border-radius:10px;border:1.5px solid var(--line)">
+    <p class="err" id="vlErr"></p>
+    <button class="bth tl" type="button" onclick="enviarRetorno()">Pedir retorno</button>
+    <button class="bth vt" type="button" onclick="document.getElementById('volta').hidden=true">Cancelar</button>`;
+}
+function enviarRetorno(){
+  const v = (document.getElementById('vlCel').value || '').trim();
+  if (v.replace(/\D/g, '').length < 10) { document.getElementById('vlErr').textContent = 'Informe o celular com DDD.'; return; }
+  if (!S.cel) S.cel = v;
+  try { apiPost('humano', {dados: Object.assign(resumoHumano(), {canal: 'Retorno de ligação', celular: v})}, {keepalive: true}).catch(() => {}); } catch (e) {}
+  document.getElementById('vlPn').innerHTML = `<h3>✔ Pedido enviado</h3><p class="lead">Nossa equipe vai ligar para ${esc(v)} assim que possível. Se preferir, continue o seu chamado por aqui: o que você preencheu está guardado.</p>
+    <button class="bth tl" type="button" onclick="document.getElementById('volta').hidden=true">Continuar meu chamado</button>`;
+}
+function pedirHumano(canal){
+  if (canal === 'Ligação') marcarLigacao();   // v34
+  try {
+    apiPost('humano', {dados: Object.assign({canal}, resumoHumano())}, {keepalive:true}).catch(() => {});
+  } catch(e){}
+  setTimeout(fecharHumano, 400);
+}
+
+let ACOMP = null;
+function linkAcomp(){   // SS reais deste atendimento para a simulação: EMP_M148_9986088_P~BAT_B012_9986089
+  return S.itens.map((it, i) => {
+    const r = RES[i] || {};
+    if (!r.numero_ss) return '';
+    const tag = String(it.tag || it.serie || '').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'semTAG';
+    return [S.equips[i], tag, r.numero_ss].concat(it.parado === 'SIM' ? ['P'] : []).join('_');
+  }).filter(Boolean).join('~');
+}   // v18: resposta à pergunta de acompanhamento (null = ainda não respondeu)
+function midiaBloco(i){   // v38: anexar fotos e vídeo depois que a SS já existe
+  return `<div class="box" style="display:grid;gap:8px"><p style="margin:0;font-weight:600">📷 Enviar fotos e vídeo desta SS <span style="font-weight:400;color:var(--muted)">(opcional)</span></p>
+    <p class="hint" style="margin:0">Até ${LIM_FOTOS} fotos e 1 vídeo de até ${LIM_VIDEO_SEG} segundos. Para vídeo: grave pela câmera do celular e toque em <b>Vídeo da galeria</b>.</p>
+    <div class="mbtns">
+      <label class="mb" for="fCam${i}">📷<span>Tirar foto</span></label>
+      <label class="mb" for="fGal${i}">🖼️<span>Foto da galeria</span></label>
+      <label class="mb" for="fVid${i}" style="grid-column:1/-1">🎥<span>Vídeo da galeria</span></label>
+    </div>
+    <input id="fCam${i}" class="fmid" data-i="${i}" type="file" accept="image/*" capture="environment" hidden>
+    <input id="fGal${i}" class="fmid" data-i="${i}" type="file" accept="image/*" hidden>
+    <input id="fVid${i}" class="fmid" data-i="${i}" type="file" accept="video/*" hidden>
+    <p class="err" id="errmid${i}"></p>
+    <div class="thumbs" id="thumbs${i}">${thumbsHtml(S.itens[i])}</div></div>`;
+}
+// v31: fotos/vídeo terminam de subir na tela final, sem segurar a abertura da SS
+function midFimHtml(){
+  const ms = todasMidias(); if (!ms.length) return '';
+  const pend = ms.filter(m => m.status === 'enviando'), err = ms.filter(m => m.status === 'erro');
+  if (pend.length) {
+    const pct = Math.round(pend.reduce((a, m) => a + (m.pct || 0), 0) / pend.length);
+    return `<div class="box" style="background:#FFF4D6;border-color:#E7C66A"><p style="margin:0;font-weight:600">📤 Enviando fotos e vídeo… ${pct}% (${pend.length} arquivo(s))</p>
+      <p class="hint" style="margin:4px 0 0">Mantenha esta página aberta até terminar. A SS já está registrada.</p></div>`;
+  }
+  if (err.length) return `<p class="thanks">⚠ ${err.length} foto(s)/vídeo não chegaram por falha de conexão. <a href="#" onclick="todasMidias().filter(m=>m.status==='erro').forEach(reenviar);acompanharMidias();return false">Tentar de novo</a> ou <a href="${linkWa(msgHumano(true))}" target="_blank" rel="noopener">envie pelo WhatsApp da FF Logística</a> informando o número da SS.</p>`;
+  return `<p class="thanks" style="color:var(--ok);font-weight:600">✔ Fotos e vídeo enviados e ligados à SS.</p>`;
+}
+let _midTimer = null;
+function acompanharMidias(){
+  if (_midTimer) return;
+  _midTimer = setInterval(() => {
+    const el = document.getElementById('midfim');
+    if (!el) { clearInterval(_midTimer); _midTimer = null; return; }
+    el.innerHTML = midFimHtml();
+    if (!todasMidias().some(m => m.status === 'enviando')) { clearInterval(_midTimer); _midTimer = null; }
+  }, 1000);
+}
+window.addEventListener('beforeunload', e => {   // v31: avisa se fechar a página com arquivo ainda subindo
+  if (app.dataset.cur === 'fim' && todasMidias().some(m => m.status === 'enviando')) { e.preventDefault(); e.returnValue = ''; }
+});
+// v31: botões "Corrigir" na revisão – abre só o equipamento escolhido (ou o contato) e volta para a revisão
+function corrigirItem(i){
+  hist.push({id: 'revisao', k: S.k});
+  S.editando = true; S.k = i; carregarItem(i); render('ident');
+}
+function corrigirContato(){ hist.push({id: 'revisao', k: S.k}); S.editando = false; S.emp_ok_nome = ''; S.editContato = true; render('inicio'); }
+function inicioOk(){   // v37: nome, celular e e-mail obrigatórios na 1ª tela
+  if (!validar(['nome','cel','email'])) return;
+  const err = document.getElementById('err');
+  if (S.cel.replace(/\D/g, '').length < 10) { err.textContent = 'Informe o celular com DDD.'; document.getElementById('cel').focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email)) { err.textContent = 'Informe um e-mail válido.'; document.getElementById('email').focus(); return; }
+  S.nome = nomeProprio(S.nome);
+  if (S.editContato) { S.editContato = false; render(precisaEmpresa() ? 'dados' : 'revisao'); return; }
+  go('ajuda');
+}
+function iniciarPorQR(){   // v37: QR completo – equipamento, TAG e cliente já conhecidos
+  hist.push({id: app.dataset.cur, k: S.k});
+  S.origem = 'LOC'; S.empresa = QR_CLI; S.qrManual = false; S.qrSel = QR_TAG ? [QR_TAG] : []; S.equips = []; S.itens = [];
+  render('equip');
+}
+// v33: campanhas de saúde do mês (faixa na tela inicial + fita do topo + botão) – teste: ?mes=1..12
+const CAMPANHAS = [
+  {nome:'Janeiro Branco', cor:'#FFFFFF', claro:'#F4F6F8', tinta:'#1B2A3A', borda:'#9AA5B1', msg:'Cuide da sua saúde mental. Converse, descanse e peça ajuda quando precisar.'},
+  {nome:'Fevereiro Roxo', cor:'#6B3FA0', claro:'#EFE7F8', tinta:'#FFFFFF', msg:'Conscientização sobre lúpus, fibromialgia e Alzheimer. Informação também é cuidado.'},
+  {nome:'Março Azul-marinho', cor:'#1F3A68', claro:'#E4EAF4', tinta:'#FFFFFF', msg:'Prevenção ao câncer colorretal. Converse com seu médico sobre os exames.'},
+  {nome:'Abril Verde', cor:'#2E8B57', claro:'#E3F3EA', tinta:'#FFFFFF', msg:'Segurança e saúde no trabalho.', dica:'Antes de operar, faça o checklist diário da empilhadeira.'},
+  {nome:'Maio Amarelo', cor:'#F2C200', claro:'#FFF6CC', tinta:'#1B2A3A', msg:'Atenção no trânsito, também dentro do armazém.', dica:'Respeite as faixas de pedestres e o limite de velocidade da empilhadeira.'},
+  {nome:'Junho Vermelho', cor:'#C62828', claro:'#FBE6E6', tinta:'#FFFFFF', msg:'Doe sangue. Um gesto simples que salva vidas.'},
+  {nome:'Julho Amarelo', cor:'#F2C200', claro:'#FFF6CC', tinta:'#1B2A3A', msg:'Prevenção às hepatites virais. Vacine-se e faça o teste.'},
+  {nome:'Agosto Dourado', cor:'#C9A227', claro:'#F8F0D8', tinta:'#1B2A3A', msg:'Incentivo ao aleitamento materno.'},
+  {nome:'Setembro Amarelo', cor:'#F2C200', claro:'#FFF6CC', tinta:'#1B2A3A', msg:'Valorização da vida. Precisa conversar? Ligue 188 (CVV) – 24 horas, gratuito.'},
+  {nome:'Outubro Rosa', cor:'#E85A9B', claro:'#FCE8F1', tinta:'#FFFFFF', msg:'Prevenção ao câncer de mama. Cuide-se e incentive quem você ama.'},
+  {nome:'Novembro Azul', cor:'#1E6FD9', claro:'#E3EEFC', tinta:'#FFFFFF', msg:'Saúde do homem e prevenção ao câncer de próstata. Faça seus exames.'},
+  {nome:'Dezembro Vermelho', cor:'#C62828', claro:'#FBE6E6', tinta:'#FFFFFF', msg:'Prevenção ao HIV/AIDS. Faça o teste e proteja-se.'}
+];
+function campanha(){
+  let m = new Date().getMonth();
+  try { const q = Number(new URLSearchParams(location.search).get('mes')); if (q >= 1 && q <= 12) m = q - 1; } catch (e) {}
+  return CAMPANHAS[m];
+}
+// v33: operador com capacete e colete na cor da campanha (desenho próprio)
+function operador(c){
+  const k = c.cor, b = c.borda || '#00000033', faixa = '#E9EEF2', faixa2 = '#C3CCD4';
+  return `<svg viewBox="0 0 92 104" role="img" aria-label="Operador com capacete e colete da campanha ${c.nome}">
+  <ellipse cx="46" cy="101" rx="34" ry="3" fill="#00000014"/>
+  <path d="M14 104 V82 Q14 64 34 60 H58 Q78 64 78 82 V104 Z" fill="#2C3E50"/>
+  <path d="M20 104 V80 Q20 66 34 63 L40 62 L46 76 L52 62 L58 63 Q72 66 72 80 V104 Z" fill="${k}" stroke="${b}" stroke-width="1"/>
+  <rect x="21" y="86" width="19" height="5" rx="1" fill="${faixa}" stroke="${faixa2}" stroke-width=".6"/>
+  <rect x="52" y="86" width="19" height="5" rx="1" fill="${faixa}" stroke="${faixa2}" stroke-width=".6"/>
+  <rect x="21" y="95" width="19" height="5" rx="1" fill="${faixa}" stroke="${faixa2}" stroke-width=".6"/>
+  <rect x="52" y="95" width="19" height="5" rx="1" fill="${faixa}" stroke="${faixa2}" stroke-width=".6"/>
+  <path d="M60 70 c-2 0-3.2 1.4-3.2 3.2 0 1.4 .9 2.8 1.8 4.1 l-3 6.5 2.2.4 2.2-4 2.2 4 2.2-.4-3-6.5 c.9-1.3 1.8-2.7 1.8-4.1 0-1.8-1.2-3.2-3.2-3.2z" fill="#FFFFFF" stroke="${b}" stroke-width=".6"/>
+  <rect x="40" y="52" width="12" height="10" rx="3" fill="#E0A97E"/>
+  <ellipse cx="46" cy="40" rx="15" ry="16" fill="#EDB98F"/>
+  <circle cx="40.5" cy="40" r="1.6" fill="#2C3E50"/><circle cx="51.5" cy="40" r="1.6" fill="#2C3E50"/>
+  <path d="M40 47 Q46 51 52 47" fill="none" stroke="#9A5B3C" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M27 33 Q27 13 46 13 Q65 13 65 33 Z" fill="${k}" stroke="${b}" stroke-width="1"/>
+  <rect x="23" y="31" width="46" height="5" rx="2.5" fill="${k}" stroke="${b}" stroke-width="1"/>
+  <rect x="43" y="12" width="6" height="21" rx="2" fill="#FFFFFF" opacity=".35"/>
+  <path d="M33 22 Q37 16 44 15" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".5" stroke-linecap="round"/>
+</svg>`;
+}
+function campanhaHtml(c){
+  const laco = `<svg viewBox="0 0 28 36" aria-hidden="true"><path d="M14 2c-4 0-7 3-7 7 0 3 2 6 4 9L4 33l5 1 5-9 5 9 5-1-7-15c2-3 4-6 4-9 0-4-3-7-7-7zm0 4c2 0 3 1.5 3 3.5 0 1.6-1.2 3.8-3 6.3-1.8-2.5-3-4.7-3-6.3C11 7.5 12 6 14 6z" fill="${c.cor}" stroke="${c.borda || c.cor}" stroke-width="1.2"/></svg>`;
+  return `<div class="camp" style="background:${c.claro};border-color:${c.borda || c.cor}">${laco}<div><b style="color:#1B2A3A">${c.nome}</b><p style="color:#1B2A3A">${c.msg}</p>${c.dica ? `<p class="dica" style="color:#1B2A3A">🦺 Dica: ${c.dica}</p>` : ''}</div></div>`;
+}
+function ssOk(r){ return !!(r.numero_ss && (r.salva || r.repetida)); }
+// v30: na tela final, continua conferindo as SS ainda em confirmação (a cada 5 s, até 15 min) e atualiza os cartões
+let _confTimer = null, _confIni = 0;
+function conferirDepois(){
+  if (_confTimer) return;
+  _confIni = _confIni || Date.now();
+  _confTimer = setTimeout(async () => {
+    _confTimer = null;
+    if (app.dataset.cur !== 'fim' || Date.now() - _confIni > 900000) return;
+    const pend = RES.filter(r => r.protocolo && !ssOk(r));
+    if (!pend.length) return;
+    let mudou = false;
+    try {
+      const j = await apiGet('status', {ids: pend.map(r => r.protocolo).join(',')});
+      pend.forEach(r => { const x = (j.resultados || {})[r.protocolo];
+        if (x && x.numero_ss) { Object.assign(r, {_ok: true, numero_ss: x.numero_ss, salva: !!x.salva, repetida: !!x.repetida}); mudou = true; } });
+    } catch (e) {}
+    if (mudou) { const y = window.scrollY; render('fim'); window.scrollTo({top: y}); } else conferirDepois();
+  }, 5000);
+}
+function acompanhar(quer){ ACOMP = !!quer; render('fim'); }   // v35: resposta fica só na tela (sem a nuvem antiga)
+function linkAcompanhar(){ return 'acompanhar_v3_TESTE.html?c=' + RES.map(r => r.codigo).filter(Boolean).join(','); }
+async function identLoc(){
+  ler(['tag','serie']); S.tag = S.tag.toUpperCase(); S.serie = S.serie.toUpperCase();
+  if (!S.tag && !S.serie) {
+    if (eqAtual() === 'CRB') { S.cli_sis = ''; S.cli_conf = ''; S.tag_nf = ''; go('parado'); return; }   // v17: carrinho sem TAG segue (SS no NI00)
+    document.getElementById('err').textContent = 'Informe a TAG (nº da frota FF) ou o nº de série.'; document.getElementById('tag').focus(); return; }
+  if (QR_PRONTO && !S.qrManual) { S.cli_sis = QR_CLI; S.cli_conf = 'SIM'; S.tag_nf = ''; go('parado'); return; }   // v37: cliente veio do QR Code
+  // v16: busca a empresa do equipamento no cadastro (Sismetro) e pede confirmação
+  const btn = document.querySelector('.cta .btn'); if (btn) { btn.disabled = true; btn.textContent = 'Localizando…'; }
+  let nome = '', existe = true;
+  try {
+    const r = await apiGet('tag', {tag: S.tag, serie: S.serie});
+    nome = (r && r.ok && r.cliente) ? r.cliente : '';
+    existe = !(r && r.existe === false);
+  } catch (e) { nome = ''; existe = true; }
+  S.cli_sis = nome; S.cli_conf = ''; S.tag_nf = existe ? '' : 'SIM';   // v35: TAG não encontrada (cliente seguiu) -> alerta no Painel ADM
+  // v21: TAG/série não encontrada no cadastro -> pede para o cliente conferir (pode corrigir ou seguir)
+  if (!existe && S.tagnf_ok !== (S.tag + '|' + S.serie)) { go('tagnf'); return; }
+  if (!nome) { go('parado'); return; }
+  // v19: a confirmação da empresa aparece só no 1º equipamento do atendimento
+  if (S.k > 0) {
+    const p = S.itens[0];
+    // v20: outra empresa no cadastro -> marca DIF para o ADM revisar (nunca aparece para o cliente)
+    S.cli_conf = (p && p.cli_conf === 'SIM' && p.cli_sis === nome) ? 'SIM' : (p && p.cli_sis && p.cli_sis !== nome ? 'DIF' : '');
+    go('parado'); return;
+  }
+  go('confemp');
+}
+function tagCorrigir(){ if (hist.length) { const h = hist.pop(); S.k = h.k; render(h.id); } else render('ident'); }
+function tagSeguir(){ S.tagnf_ok = S.tag + '|' + S.serie; identLoc(); }   // v21: segue -> SS no NI00 + alerta ao ADM
+// v22: empresa digitada -> confere no cadastro; sugestão (1, só se muito parecida); se insistir, alerta ao ADM
+async function dadosOk(btn){
+  if (!validar(['empresa'])) return;
+  S.empresa = nomeEmpresa(S.empresa);   // v30
+  S.emp_check = '';
+  if (!precisaEmpresa()) { go('revisao'); return; }
+  if (S.emp_ok_nome === S.empresa) { go('revisao'); return; }
+  btn.disabled = true; btn.textContent = 'Conferindo…';
+  let r = null;
+  try { r = await apiGet('empresa', {nome: S.empresa}); } catch (e) { r = null; }
+  btn.disabled = false; btn.textContent = 'Revisar';
+  if (!r || r.status === 'ok') { if (r && r.nome) S.empresa = r.nome; S.emp_check = 'OK'; S.emp_ok_nome = S.empresa; go('revisao'); return; }
+  if (r.status === 'sugestao') { S.emp_sug = r.sugestao; go('empsug'); return; }
+  go('empnf');
+}
+function empAceita(){ S.empresa = S.emp_sug; S.emp_check = 'OK'; S.emp_ok_nome = S.empresa; go('revisao'); }
+function empCorrigir(){ if (hist.length) { const h = hist.pop(); S.k = h.k; render(h.id); } else render('dados'); }
+function empSeguir(){ S.emp_check = 'NAOCAD'; S.emp_ok_nome = S.empresa; go('revisao'); }
+function confEmp(ok){
+  S.cli_conf = ok ? 'SIM' : 'NAO';
+  if (ok && !S.empresa) S.empresa = S.cli_sis;
+  go('parado');
+}
+function precisaEmpresa(){ const p = S.itens[0]; return !p || p.cli_conf !== 'SIM' || !S.empresa; }   // v19: decide pelo 1º equipamento
+// v30: empresa – 1ª letra maiúscula e demais minúsculas; siglas digitadas em MAIÚSCULAS com até 4 letras ficam como estão (FF, BBA, LTDA, S/A)
+function nomeEmpresa(t){
+  const MIN = ['da','de','do','das','dos','e'];
+  return String(t || '').trim().replace(/\s+/g, ' ').split(' ').map((p, i) => {
+    if (/^[A-ZÀ-Ý0-9&./-]{1,4}$/.test(p) && /[A-ZÀ-Ý]/.test(p)) return p;
+    if (/^[a-z]\/[a-z]$/i.test(p)) return p.toUpperCase();   // s/a -> S/A
+    const q = p.toLocaleLowerCase('pt-BR');
+    return (i > 0 && MIN.includes(q)) ? q : q.charAt(0).toLocaleUpperCase('pt-BR') + q.slice(1);
+  }).join(' ');
+}
+// v26: nome próprio – 1ª letra maiúscula e demais minúsculas (Luis Lobo, Maria da Silva)
+function nomeProprio(t){
+  const MIN = ['da','de','do','das','dos','e','di','du'];
+  return String(t || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR').split(' ').map((p, i) =>
+    (i > 0 && MIN.includes(p)) ? p : p.split('-').map(q => q.charAt(0).toLocaleUpperCase('pt-BR') + q.slice(1)).join('-')).join(' ');
+}
+function saudacao(){ const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
+function limparTudo(){   // v28: apaga tudo e volta à 1ª tela
+  try { localStorage.removeItem(CHAVE); } catch (e) {}
+  Object.assign(S, {fluxo:null, origem:'', equips:[], k:0, itens:[], empresa:'', nome:'', cel:'', email:'', necessidade:'', emp_check:'', emp_ok_nome:'', emp_sug:'', tagnf_ok:'', editando:false}, itemVazio());
+  RES = []; _prot = null; ACOMP = null; hist.length = 0; app.dataset.cur = ''; render('inicio');
+}
+function reiniciar(){
+  try { localStorage.removeItem(CHAVE); } catch (e) {}
+  const keep = {nome: S.nome, empresa: S.empresa, cel: S.cel, email: S.email};
+  Object.assign(S, {fluxo:null, origem:'', equips:[], k:0, itens:[], necessidade:''}, itemVazio(), keep);
+  RES = []; _prot = null; ACOMP = null; hist.length = 0; app.dataset.cur = ''; render('ajuda');
+}
+
+const dormir = ms => new Promise(r => setTimeout(r, ms));
+async function esperarMidias(){
+  // reenvia o que falhou e espera até 3 min; o que não chegar segue como "não chegou" (a SS abre do mesmo jeito)
+  todasMidias().filter(m => m.status === 'erro').forEach(reenviar);
+  const st = document.getElementById('midst'), t0 = Date.now();
+  let pend = todasMidias().filter(m => m.status === 'enviando');
+  while (pend.length && Date.now() - t0 < 180000) {
+    const pct = Math.round(pend.reduce((a, m) => a + m.pct, 0) / pend.length);
+    if (st) st.textContent = `Enviando fotos e vídeo… ${pct}% (${pend.length} arquivo(s))`;
+    await dormir(500);
+    pend = todasMidias().filter(m => m.status === 'enviando');
+  }
+  if (st) st.textContent = '';
+}
+let r_falhas = 0;
+// v35: a SS é aberta direto no sistema novo (Firebase), com numeração própria a partir de 200.000.000 – sem robô e sem Sismetro
+const fmtSS = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+function alertasItem(it, empresa){
+  const a = [];
+  if (S.origem === 'LOC') {
+    if (it.tag_nf === 'SIM') a.push(`${it.tag ? 'TAG ' + it.tag : 'Nº de série ' + it.serie} informada pelo cliente não encontrada no cadastro – conferir`);
+    if (!it.tag && !it.serie) a.push('Equipamento sem TAG/nº de série – conferir');
+    if (it.cli_conf === 'NAO') a.push(`Empresa do cadastro (${it.cli_sis}) NÃO confirmada pelo cliente; informou: ${S.empresa || '-'}`);
+    if (it.cli_conf === 'DIF') a.push(`Equipamento cadastrado para OUTRA empresa: ${it.cli_sis}`);
+  }
+  if (S.emp_check === 'NAOCAD' && it.cli_conf !== 'SIM') a.push(`Empresa não localizada no cadastro: ${empresa}`);
+  return a;
+}
+async function esperarFirebase(){ for (let t = 0; t < 40 && !window.FB_criarSS; t++) await dormir(250); return !!window.FB_criarSS; }
+async function enviarItens(){
+  RES = []; r_falhas = 0;
+  todasMidias().filter(m => m.status === 'erro').forEach(reenviar);   // as fotos/vídeo continuam subindo em segundo plano
+  const pronto = await esperarFirebase();
+  const pedido = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);   // agrupa as SS deste envio
+  for (let i = 0; i < S.itens.length; i++) {
+    const it = S.itens[i], li = document.getElementById('ck' + i);
+    if (li) li.classList.add('ativo');
+    const empresa = it.cli_conf === 'SIM' ? it.cli_sis : S.empresa;
+    const vivas = it.midias.filter(m => !m.removida);
+    const dados = {
+      teste: true, pedido,
+      cliente: empresa || '', contato_nome: S.nome, contato_celular: S.cel, contato_email: S.email || '',
+      origem: ROT[S.origem] || '', equipamento: ROT[S.equips[i]] || '',
+      tag: S.origem === 'LOC' ? (it.tag || '') : '', serie: it.serie || '',
+      marca: S.origem === 'PROP' ? (it.marca || '') : '', modelo: S.origem === 'PROP' ? (it.modelo || '') : '',
+      empresa_cadastro: it.cli_sis || '', empresa_confirmada: it.cli_conf || '',
+      parado: it.parado === 'SIM', categoria: it.cat ? ROT[it.cat] : '', tipo: 'Corretiva',
+      descricao: it.relato || '', midia: '',
+      alertas: alertasItem(it, empresa)
+    };
+    let r = null;
+    for (let t = 0; t < 3 && pronto && !r; t++) {
+      try { r = await window.FB_criarSS(dados); } catch (err) { console.log('Firebase', err); await dormir(2000 * (t + 1)); }
+    }
+    if (r) {
+      RES.push({protocolo: String(r.numero), numero_ss: fmtSS(r.numero), codigo: r.codigo, salva: true, repetida: false, _ok: true});
+      if (li) { li.classList.add('done'); li.textContent += ' → SS ' + fmtSS(r.numero); }
+    } else {
+      RES.push({protocolo: '', numero_ss: '', salva: false, repetida: false, erro: 'sem conexão'});
+      if (li) { li.classList.add('done'); li.textContent += ' → falha de conexão'; }
+    }
+  }
+  setTimeout(() => go('fim'), 900);
+}
+
+const AFTER = {
+  inicio(){ mascaraCel(document.getElementById('cel')); },
+  orc(){
+    document.getElementById('enviarOrc').onclick = e => { if (validar(['empresa','necessidade'])){ S.empresa = nomeEmpresa(S.empresa); S.nome = nomeProprio(S.nome); e.target.disabled = true; e.target.textContent = 'Enviando…';
+      apiPost('orcamento', {dados: {nome:S.nome, empresa:S.empresa, cel:S.cel, email:S.email, necessidade:S.necessidade}})
+        .then(j => { if (!j.ok) throw new Error(j.erro); _prot = j.protocolo; go('fimorc'); })
+        .catch(() => { e.target.disabled = false; e.target.textContent = 'Enviar pedido'; document.getElementById('err').textContent = 'Não conseguimos enviar agora. Verifique sua conexão e tente novamente.'; });
+    } }; },
+  equip(){
+    document.getElementById('eqOk').onclick = () => {
+      if (QR_LISTA.length && !S.qrManual) {   // v37: escolhe na lista do cliente (TAG já conhecida)
+        const sel = QR_LISTA.filter(q => (S.qrSel || []).includes(q.tag)).sort((a, b) => ORDEM_EQ.indexOf(a.tipo) - ORDEM_EQ.indexOf(b.tipo));
+        if (!sel.length) { document.getElementById('err').textContent = 'Marque pelo menos um equipamento.'; return; }
+        S.equips = sel.map(q => q.tipo); S.itens = sel.map(q => Object.assign(itemVazio(), {tag: q.tag, cli_sis: QR_CLI, cli_conf: 'SIM'}));
+        S.k = 0; carregarItem(0); go('parado'); return;
+      }
+      if (!S.equips.length) { document.getElementById('err').textContent = 'Marque pelo menos um equipamento.'; return; }
+      S.itens = S.itens.slice(0, S.equips.length); S.k = 0; carregarItem(0);
+      if (QR_TAG && S.origem === 'LOC' && S.equips[0] === 'EMP' && !S.tag && !(S.itens[0] && S.itens[0].tag)) S.tag = QR_TAG;   // a TAG do QR é só da empilhadeira   // v25: veio do QR Code
+      go('ident');
+    };
+  },
+  dados(){},
+  relato(){},
+
+  revisao(){ document.getElementById('enviarAt').onclick = e => { e.target.disabled = true; e.target.textContent = 'Enviando…'; go('proc'); }; },
+  proc(){ enviarItens(); },
+  fim(){
+    document.querySelectorAll('.fmid').forEach(inp => {
+      inp.onchange = async ev => {
+        const lista = [...ev.target.files], i = Number(ev.target.dataset.i); ev.target.value = '';
+        await escolherArquivos(lista, i); salvarEstado();
+      };
+    });
+    if (RES.some(r => r.protocolo && !ssOk(r))) conferirDepois();   // v30
+    acompanharMidias();   // v31
+    document.querySelectorAll('.copy[data-n]').forEach(b => b.onclick = () => {
+      const n = b.dataset.n;
+      try { navigator.clipboard.writeText(n).then(() => b.textContent = 'Copiado ✓', () => b.textContent = n); }
+      catch { b.textContent = n; }
+    });
+  }
+};
+
+setTimeout(checarVoltaLigacao, 1500);   // v34: aba recarregada na volta da ligação
+(function(){ const ua = navigator.userAgent || '';
+  if (/WhatsApp|FBAN|FBAV|Instagram|; wv\)/i.test(ua) && /Android/i.test(ua)) {
+    const u = location.href.replace(/^https?:\/\//, '');
+    document.getElementById('inappLink').href = 'intent://' + u + '#Intent;scheme=https;package=com.android.chrome;end';
+    document.getElementById('inapp').hidden = false;
+  } })();
+if (estadoSalvo()) render('retomar'); else render('inicio');
+
+</script>
+
+<script type="module">
+// v35: gravação da SS no sistema novo (Firebase ff-atendimento)
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, runTransaction, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db = getFirestore(initializeApp({
+  apiKey: "AIzaSyDYul8Os92mtNRjnV-Zxe_GA8Z8ymrWfJ0", authDomain: "ff-atendimento.firebaseapp.com", projectId: "ff-atendimento",
+  storageBucket: "ff-atendimento.firebasestorage.app", messagingSenderId: "466557786402", appId: "1:466557786402:web:98ad4085442de6d3cd6d7b"
+}));
+function codigo(){
+  const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+  return Array.from(crypto.getRandomValues(new Uint32Array(24)), x => a[x % a.length]).join("");
+}
+window.FB_criarSS = async (d) => {
+  const cod = codigo(), agora = new Date().toISOString(), status = "recebida";
+  const numero = await runTransaction(db, async t => {
+    const cRef = doc(db, "contadores", "ss"), c = await t.get(cRef);
+    const n = c.data().ultimo + 1;
+    t.set(doc(db, "ss", String(n)), Object.assign({}, d, {
+      numero: n, status, ordem: n, acompanhar: cod, criado_em: serverTimestamp(),
+      etapas: { recebida: agora }, historico: [{ em: agora, por: "formulário do cliente", acao: "SS aberta pelo cliente" }]
+    }));
+    t.set(doc(db, "acompanhar", cod), { ss: n, status, teste: !!d.teste, equipamento: d.equipamento || "", tag: d.tag || "", etapas: { recebida: agora } });
+    t.update(cRef, { ultimo: n });
+    return n;
+  });
+  return { numero, codigo: cod };
+};
+// v38: foto/vídeo anexados depois da SS (só cria; nunca altera a SS) – regras v14: coleção midias_ss
+window.FB_anexarMidia = async (numero, m) => {
+  await setDoc(doc(db, "midias_ss", String(numero) + "_" + m.mid), { ss: Number(numero), mid: m.mid, tipo: m.tipo, nome: m.nome || "", seg: m.seg || null, bytes: m.bytes || 0, criado_em: serverTimestamp() });
+};
+</script>
+</body>
+</html>
