@@ -80,7 +80,7 @@ select{font:inherit;width:100%;padding:10px;border:1.5px solid var(--ln);border-
 .rsm{border-top:1px solid var(--ln);margin-top:8px;padding-top:8px;font-size:15px}
 [hidden]{display:none!important}
 /* v3 (26/11/2026): destino das peças – retorno ao estoque, descarte ou reparo com motivo */
-#dst{position:fixed;inset:0;z-index:950;background:var(--bg);overflow:auto;padding:0 0 30px}
+#dst{position:fixed;inset:0;z-index:1100;background:var(--bg);overflow:auto;padding:0 0 30px}
 #dst .wrap{max-width:560px;margin:0 auto;padding:10px 12px;display:grid;gap:10px}
 .dit{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px}
 .dit .c{font-family:var(--mono);font-weight:700}
@@ -292,7 +292,7 @@ $("enviar").onclick = async () => {
 function ouvirPedidos(ids) {
   [...new Set(ids)].forEach(id => {
     if (unsubs[id]) return;
-    unsubs[id] = onSnapshot(doc(db, "pedidos_pecas", id), s => { if (s.exists()) PEDS[id] = { id, ...s.data() }; renderPeds(); }, () => { });
+    unsubs[id] = onSnapshot(doc(db, "pedidos_pecas", id), s => { if (s.exists()) PEDS[id] = { id, ...s.data() }; renderPeds(); atualizarPecasFecho(); }, () => { });
   });
 }
 function renderPeds() {
@@ -761,6 +761,7 @@ function telaMnt() {
     h = `<div class="card fechada"><h2>SS fechada</h2><div>Início ${hBR(e.inicio)} · Fechada ${hBR(e.fechada_em)}</div>${resumo(e)}${(e.tags_conferir || []).length ? `<div class="fabav">TAG fora da lista do cliente: ${esc(e.tags_conferir.join(", "))} (a gestão será avisada)</div>` : ""}<div class="mut" style="margin-top:8px">Quando todas as SS deste cliente estiverem fechadas, toque em <b>Encerrar</b> na lista para colher as assinaturas.</div><button class="bt x btMn" id="mnReab">✏ Corrigir</button></div>`;
   } else {
     h = `<div class="card"><h2>Fechar a SS</h2><div class="mut">Iniciada às ${hBR(e.inicio)}.</div>
+      <div id="pecasFecho" style="margin-top:10px">${pecasFechoHtml()}</div>
       <div style="margin-top:10px"><b>Horímetro</b><div class="mut">${emp ? "Informe o horímetro desta empilhadeira" : "Informe o horímetro das empilhadeiras do cliente (todas as locadas)"}; se não conseguir ler, marque e diga o motivo.</div><div id="hls"></div><button class="bt x btMn" id="hlMais">+ ${emp ? "outra empilhadeira" : "empilhadeira"}</button></div>
       <div style="margin-top:14px"><b>Existe pendência?</b><div class="sn"><button class="sim ${PEND === true ? "on" : ""}" data-pend="1">Sim</button><button class="nao ${PEND === false ? "on" : ""}" data-pend="0">Não</button></div>
         <input id="pTxt" placeholder="O que ficou pendente (obrigatório)" ${PEND === true ? "" : "hidden"} style="margin-top:6px"></div>
@@ -829,6 +830,26 @@ document.addEventListener("click", ev => {
 });
 function restaurar(a) { montarFim(emp0(), a); }
 
+// ---- v7: peças da SS – para FECHAR, as peças recebidas precisam ter destino (retorna ao estoque / descarte / reparo com pré-diagnóstico) ----
+const pedsDaSS = () => Object.values(PEDS).filter(p => MN && Number(p.ss) === Number(MN.numero)).sort((a, b) => (a.criado_em?.seconds || 0) - (b.criado_em?.seconds || 0));
+function pecasPendentes() {
+  const L = pedsDaSS();
+  return { receber: L.filter(p => ["entregue", "parcial"].includes(p.status)), aplicar: L.filter(p => p.status === "recebido" && !p.destinos && !p.prestacao_em) };
+}
+function pecasFechoHtml() {
+  const L = pedsDaSS(); if (!L.length) return `<div class="mut">Nenhuma peça pedida para esta SS.</div>`;
+  return `<b>Peças desta SS</b>` + L.map(p => {
+    const itens = (p.itens || []).map(i => `${esc(i.codigo)} ${p.status === "pendente" ? "x" + i.qtd : (i.qtd_entregue ?? 0) + "/" + i.qtd}`).join(" · ");
+    let acao;
+    if (["entregue", "parcial"].includes(p.status)) acao = `<div class="erro">Confirme o recebimento para poder fechar.</div><button class="bt ok btMn" data-conf="${p.id}">✔ Confirmo que recebi as peças</button>`;
+    else if (p.status === "recebido" && !p.destinos && !p.prestacao_em) acao = `<div class="erro">Falta informar o destino de cada peça: retorna ao estoque, descarte ou reparo (com o pré-diagnóstico).</div><button class="bt pri btMn" data-dest="${p.id}">🔧 Aplicar as peças na SS</button>`;
+    else if (p.status === "recebido") acao = `<div style="color:var(--ok);font-weight:700">✔ Peças aplicadas na SS</div>${p.destinos ? resumoDestino(p) : ""}`;
+    else acao = `<div class="mut">Ainda não entregue pelo almoxarifado (não impede o fechamento).</div>`;
+    return `<div class="rsm"><span class="st ${p.status}">${esc(ROT[p.status] || p.status)}</span> <span class="mut">${itens}</span>${acao}</div>`;
+  }).join("");
+}
+function atualizarPecasFecho() { const el = $("pecasFecho"); if (el && MN) el.innerHTML = pecasFechoHtml(); }
+
 // ---- v7 (10/12/2026): FASE 1 – fechar a SS (peças/horímetro/pendência/parado), SEM assinatura ----
 async function fecharSS(b) {
   const er = t => { $("mnErro").textContent = t; };
@@ -847,6 +868,9 @@ async function fecharSS(b) {
   if (PARA === null) return er("Responda: o equipamento ficou parado?");
   if (ehBaseFF(MN) && LIB === null) return er("Responda: equipamento liberado para operação?");
   const auto = tagsAuto(), conferir = [...new Set(horimetros.map(h => h.tag).filter(t => !auto.includes(t)))];   // TAG digitada em "+ outra" que não é do cliente
+  const pp = pecasPendentes();
+  if (pp.receber.length) return er("Antes de fechar: confirme o recebimento das peças desta SS (botão verde na seção Peças desta SS).");
+  if (pp.aplicar.length) return er("Antes de fechar: aplique as peças na SS, informando para cada uma se retorna ao estoque, vai para descarte ou reparo (botão \"Aplicar as peças na SS\").");
   b.disabled = true; er("");
   const ss = MN, n = String(ss.numero);
   try {
