@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Peças – App do técnico FF (TESTE v6)</title>
+<style>
+:root{--bg:#EEF1F5;--pn:#fff;--ink:#14202C;--mut:#5B6B7B;--ln:#D6DDE5;--ff:#0C427E;--ffo:#E75723;--sf:#F2B705;--nv:#1B2A3A;--ok:#2E7D4F;--cr:#C53030;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
+.teste{background:var(--sf);text-align:center;font-weight:700;font-size:12px;padding:3px}
+header{background:var(--nv);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header .logo{font-weight:800;font-size:20px}header .logo b{color:var(--sf)}
+main{max-width:560px;margin:0 auto;padding:12px;display:grid;gap:12px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.ss{border:1.5px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+.ss.on{border-color:var(--ff);box-shadow:0 0 0 3px #D7E3F2}
+.ss .n{font-family:var(--mono);font-weight:700}.mut{color:var(--mut);font-size:14px}
+input{font:inherit;width:100%;padding:11px;border:1.5px solid var(--ln);border-radius:10px}
+.res{border:1px solid var(--ln);border-radius:10px;margin-top:6px;max-height:300px;overflow:auto}
+.res div{padding:9px 10px;border-bottom:1px solid var(--ln);display:flex;gap:10px;align-items:center;cursor:pointer}
+.res img{width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid var(--ln)}
+.res .c{font-family:var(--mono);font-weight:700}
+.it{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--ln);padding:8px 0}
+.it .d{flex:1}.qt{display:inline-flex;align-items:center;gap:4px}.qt input{width:48px;text-align:center;padding:8px 4px}.qt .bt.x{width:38px;height:38px;font-size:20px;padding:0}
+.bt{display:block;width:100%;font:inherit;font-weight:700;border-radius:12px;padding:13px;border:0;cursor:pointer;margin-top:10px}
+.bt.pri{background:var(--ff);color:#fff}.bt.ok{background:var(--ok);color:#fff}.bt.x{background:#fff;border:1.5px solid var(--ln);width:auto;padding:6px 10px;margin:0}
+.bt:disabled{opacity:.5}
+.cat{display:block;border:1.5px solid var(--ln);border-radius:10px;padding:10px;margin-top:6px;text-decoration:none;color:var(--ff);font-weight:700}
+.cat small{display:block;color:var(--mut);font-weight:400}
+.st{display:inline-block;font-weight:700;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid}
+.st.pendente,.st.validado{color:var(--ffo)}.st.entregue,.st.parcial{color:var(--ff)}.st.recebido{color:var(--ok)}
+.aviso{background:#FFF4D6;border:1.5px solid var(--sf);border-radius:10px;padding:10px;font-weight:600}
+.erro{color:var(--cr);font-weight:600}
+#bloqAlm{position:fixed;inset:0;z-index:999;background:#C53030;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px;animation:pisca 1s steps(2,start) infinite}
+#bloqAlm h1{font-size:26px;margin:0}#bloqAlm p{font-size:18px;margin:0;max-width:440px}
+#bloqAlm button{font:inherit;font-size:20px;font-weight:800;border:0;border-radius:14px;padding:16px 22px;background:#fff;color:#C53030;cursor:pointer}
+@keyframes pisca{0%{background:#C53030}50%{background:#7A1E1E}}
+#emAlm{position:fixed;inset:0;z-index:998;background:#1B2A3A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+#emAlm h1{font-size:26px;margin:0}
+.cat .catbt,.catbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.catbt .bt{margin:0;width:auto;text-decoration:none;font-size:14px;padding:9px 12px}
+.cat{font-weight:400}.cat>div:first-child{font-weight:700}
+#vw{position:fixed;inset:0;z-index:900;background:var(--bg);overflow:auto;padding:0 0 90px}
+.vwtop{position:sticky;top:0;z-index:2;background:var(--nv);color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.vwtop .bt.x{background:#fff;color:var(--nv)}
+.vwbar{background:var(--pn);border-bottom:1px solid var(--ln);padding:10px 12px;display:grid;gap:8px;position:sticky;top:52px;z-index:2}
+select{font:inherit;width:100%;padding:10px;border:1.5px solid var(--ln);border-radius:10px;background:#fff}
+#vwLista{max-width:560px;margin:0 auto;padding:10px 12px;display:grid;gap:8px}
+.pc{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px}
+.pc .c{font-family:var(--mono);font-weight:700}
+.bdg{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid;margin-top:4px}
+.bdg.ok{color:var(--ok)}.bdg.wr{color:#B7791F}.bdg.cr{color:var(--cr)}
+.vwped{position:fixed;left:0;right:0;bottom:0;background:var(--nv);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:3}
+.vwped .bt{margin:0;width:auto}
+#mnt{position:fixed;inset:0;z-index:960;background:var(--bg);overflow:auto;padding:0 0 30px}
+#mnt .top{position:sticky;top:0;z-index:2;background:var(--nv);color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#mnt .top .bt.x{background:#fff;color:var(--nv)}
+#mnt .cx{max-width:560px;margin:0 auto;padding:12px;display:grid;gap:12px}
+.sn{display:flex;gap:8px}.sn button{flex:1;font:inherit;font-weight:700;padding:12px;border-radius:10px;border:1.5px solid var(--ln);background:#fff}
+.sn button.sim.on{background:var(--ffo);border-color:var(--ffo);color:#fff}.sn button.nao.on{background:var(--ok);border-color:var(--ok);color:#fff}
+#assin{width:100%;height:170px;border:1.5px solid var(--ln);border-radius:10px;background:#fff;touch-action:none}
+.hl{border:1px solid var(--ln);border-radius:10px;padding:8px;display:grid;gap:6px;margin-top:6px}
+.btMn{margin-top:8px;font-size:15px;padding:10px}
+.aguard{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF4D6;border:1px solid #E5C25A;font-weight:600;font-size:14px}
+.aguard.espera{background:#FDE8E8;border-color:#E08A8A}
+.dupla{display:flex;gap:8px}.dupla .bt{margin-top:8px}
+#espOv,#asOv{position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+#espOv .bx{background:#fff;border-radius:14px;padding:16px;max-width:420px;width:100%}
+#asOv{background:#fff;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px}
+#asOv canvas{width:100%;border:1.5px solid var(--ln);border-radius:10px;background:#fff;touch-action:none}
+#alMnt{position:sticky;top:0;z-index:40;background:#C53030;color:#fff;font-weight:700;padding:12px;text-align:center}
+#alMnt button{margin-top:8px;background:#fff;color:#C53030;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800}
+.fabav{font-size:12.5px;font-weight:700;color:#B7791F;margin-top:2px}
+[hidden]{display:none!important}
+/* v3 (26/11/2026): destino das peças – retorno ao estoque, descarte ou reparo com motivo */
+#dst{position:fixed;inset:0;z-index:950;background:var(--bg);overflow:auto;padding:0 0 30px}
+#dst .wrap{max-width:560px;margin:0 auto;padding:10px 12px;display:grid;gap:10px}
+.dit{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.dit .c{font-family:var(--mono);font-weight:700}
+.dun{border-top:1px dashed var(--ln);margin-top:10px;padding-top:10px;display:grid;gap:6px}
+.dun label{font-size:13px;color:var(--mut);font-weight:600}
+.dop{display:flex;gap:6px;flex-wrap:wrap}
+.dop button{font:inherit;font-weight:700;border:1.5px solid var(--ln);background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer}
+.dop button.on.desc{background:#5B6B7B;border-color:#5B6B7B;color:#fff}.dop button.on.rep{background:var(--ffo);border-color:var(--ffo);color:#fff}
+.st.dest{color:var(--ok)}
+</style>
+</head>
+<body>
+<div id="bloqAlm" hidden><h1>⚠ HORÁRIO DE ALMOÇO</h1><p id="bloqTx"></p><p>O app fica bloqueado até você confirmar.</p><p id="somAviso" style="font-size:15px;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 10px">🔊 Toque em qualquer lugar da tela para ativar o som</p><button id="btCiente">✔ Estou ciente do meu horário de almoço</button></div>
+<div id="emAlm" hidden><h1>🍽 Em horário de almoço</h1><p id="emTx"></p><p style="opacity:.8">Durante o almoço você não recebe atendimentos. O app volta sozinho no fim do intervalo.</p></div>
+<div class="teste">AMBIENTE DE TESTE – pecas_tecnico_v6_TESTE</div>
+<div id="dst" hidden>
+  <div class="vwtop"><b id="dstTit">Aplicar peças na SS</b><button class="bt x" id="dstFechar">✕ Fechar</button></div>
+  <div class="wrap">
+    <div class="aviso">Aplique na SS cada peça recebida. A que <b>não foi usada</b> volta ao estoque. Para cada peça aplicada, diga o destino da <b>peça retirada</b> da máquina: <b>Descarte</b> ou <b>Reparo</b> – no reparo, escolha o <b>diagnóstico</b>. Isso gera o Registro de saída para reparo na prestação de contas.</div>
+    <div id="dstLista"></div>
+    <div class="erro" id="dstErro"></div>
+    <button class="bt ok" id="dstSalvar">✔ Salvar aplicação na SS</button>
+  </div>
+</div>
+<header><div class="logo">FF <b>LOGÍSTICA</b></div><div id="ola"></div><a id="btAlmoco" style="margin-left:auto;background:#F2B705;color:#1B2A3A;font-weight:800;border-radius:10px;padding:8px 12px;text-decoration:none">🍽 Almoço</a></header>
+<main>
+  <div class="card erro" id="erro" hidden></div>
+  <div id="alMnt" hidden></div>
+
+  <div class="card" id="cSS">
+    <h2>SS designadas · <span id="nomeTec" style="color:var(--ink)"></span></h2>
+    <div id="lSS" class="mut">Carregando…</div>
+  </div>
+
+  <div id="cHist"></div>
+
+  <div class="card" id="cPed" hidden>
+    <h2>Pedir peças · SS <span id="ssSel" class="mono"></span></h2>
+    <input id="busca" placeholder="Código ou nome da peça (Enter adiciona)" autocomplete="off">
+    <div class="res" id="res" hidden></div>
+    <div id="carrinho" style="margin-top:10px"></div>
+    <div class="aviso" id="avCorte" hidden>Pedido feito a partir das 16h30 conta como do dia seguinte.</div>
+    <button class="bt pri" id="enviar" disabled>Enviar pedido ao almoxarifado</button>
+  </div>
+
+  <div class="card" id="cCat">
+    <h2>Catálogo de peças</h2>
+    <div id="catSug" class="mut">Toque numa SS para ver o catálogo da máquina, ou procure abaixo.</div>
+    <input id="catBusca" placeholder="Modelo, nº de série ou TAG (ex.: FMX, PT16, M148)" autocomplete="off" style="margin-top:8px">
+    <div id="catRes"></div>
+  </div>
+
+  <div class="card">
+    <h2>Seus pedidos</h2>
+    <div id="lPed" class="mut">Nenhum pedido.</div>
+  </div>
+</main>
+<div id="vw" hidden>
+  <div class="vwtop"><b id="vwTit"></b><button class="bt x" id="vwFechar">✕ Fechar</button></div>
+  <div class="vwbar">
+    <div class="aviso" id="vwSemSS" hidden>Para pedir, feche esta tela e toque primeiro numa SS.</div>
+    <select id="vwVer" hidden></select>
+    <input id="vwBusca" placeholder="Nome ou código da peça (ex.: cubo, 0430422)" autocomplete="off">
+    <select id="vwConj"></select>
+    <div class="mut" id="vwInfo"></div>
+  </div>
+  <div id="vwLista"></div>
+  <div style="max-width:560px;margin:0 auto;padding:0 12px"><button class="bt x" id="vwMais" hidden style="width:100%">Mostrar mais</button></div>
+  <div class="vwped"><span id="vwQtd"></span><button class="bt ok" id="vwVerPed">🛒 Ver pedido</button></div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, onSnapshot, addDoc, updateDoc, setDoc, collection, query, where, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({ apiKey: "AIzaSyDYul8Os92mtNRjnV-Zxe_GA8Z8ymrWfJ0", authDomain: "ff-atendimento.firebaseapp.com", projectId: "ff-atendimento",
+  storageBucket: "ff-atendimento.firebasestorage.app", messagingSenderId: "466557786402", appId: "1:466557786402:web:98ad4085442de6d3cd6d7b" });
+const db = getFirestore(app), $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtSS = n => String(n ?? "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const norm = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+const hBR = v => { const d = !v ? null : v.toDate ? v.toDate() : new Date(v); return d && !isNaN(d) ? d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""; };
+const P = new URLSearchParams(location.search), TID = P.get("t") || "", K = P.get("k") || "", NOME = P.get("n") || "";
+const ROT = { pendente: "Aguardando almoxarifado", validado: "Em separação", entregue: "Entregue – confirme o recebimento", parcial: "Entregue parcial – confirme o recebimento", recebido: "Recebido" };
+let FILA = null, CAT = [], SEL = null, CAR = [], PEDS = {}, unsubs = {};
+
+function erro(t) { $("erro").hidden = false; $("erro").textContent = t; }
+const RAIZ = /\/almoxarifado\//i.test(location.pathname) ? "../" : "";   // v5: na subpasta (PC) sobe um nível; no GitHub o arquivo está na raiz
+$("btAlmoco").href = `${RAIZ}almoco_TESTE.html?t=${encodeURIComponent(TID)}&k=${encodeURIComponent(K)}&n=${encodeURIComponent(NOME)}`;
+if (!TID || !K) erro("Link inválido. Peça ao ADM o seu link pessoal.");
+else {
+  $("ola").textContent = NOME ? "Olá, " + NOME : "";
+  onSnapshot(doc(db, "fila_tecnico", `${TID}_${K}`), s => {
+    FILA = s.exists() ? s.data() : { ss: [], pedidos: [] };
+    renderSS(); ouvirPedidos([...(FILA.pedidos || []), ...meus()]); ouvirExec();
+  }, () => erro("Não foi possível carregar agora. Verifique a internet."));
+  carregarCatalogo();
+}
+function meus() { try { return JSON.parse(localStorage.getItem("ff_pedidos_" + TID) || "[]"); } catch (e) { return []; } }
+function guardarMeu(id) { try { const L = meus(); L.unshift(id); localStorage.setItem("ff_pedidos_" + TID, JSON.stringify(L.slice(0, 30))); } catch (e) { } }
+
+let PODER = {};
+function ouvirPoder() { onSnapshot(doc(db, "catalogo_pecas", "poder"), d => { PODER = {}; ((d.exists() && d.data().itens) || []).forEach(s => { const [c, q] = s.split("\u001f"); PODER[c] = Number(q) || 0; }); }, () => { }); }
+const dispo = p => Math.max(0, (p.es || 0) - (PODER[p.c] || 0));   // disponível = estoque do GC − em poder dos técnicos
+async function carregarCatalogo() {
+  ouvirPoder();
+  try {
+    const m = await getDoc(doc(db, "catalogo_pecas", "meta")); if (!m.exists()) return;
+    for (let i = 0; i < m.data().partes; i++) {
+      const d = await getDoc(doc(db, "catalogo_pecas", "indice_" + i));
+      (d.data().itens || []).forEach(s => { const [c, de, lo, es, fo] = s.split("\u001f"); CAT.push({ c, d: de, lo, es: Number(es) || 0, fo, k: norm(c + " " + de) }); });
+    }
+  } catch (e) { erro("Não carreguei o cadastro de peças: " + (e.code || e.message)); }
+}
+
+function renderSS() {
+  const L = FILA.ss || [];
+  $("nomeTec").textContent = FILA.nome || NOME || "";
+  $("ola").textContent = "Técnico: " + (FILA.nome || NOME || "");
+  $("lSS").innerHTML = L.length ? L.map(s => `<div class="ss ${SEL && SEL.numero === s.numero ? "on" : ""}" data-ss="${s.numero}"><span class="n">SS ${fmtSS(s.numero)}</span> · ${esc(s.equipamento)} ${s.tag ? `<b>${esc(s.tag)}</b>` : ""}<div class="mut">${esc(s.cliente)}</div>${btChegada(s)}</div>`).join("")
+    + `<div class="mut">Toque na SS para pedir peças.</div>` : "Nenhuma SS designada para você agora.";
+}
+document.addEventListener("click", ev => {
+  if (ev.target.closest("[data-mnt],[data-esp],[data-libesp]")) return;
+  const s = ev.target.closest("[data-ss]");
+  if (s) { SEL = (FILA.ss || []).find(x => String(x.numero) === s.dataset.ss); CAR = []; $("cPed").hidden = false; $("ssSel").textContent = fmtSS(SEL.numero); $("cHist").innerHTML = histHtml(SEL, true); renderSS(); renderCar(); sugerirCatalogo(SEL); $("busca").focus(); return; }
+  const r = ev.target.closest("[data-add]");
+  if (r) { adicionar(r.dataset.add); return; }
+  const mn = ev.target.closest("[data-menos]"), ma = ev.target.closest("[data-mais]");
+  if (mn) { const i = CAR[+mn.dataset.menos]; i.qtd = Math.max(1, i.qtd - 1); renderCar(); return; }
+  if (ma) { CAR[+ma.dataset.mais].qtd += 1; renderCar(); return; }
+  const x = ev.target.closest("[data-rm]");
+  if (x) { CAR.splice(+x.dataset.rm, 1); renderCar(); return; }
+  const c = ev.target.closest("[data-conf]");
+  if (c) confirmar(c.dataset.conf, c);
+});
+$("busca").oninput = () => {
+  const q = norm($("busca").value.trim()); if (q.length < 2) { $("res").hidden = true; return; }
+  const exato = CAT.filter(p => norm(p.c) === q), termos = q.split(/\s+/);
+  const L = exato.concat(CAT.filter(p => norm(p.c) !== q && termos.every(t => p.k.includes(t)))).slice(0, 25);
+  $("res").hidden = false;
+  $("res").innerHTML = L.length ? L.map(p => `<div data-add="${esc(p.c)}">${p.fo ? `<img src="${esc(p.fo)}" loading="lazy">` : ""}<span><span class="c">${esc(p.c)}</span><br>${esc(p.d)}<br><span class="mut">${dispo(p) > 0 ? "disponível: " + dispo(p) : "sem disponível no sistema"}</span></span></div>`).join("") : `<div>Nenhuma peça encontrada.</div>`;
+};
+function adicionar(cod) {
+  const p = CAT.find(x => x.c === cod); if (!p) return;
+  const j = CAR.find(x => x.codigo === p.c);
+  if (j) { j.qtd += 1; aviso(`${p.c}: quantidade agora ${j.qtd}`); } else { CAR.push({ codigo: p.c, descricao: p.d, qtd: 1 }); aviso(`${p.c} adicionado (${CAR.length} item(ns) no pedido)`); }
+  $("busca").value = ""; $("res").hidden = true; renderCar(); $("busca").focus();
+}
+$("busca").addEventListener("keydown", ev => {
+  if (ev.key !== "Enter") return; ev.preventDefault();
+  const q = norm($("busca").value.trim()); const p = CAT.find(x => norm(x.c) === q) || (document.querySelector("#res [data-add]") && CAT.find(x => x.c === document.querySelector("#res [data-add]").dataset.add));
+  if (p) adicionar(p.c);
+});
+function aviso(t) { const d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#1B2A3A;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:1200;max-width:90%;text-align:center"; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+function renderCar() {
+  $("carrinho").innerHTML = (CAR.length ? `<div class="mut" style="margin-bottom:4px">Itens do pedido (${CAR.length}) – busque e toque para adicionar mais:</div>` : "") + CAR.map((i, n) => `<div class="it"><div class="d"><b class="mono">${esc(i.codigo)}</b><br><span class="mut">${esc(i.descricao)}</span>${i.extra && i.extra.vinculo && i.extra.vinculo !== "gc" ? `<div class="fabav">⚠ código do fabricante – o almoxarifado vincula ao Gestão Click</div>` : ""}</div><span class="qt"><button class="bt x" data-menos="${n}">−</button><input inputmode="numeric" value="${i.qtd}" data-q="${n}"><button class="bt x" data-mais="${n}">+</button></span><button class="bt x" data-rm="${n}">✕</button></div>`).join("");
+  $("enviar").disabled = !CAR.length;
+  const d = new Date(); $("avCorte").hidden = !(d.getHours() * 60 + d.getMinutes() >= 16 * 60 + 30);
+}
+document.addEventListener("input", ev => { if (ev.target.dataset.q != null) CAR[+ev.target.dataset.q].qtd = Math.max(1, Math.floor(Number(ev.target.value) || 1)); });
+
+$("enviar").onclick = async () => {
+  if (!SEL || !CAR.length) return;
+  $("enviar").disabled = true;
+  const d = new Date(), apos = d.getHours() * 60 + d.getMinutes() >= 16 * 60 + 30;
+  const ref = new Date(d); if (apos) ref.setDate(ref.getDate() + 1);
+  const diaRef = `${ref.getFullYear()}-${String(ref.getMonth() + 1).padStart(2, "0")}-${String(ref.getDate()).padStart(2, "0")}`;
+  try {
+    const r = await addDoc(collection(db, "pedidos_pecas"), {
+      status: "pendente", criado_em: serverTimestamp(), hora_celular: d.toISOString(), chave: K, tecnico_id: TID, tecnico_nome: FILA.nome || NOME,
+      ss: SEL.numero, cliente: SEL.cliente, tag: SEL.tag, equipamento: SEL.equipamento, dia_ref: diaRef,
+      itens: CAR.map(i => ({ codigo: i.codigo, descricao: i.descricao, qtd: i.qtd, ...(i.extra || {}) }))
+    });
+    guardarMeu(r.id); CAR = []; renderCar(); aviso("Pedido enviado ao almoxarifado ✔ – pode fazer outro pedido para esta SS se precisar");
+    ouvirPedidos([r.id, ...meus()]);
+  } catch (e) { erro("Pedido não enviado: " + (e.code || e.message)); $("enviar").disabled = false; }
+};
+
+function ouvirPedidos(ids) {
+  [...new Set(ids)].forEach(id => {
+    if (unsubs[id]) return;
+    unsubs[id] = onSnapshot(doc(db, "pedidos_pecas", id), s => { if (s.exists()) PEDS[id] = { id, ...s.data() }; renderPeds(); }, () => { });
+  });
+}
+function renderPeds() {
+  const L = Object.values(PEDS).sort((a, b) => (b.criado_em?.seconds || 0) - (a.criado_em?.seconds || 0));
+  $("lPed").innerHTML = L.length ? L.map(p => {
+    const entregue = ["entregue", "parcial"].includes(p.status);
+    const itens = (p.itens || []).map(i => `<div class="it"><div class="d"><b class="mono">${esc(i.codigo)}</b> ${esc(i.descricao)}</div><div class="mono">${p.status === "pendente" ? `pedido ${i.qtd}` : `${i.qtd_entregue ?? 0}/${i.qtd}`}</div></div>`).join("");
+    // v3: depois de recebido, o técnico informa o destino das peças (até o almoxarife encerrar a prestação de contas)
+    const dest = p.status === "recebido" && !p.prestacao_em;
+    const resumo = p.destinos ? resumoDestino(p) : "";
+    return `<div class="ss" style="cursor:default"><span class="n">SS ${fmtSS(p.ss)}</span> · <span class="st ${p.status}">${esc(ROT[p.status] || p.status)}</span>${p.prestacao_em ? ` <span class="st dest">Prestação de contas conferida</span>` : p.destinos ? ` <span class="st dest">Peças aplicadas</span>` : ""}<div class="mut">${hBR(p.criado_em)}${p.recebido_em ? " · recebido " + hBR(p.recebido_em) : ""}${p.destino_em ? " · aplicadas " + hBR(p.destino_em) : ""}</div>${itens}
+      ${resumo}
+      ${entregue ? `<button class="bt ok" data-conf="${p.id}">✔ Confirmo que recebi as peças acima</button>` : ""}
+      ${dest ? `<button class="bt pri" data-dest="${p.id}">🔧 ${p.destinos ? "Corrigir a aplicação" : "Aplicar as peças na SS"}</button>` : ""}</div>`;
+  }).join("") : "Nenhum pedido.";
+}
+async function confirmar(id, b) {
+  b.disabled = true;
+  try { await updateDoc(doc(db, "pedidos_pecas", id), { status: "recebido", recebido_em: serverTimestamp(), recebido_chave: K, recebido_modo: "ok_app_teste" }); }
+  catch (e) { erro("Não confirmou: " + (e.code || e.message)); b.disabled = false; }
+}
+
+// ---------------------------------------------------------------- v3 (26/11/2026): destino das peças (lista do Lobo de 24/11, motivos confirmados 26/11)
+// Peça retirada da máquina: Descarte ou Reparo (+ motivo). Peça não usada: volta ao estoque.
+const MOTIVOS = {
+  "Controlador": ["Problema de bateria", "Cabo de potência frouxo", "Empurrar pallet no piso", "Piso irregular", "Superaquecimento", "Rolamento direcional"],
+  "Chave de aceleração": ["Não obedece ao comando", "Quebrada"],
+  "Bobina de freio": ["Bateria", "Regulagem"],
+  "Mini alavanca": ["Desgaste", "Quebrada"],
+  "Chicote": ["Mastigado", "Aquecimento", "Desgaste"],
+  "Motor bomba": ["Bateria", "Cabo de ligação", "Superaquecimento", "Rolamento direcional"],
+  "Motor de direção": ["Bateria", "Rolamento direcional"],
+  "Conversor DC/DC": ["Bateria", "Cinta de aterramento"],
+  "Motor de tração": ["Bateria", "Cabo de potência"],
+  "Outra peça": []
+};
+const TIPOS = Object.keys(MOTIVOS);
+const SO_DESCARTE = /\b(OLEO|MANGUEIRA|ROLAMENTO)\b/;   // óleo, mangueira e rolamento: só descarte (24/11)
+function tipoDaPeca(desc) {
+  const d = norm(desc);
+  if (/CONTROLADOR/.test(d)) return "Controlador";
+  if (/CHAVE.*ACELER|ACELERADOR/.test(d)) return "Chave de aceleração";
+  if (/BOBINA.*FREIO|FREIO.*BOBINA/.test(d)) return "Bobina de freio";
+  if (/MINI ?ALAVANCA/.test(d)) return "Mini alavanca";
+  if (/CHICOTE/.test(d)) return "Chicote";
+  if (/MOTOR.*BOMBA|MOTOBOMBA/.test(d)) return "Motor bomba";
+  if (/MOTOR.*DIRE/.test(d)) return "Motor de direção";
+  if (/MOTOR.*TRA[CÇ]/.test(d)) return "Motor de tração";
+  if (/CONVERSOR|DC ?\/? ?DC/.test(d)) return "Conversor DC/DC";
+  return "Outra peça";
+}
+let DST = null;   // { id, linhas: [{ x, codigo, descricao, ent, so_desc, nao_usada, ret: [{destino, tipo, motivo, outro, serie}] }] }
+function abrirDestino(id) {
+  const p = PEDS[id]; if (!p) return;
+  const ant = p.destinos || {};
+  const linhas = [];
+  (p.itens || []).forEach((i, x) => {
+    const ent = Number(i.qtd_entregue) || 0; if (ent <= 0) return;
+    const a = ant[x] || {}, so = SO_DESCARTE.test(norm(i.descricao));
+    const nao = Math.min(ent, Math.max(0, Number(a.nao_usada) || 0));
+    const ret = Array.from({ length: ent - nao }, (_, k) => ({ destino: so ? "descarte" : "", tipo: tipoDaPeca(i.descricao), motivo: "", outro: "", serie: "", ...((a.retiradas || [])[k] || {}) }));
+    linhas.push({ x, codigo: i.codigo, descricao: i.descricao, ent, so_desc: so, nao_usada: nao, ret });
+  });
+  DST = { id, linhas };
+  $("dstTit").textContent = `Aplicar peças · SS ${fmtSS(p.ss)}`;
+  $("dstErro").textContent = ""; $("dst").hidden = false; document.body.style.overflow = "hidden"; $("dst").scrollTop = 0;
+  renderDestino();
+}
+function ajustarRet(l) {
+  const n = l.ent - l.nao_usada;
+  while (l.ret.length < n) l.ret.push({ destino: l.so_desc ? "descarte" : "", tipo: tipoDaPeca(l.descricao), motivo: "", outro: "", serie: "" });
+  l.ret.length = n;
+}
+function renderDestino() {
+  $("dstLista").innerHTML = DST.linhas.map((l, li) => `<div class="dit">
+    <div><span class="c">${esc(l.codigo)}</span> · ${esc(l.descricao)}</div>
+    <div class="mut">Recebidas: <b>${l.ent}</b> · aplicadas na máquina: <b>${l.ent - l.nao_usada}</b></div>
+    <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-weight:600">Não usadas (voltam ao estoque):</span>
+      <span class="qt"><button class="bt x" data-dn="${li}|-1">−</button><b class="mono" style="min-width:26px;text-align:center">${l.nao_usada}</b><button class="bt x" data-dn="${li}|1">+</button></span></div>
+    ${l.ret.map((r, ri) => `<div class="dun">
+      <label>Peça retirada da máquina ${l.ret.length > 1 ? "nº " + (ri + 1) : ""}${l.so_desc ? " · só descarte (óleo, mangueira, rolamento)" : ""}</label>
+      <div class="dop"><button class="desc ${r.destino === "descarte" ? "on" : ""}" data-dd="${li}|${ri}|descarte">🗑 Descarte</button>${l.so_desc ? "" : `<button class="rep ${r.destino === "reparo" ? "on" : ""}" data-dd="${li}|${ri}|reparo">🔧 Reparo</button>`}</div>
+      ${r.destino === "reparo" ? `
+        <label>Tipo da peça</label>
+        <select data-dt="${li}|${ri}">${TIPOS.map(t => `<option ${t === r.tipo ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+        <label>Diagnóstico (motivo do reparo)</label>
+        <select data-dm="${li}|${ri}"><option value="">– escolha o diagnóstico –</option>${[...MOTIVOS[r.tipo] || [], "Outro"].map(m => `<option ${m === r.motivo ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>
+        ${r.motivo === "Outro" ? `<input data-do="${li}|${ri}" placeholder="Descreva o motivo (obrigatório)" value="${esc(r.outro)}">` : ""}
+        <input data-ds="${li}|${ri}" placeholder="Nº de série da peça retirada (se tiver)" value="${esc(r.serie)}">` : ""}
+    </div>`).join("")}
+  </div>`).join("") || `<div class="mut">Nenhuma peça entregue neste pedido.</div>`;
+}
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-dest]"); if (a) { abrirDestino(a.dataset.dest); return; }
+  if (!DST) return;
+  const n = ev.target.closest("[data-dn]");
+  if (n) { const [li, d] = n.dataset.dn.split("|").map(Number), l = DST.linhas[li]; l.nao_usada = Math.max(0, Math.min(l.ent, l.nao_usada + d)); ajustarRet(l); renderDestino(); return; }
+  const b = ev.target.closest("[data-dd]");
+  if (b) { const [li, ri, v] = b.dataset.dd.split("|"); const r = DST.linhas[+li].ret[+ri]; r.destino = v; renderDestino(); return; }
+});
+document.addEventListener("change", ev => {
+  if (!DST) return;
+  const t = ev.target, k = t.dataset.dt || t.dataset.dm; if (!k) return;
+  const [li, ri] = k.split("|").map(Number), r = DST.linhas[li].ret[ri];
+  if (t.dataset.dt) { r.tipo = t.value; r.motivo = ""; r.outro = ""; } else r.motivo = t.value;
+  renderDestino();
+});
+document.addEventListener("input", ev => {
+  if (!DST) return;
+  const t = ev.target, k = t.dataset.do || t.dataset.ds; if (!k) return;
+  const [li, ri] = k.split("|").map(Number), r = DST.linhas[li].ret[ri];
+  if (t.dataset.do) r.outro = t.value; else r.serie = t.value;
+});
+$("dstFechar").onclick = () => { $("dst").hidden = true; document.body.style.overflow = ""; DST = null; };
+$("dstSalvar").onclick = async () => {
+  const falta = [];
+  DST.linhas.forEach(l => l.ret.forEach((r, ri) => {
+    const nome = `${l.codigo}${l.ret.length > 1 ? " (peça " + (ri + 1) + ")" : ""}`;
+    if (!r.destino) falta.push(`${nome}: escolha Descarte ou Reparo`);
+    else if (r.destino === "reparo" && !r.motivo) falta.push(`${nome}: escolha o diagnóstico do reparo`);
+    else if (r.destino === "reparo" && r.motivo === "Outro" && r.outro.trim().length < 3) falta.push(`${nome}: descreva o motivo`);
+  }));
+  if (falta.length) { $("dstErro").innerHTML = falta.map(esc).join("<br>"); return; }
+  const destinos = {};
+  DST.linhas.forEach(l => {
+    destinos[l.x] = { nao_usada: l.nao_usada, aplicada: l.ent - l.nao_usada,
+      retiradas: l.ret.map(r => r.destino === "reparo" ? { destino: "reparo", tipo: r.tipo, motivo: r.motivo === "Outro" ? "Outro: " + r.outro.trim() : r.motivo, serie: r.serie.trim() } : { destino: "descarte" }) };
+  });
+  $("dstSalvar").disabled = true;
+  try {
+    await updateDoc(doc(db, "pedidos_pecas", DST.id), { destinos, destino_em: serverTimestamp(), destino_chave: K });
+    $("dst").hidden = true; document.body.style.overflow = ""; DST = null; aviso("Peças aplicadas na SS ✔ – o almoxarife confere na prestação de contas");
+  } catch (e) { $("dstErro").textContent = "Não salvou: " + (e.code || e.message) + (e.code === "permission-denied" ? " – as regras do banco precisam ser atualizadas (v9.1)." : ""); }
+  $("dstSalvar").disabled = false;
+};
+function resumoDestino(p) {
+  const d = p.destinos || {}; let est = 0, des = 0, rep = [];
+  Object.entries(d).forEach(([x, v]) => { est += Number(v.nao_usada) || 0; (v.retiradas || []).forEach(r => { if (r.destino === "reparo") rep.push(`${(p.itens[x] || {}).codigo} – ${r.motivo}`); else des++; }); });
+  return `<div class="mut" style="margin-top:6px">Aplicação: <b>${est}</b> retorno ao estoque · <b>${des}</b> descarte · <b>${rep.length}</b> reparo${rep.length ? " (" + rep.map(esc).join("; ") + ")" : ""}</div>`;
+}
+
+// ---------------------------------------------------------------- catálogos (no teste abrem do computador: pasta Atendimentos\catalogos)
+const BASE_CAT = RAIZ + "catalogos/";
+const CATALOGOS = [
+  ["Still", "Still/Catalogo_FF_Still_FMX_FMX_1930_NG.pdf", "Still FMX NG (1930)", ["FMXNG", "1930"]],
+  ["Still", "Still/Catalogo_FF_Still_FMX_FMX_2012_Rev_11.pdf", "Still FMX 2012", ["FMX"]],
+  ["Still", "Still/Catalogo_FF_Still_FMX_FMX_1834_2011_Rev_40.pdf", "Still FMX 1834 (2011) Rev 40", ["FMX", "1834"]],
+  ["Still", "Still/Catalogo_FF_Still_FMX_FMX_1834_2011_Rev_32.pdf", "Still FMX 1834 (2011) Rev 32", ["FMX", "1834"]],
+  ["Still", "Still/Catalogo_FF_Still_FME.pdf", "Still FME", ["FME"]],
+  ["Still", "Still/Catalogo_FF_Still_EGV.pdf", "Still EGV", ["EGV", "EJC"]],
+  ["Still", "Still/Catalogo_FF_Still_EGU.pdf", "Still EGU", ["EGU"]],
+  ["Still", "Still/Catalogo_FF_Still_ERX.pdf", "Still ERX", ["ERX"]],
+  ["Still", "Still/Catalogo_FF_Still_EXV.pdf", "Still EXV", ["EXV"]],
+  ["Still", "Still/Catalogo_FF_Still_KMSX.pdf", "Still KMSX", ["KMSX"]],
+  ["Still", "Still/Catalogo_FF_Still_CLX_CLX25_nacional_BR_Rev_04.pdf", "Still CLX25 nacional", ["CLX"]],
+  ["Still", "Still/Catalogo_FF_Still_CLX_CLX_importada_Rev_06.pdf", "Still CLX importada", ["CLX"]],
+  ["Still", "Still/Catalogo_FF_Still_RX20.pdf", "Still RX20", ["RX20"]],
+  ["Linde", "Linde/Catalogo_FF_Linde_H25.pdf", "Linde H25 / H20", ["H25", "H20"]],
+  ["Linde", "Linde/Catalogo_FF_Linde_R17.pdf", "Linde R17", ["R17"]],
+  ["Linde", "Linde/Catalogo_FF_Linde_T18.pdf", "Linde T18", ["T18"]],
+  ["SAS", "SAS/Catalogo_FF_SAS_EPL.pdf", "SAS EPL", ["EPL"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PR_PR20i.pdf", "Paletrans PR20i", ["PR20I"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PR_PR17.pdf", "Paletrans PR17", ["PR17"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PR_PR16_PR20.pdf", "Paletrans PR16 / PR20", ["PR16", "PR20"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PTL16.pdf", "Paletrans PTL16", ["PTL16"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PT16_PT_2025-2026.pdf", "Paletrans PT16 (2025–2026)", ["PT16"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PT16_PT_2015-03-2025.pdf", "Paletrans PT16 (2015–03/2025)", ["PT16"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PT16_PT_Fast.pdf", "Paletrans PT16 Fast", ["PTFAST", "PT16FAST"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_TE25.pdf", "Paletrans TE25", ["TE25"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_TME.pdf", "Paletrans TME", ["TME"]]
+];
+let EQUIPS = [];
+const compacto = t => norm(t).replace(/[^A-Z0-9]/g, "");
+function catalogosDoModelo(marca, modelo) {
+  const m = compacto(modelo), mc = compacto(marca);
+  if (!m) return [];
+  let L = CATALOGOS.filter(c => c[3].some(k => m.includes(k)) && (!mc || mc.includes(compacto(c[0])) || compacto(c[0]).includes(mc) || true));
+  if (L.some(c => c[3].includes("FMXNG")) && m.includes("FMXNG")) L = L.filter(c => c[3].includes("FMXNG"));
+  if (mc) { const daMarca = L.filter(c => mc.includes(compacto(c[0]))); if (daMarca.length) L = daMarca; }
+  return L;
+}
+function htmlCats(L, titulo) {
+  return (titulo ? `<div class="mut" style="margin-top:6px">${titulo}</div>` : "") + (L.length ? L.map(c => {
+    const nv = FAB.filter(v => v.pdf === c[1]).reduce((t, v) => t + v.n, 0);
+    return `<div class="cat"><div>📘 ${esc(c[2])}</div><small>${esc(c[0])}${nv ? ` · ${nv} peças no catálogo` : ""}</small>
+      <div class="catbt">${nv ? `<button class="bt pri sm" data-vercat="${esc(c[1])}" data-nomecat="${esc(c[2])}">🔎 Ver peças e pedir</button>` : ""}<a class="bt x" href="${BASE_CAT + c[1]}" target="_blank">📄 Abrir PDF</a></div></div>`;
+  }).join("") : `<div class="mut" style="margin-top:6px">Nenhum catálogo para este modelo ainda.</div>`);
+}
+async function carregarEquips() {
+  try { const d = await getDoc(doc(db, "catalogo_pecas", "equipamentos")); if (d.exists()) EQUIPS = (d.data().itens || []).map(s => { const [tag, marca, modelo, serie] = s.split("\u001f"); return { tag, marca, modelo, serie }; }); } catch (e) { }
+}
+carregarEquips();
+function sugerirCatalogo(ss) {
+  if (!ss) return;
+  const eq = EQUIPS.find(e => ss.tag && compacto(e.tag) === compacto(ss.tag)) || {};
+  const marca = ss.marca || eq.marca || "", modelo = ss.modelo || eq.modelo || "", serie = ss.serie || eq.serie || "";
+  const L = catalogosDoModelo(marca, modelo);
+  $("catSug").innerHTML = `<b>SS ${fmtSS(ss.numero)} · ${esc(ss.tag)}</b> ${esc([marca, modelo].filter(Boolean).join(" ")) || "(modelo não cadastrado)"}${serie ? ` · série ${esc(serie)}` : ""}` + htmlCats(L);
+}
+$("catBusca").oninput = () => {
+  const q = $("catBusca").value.trim(), qc = compacto(q);
+  if (qc.length < 2) { $("catRes").innerHTML = ""; return; }
+  const eq = EQUIPS.find(e => compacto(e.serie) === qc || compacto(e.tag) === qc);
+  if (eq) { $("catRes").innerHTML = htmlCats(catalogosDoModelo(eq.marca, eq.modelo), `${esc(eq.tag)} · ${esc([eq.marca, eq.modelo].join(" "))}${eq.serie ? " · série " + esc(eq.serie) : ""}`); return; }
+  const parc = EQUIPS.filter(e => qc.length >= 4 && compacto(e.serie).includes(qc)).slice(0, 5);
+  const L = catalogosDoModelo("", q);
+  $("catRes").innerHTML = htmlCats(L, L.length ? "Catálogos para o modelo digitado:" : "")
+    + (parc.length ? `<div class="mut" style="margin-top:8px">Séries parecidas: ${parc.map(e => `${esc(e.serie)} (${esc(e.tag)} ${esc(e.modelo)})`).join(" · ")}</div>` : "");
+};
+
+
+// ---------------------------------------------------------------- v2 (03/11/2026): catálogo clicável – peça do catálogo do fabricante entra no pedido
+let FAB = [], FABITENS = {}, MAPV = {}, VW = null, CATM = null, CATM_N = -1;
+const US = "\u001f";
+const catm = c => { if (CATM_N !== CAT.length) { CATM = {}; CAT.forEach(p => { CATM[p.c] = p; }); CATM_N = CAT.length; } return CATM[c]; };
+async function carregarFab() {
+  try {
+    const m = await getDoc(doc(db, "catalogo_fab", "meta")); if (!m.exists()) return;
+    FAB = (m.data().versoes || []).map(s => { const [id, marca, modelo, versao, pdf, ok, n, partes] = s.split(US); return { id, marca, modelo, versao, pdf, ok: ok === "1", n: +n || 0, partes: +partes || 1 }; });
+    if (SEL) sugerirCatalogo(SEL);
+  } catch (e) { }
+}
+carregarFab();
+async function carregarVinculos(marca) {
+  if (MAPV[marca]) return;
+  try { const d = await getDoc(doc(db, "vinculos_pecas", norm(marca))); MAPV[marca] = d.exists() ? (d.data().map || {}) : {}; } catch (e) { MAPV[marca] = {}; }
+}
+const efLink = it => { const g = (MAPV[VW.vs[0].marca] || {})[it.cod]; return g ? { gc: g, vinc: "gc" } : { gc: it.gc, vinc: it.vinc }; };
+async function abrirViewer(pdf, nome) {
+  const vs = FAB.filter(v => v.pdf === pdf); if (!vs.length) return;
+  VW = { pdf, nome, vs, itens: [], ver: "", conj: "", q: "", lim: 60 };
+  $("vw").hidden = false; document.body.style.overflow = "hidden"; $("vw").scrollTop = 0;
+  $("vwTit").textContent = nome; $("vwBusca").value = ""; $("vwMais").hidden = true;
+  $("vwLista").innerHTML = `<div class="mut" style="padding:14px">Carregando peças…</div>`;
+  try {
+    await Promise.all(vs.filter(v => !FABITENS[v.id]).map(async v => {
+      const L = [];
+      for (let i = 0; i < v.partes; i++) {
+        const d = await getDoc(doc(db, "catalogo_fab", `${v.id}_${i}`)); if (!d.exists()) continue;
+        const conjs = d.data().conjs || [];
+        (d.data().itens || []).forEach(s => { const [ci, pos, cod, des, qtd, pag, gc, vinc] = s.split(US); const conj = conjs[+ci] || ""; L.push({ ver: v.versao, conj, pos, cod, des, qtd, pag: +pag || 0, gc, vinc, k: norm(cod + " " + des + " " + conj) }); });
+      }
+      FABITENS[v.id] = L;
+    }));
+    await carregarVinculos(vs[0].marca);
+  } catch (e) { $("vwLista").innerHTML = `<div class="erro" style="padding:14px">Não carreguei as peças: ${esc(e.code || e.message)}</div>`; return; }
+  VW.itens = vs.flatMap(v => FABITENS[v.id]); VW.itens.forEach((it, n) => { it._i = n; });
+  $("vwVer").hidden = vs.length < 2;
+  $("vwVer").innerHTML = `<option value="">Todas as versões do catálogo</option>` + vs.map(v => `<option value="${esc(v.versao)}">${esc(v.versao)} (${v.n} peças)</option>`).join("");
+  montarConjuntos(); renderViewer();
+}
+function montarConjuntos() {
+  const base = VW.itens.filter(it => !VW.ver || it.ver === VW.ver), cj = [...new Set(base.map(it => it.conj))];
+  $("vwConj").innerHTML = `<option value="">Todos os conjuntos (${cj.length})</option>` + cj.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  VW.conj = "";
+}
+function linhaCat(it) {
+  const e = efLink(it), c = e.gc ? catm(e.gc) : null;
+  const badge = e.vinc === "gc" ? `<span class="bdg ok">Cód. FF ${esc(e.gc)}${c ? (dispo(c) > 0 ? " · disponível " + dispo(c) : " · sem disponível") : ""}</span>`
+    : e.vinc === "sug" ? `<span class="bdg wr">Sugestão FF ${esc(e.gc)} · o almoxarifado confirma</span>`
+    : `<span class="bdg cr">Sem código FF · o almoxarifado vincula</span>`;
+  return `<div class="pc"><div><span class="c">${esc(it.cod)}</span> <span class="mut">· pos. ${esc(it.pos)} · qtd ${esc(it.qtd)} no conjunto</span></div>
+    <div>${esc(it.des)}</div>${c && e.vinc === "gc" ? `<div class="mut">Gestão Click: ${esc(c.d)}</div>` : ""}
+    <div class="mut">${esc(it.conj)}${VW.vs.length > 1 ? " · " + esc(it.ver) : ""}</div><div>${badge}</div>
+    <div class="catbt"><button class="bt pri sm" data-pedcat="${it._i}">+ Pedir</button>${it.pag ? `<a class="bt x" href="${BASE_CAT + VW.pdf}#page=${it.pag}" target="_blank">📄 Ver desenho (pág. ${it.pag})</a>` : ""}</div></div>`;
+}
+function renderViewer() {
+  if (!VW) return;
+  const termos = norm(VW.q).split(/\s+/).filter(Boolean);
+  const L = VW.itens.filter(it => (!VW.ver || it.ver === VW.ver) && (!VW.conj || it.conj === VW.conj) && termos.every(t => it.k.includes(t)));
+  $("vwInfo").textContent = `${L.length} peça(s)${L.length > VW.lim ? ` · mostrando ${VW.lim}` : ""}`;
+  $("vwLista").innerHTML = L.length ? L.slice(0, VW.lim).map(linhaCat).join("") : `<div class="mut" style="padding:14px">Nenhuma peça encontrada. Tente outra palavra ou escolha "Todos os conjuntos".</div>`;
+  $("vwMais").hidden = L.length <= VW.lim;
+  $("vwSemSS").hidden = !!SEL;
+  $("vwQtd").textContent = SEL ? `${CAR.length} item(ns) no pedido · SS ${fmtSS(SEL.numero)}` : "Nenhuma SS escolhida";
+}
+function pedirCat(i) {
+  if (!SEL) { aviso("Feche esta tela e toque primeiro numa SS"); return; }
+  const it = VW.itens[i], e = efLink(it), c = e.gc ? catm(e.gc) : null, marca = VW.vs[0].marca;
+  const vinculo = e.vinc === "gc" ? "gc" : e.vinc === "sug" ? "sugerido" : "fabricante";
+  const codigo = vinculo === "gc" ? e.gc : it.cod;
+  const j = CAR.find(x => x.codigo === codigo);
+  if (j) { j.qtd += 1; aviso(`${codigo}: quantidade agora ${j.qtd}`); }
+  else { CAR.push({ codigo, descricao: vinculo === "gc" && c ? c.d : it.des, qtd: 1, extra: { origem: "catalogo", cod_fab: it.cod, marca, vinculo, sugestao_gc: vinculo === "sugerido" ? e.gc : "", catalogo: it.ver, conj: it.conj, pagina: it.pag || 0 } }); aviso(`${codigo} adicionado (${CAR.length} item(ns) no pedido)`); }
+  renderCar(); renderViewer();
+}
+function fecharViewer() { $("vw").hidden = true; document.body.style.overflow = ""; VW = null; }
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-vercat]"); if (a) { abrirViewer(a.dataset.vercat, a.dataset.nomecat); return; }
+  const p = ev.target.closest("[data-pedcat]"); if (p) { pedirCat(+p.dataset.pedcat); return; }
+});
+$("vwFechar").onclick = fecharViewer;
+$("vwVerPed").onclick = () => { fecharViewer(); const c = $("cPed"); if (!c.hidden) c.scrollIntoView({ behavior: "smooth" }); };
+$("vwMais").onclick = () => { VW.lim += 60; renderViewer(); };
+$("vwVer").onchange = () => { VW.ver = $("vwVer").value; VW.lim = 60; montarConjuntos(); renderViewer(); };
+$("vwConj").onchange = () => { VW.conj = $("vwConj").value; VW.lim = 60; renderViewer(); };
+let tVW = null;
+$("vwBusca").oninput = () => { clearTimeout(tVW); tVW = setTimeout(() => { VW.q = $("vwBusca").value; VW.lim = 60; renderViewer(); }, 250); };
+
+// ---------------------------------------------------------------- almoço: bloqueio até a ciência (automático 13:30; 70 min; extensão ext_min) e tela de almoço em andamento
+const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const hm = d => d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+let ALM = null, ALM_DIA = hojeISO(), ALM_UNSUB = null, AUDA = null, SOM_T = null;
+function ouvirAlmoco() {
+  if (ALM_UNSUB) ALM_UNSUB();
+  ALM_UNSUB = onSnapshot(doc(db, "almocos", `${TID}_${ALM_DIA}`), s => { ALM = s.exists() ? s.data() : null; telaAlmoco(); }, () => { });
+}
+// o navegador só libera som depois do 1º toque na tela: qualquer toque já destrava o áudio (e o alarme, se estiver ativo)
+function destravarSom() {
+  try { AUDA ||= new (window.AudioContext || window.webkitAudioContext)(); AUDA.resume && AUDA.resume(); } catch (e) { }
+  if (SOM_T) tocarAlarme();
+  $("somAviso") && ($("somAviso").hidden = !!(AUDA && AUDA.state === "running"));
+}
+["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, destravarSom, { passive: true }));
+function tocarAlarme() {
+  try { navigator.vibrate && navigator.vibrate([800, 300, 800, 300, 800]); } catch (e) { }
+  try {
+    AUDA ||= new (window.AudioContext || window.webkitAudioContext)(); AUDA.resume && AUDA.resume();
+    // sirene: sobe e desce 2 vezes, alta
+    const o = AUDA.createOscillator(), g = AUDA.createGain(), t = AUDA.currentTime;
+    o.type = "square"; o.frequency.setValueAtTime(700, t);
+    o.frequency.linearRampToValueAtTime(1300, t + .45); o.frequency.linearRampToValueAtTime(700, t + .9);
+    o.frequency.linearRampToValueAtTime(1300, t + 1.35); o.frequency.linearRampToValueAtTime(700, t + 1.8);
+    g.gain.setValueAtTime(.35, t); g.gain.setValueAtTime(.35, t + 1.75); g.gain.exponentialRampToValueAtTime(.001, t + 1.85);
+    o.connect(g).connect(AUDA.destination); o.start(t); o.stop(t + 1.9);
+  } catch (e) { }
+  $("somAviso") && ($("somAviso").hidden = !!(AUDA && AUDA.state === "running"));
+}
+function alarme(on) {
+  clearInterval(SOM_T); SOM_T = null;
+  if (!on) { try { navigator.vibrate && navigator.vibrate(0); } catch (e) { } return; }
+  tocarAlarme(); SOM_T = setInterval(tocarAlarme, 2500);
+}
+function telaAlmoco() {
+  if (hojeISO() !== ALM_DIA) { ALM_DIA = hojeISO(); ouvirAlmoco(); return; }
+  const n = new Date();
+  if (!ALM || !ALM.inicio) { $("bloqAlm").hidden = true; $("emAlm").hidden = true; alarme(false); return; }
+  const ped = ALM.inicio.toDate ? ALM.inicio.toDate() : new Date(ALM.inicio), ini = new Date(ped.getTime() + (ALM.ext_min || 0) * 60000), fim = new Date(ini.getTime() + 70 * 60000);
+  const precisaCiente = ALM.tipo === "automatico" && !ALM.ciente_em;
+  try { if (precisaCiente) localStorage.setItem("ff_alm_pend_" + TID, JSON.stringify({ dia: ALM_DIA, ini: ini.toISOString() })); else localStorage.removeItem("ff_alm_pend_" + TID); } catch (e) { }
+  if (precisaCiente) {
+    $("bloqTx").innerHTML = `Você não iniciou o almoço até as 13:30. O <b>intervalo automático</b> foi registrado de <b>${hm(ini)} às ${hm(fim)}</b>.`;
+    $("bloqAlm").hidden = false; $("emAlm").hidden = true; alarme(true); return;
+  }
+  $("bloqAlm").hidden = true; alarme(false);
+  if (n >= ini && n < fim) { $("emTx").textContent = `De ${hm(ini)} às ${hm(fim)} · faltam ${Math.max(1, Math.ceil((fim - n) / 60000))} min`; $("emAlm").hidden = false; }
+  else $("emAlm").hidden = true;
+}
+$("btCiente").onclick = async () => {
+  $("btCiente").disabled = true;
+  try { await updateDoc(doc(db, "almocos", `${TID}_${ALM_DIA}`), { ciente_em: serverTimestamp(), ciente_chave: K }); }
+  catch (e) { $("bloqTx").textContent = "Não registrou a ciência (" + (e.code || e.message) + "). Verifique a internet e toque de novo."; $("btCiente").disabled = false; }
+};
+// mesmo sem internet ao reabrir o app/reiniciar o celular, o bloqueio volta até a ciência ser gravada
+try { const pend = JSON.parse(localStorage.getItem("ff_alm_pend_" + TID) || "null");
+  if (pend && pend.dia === hojeISO()) { const i = new Date(pend.ini), f = new Date(i.getTime() + 70 * 60000); $("bloqTx").innerHTML = `O <b>intervalo automático</b> foi registrado de <b>${hm(i)} às ${hm(f)}</b>.`; $("bloqAlm").hidden = false; alarme(true); } } catch (e) { }
+if (TID && K) { ouvirAlmoco(); setInterval(telaAlmoco, 30000); }
+
+// ---- v4 (27/11/2026): manutenção – início, fim (horímetro, pendência, assinatura) ----
+const EX = {}, EXU = {}, ACK = {}, ESP = {}, AUTOIDS = new Set();
+const AUTO_MIN = 5;   // v6 (08/12/2026): "Chegou" = 5 min após desligar a chave; início automático = mais 5 min (10 min após desligar), se não apertar nada nem estiver Aguardando
+const MOTIVOS_ESP = ["Aguardando portaria", "Integração / treinamento", "EPI", "Aguardando autorização", "Aguardando responsável do cliente", "Outro"];
+const espAtiva = n => (ESP[n] || []).find(w => !w.fim_em);
+function ouvirExec() {
+  (FILA.ss || []).forEach(x => {
+    const n = String(x.numero); if (EXU[n]) return;
+    EXU[n] = onSnapshot(doc(db, "execucao_ss", n), d => { EX[n] = d.exists() ? d.data() : null; renderSS(); if (MN && String(MN.numero) === n) telaMnt(); checarInicio(); }, () => { EX[n] = EX[n] || null; });
+    onSnapshot(query(collection(db, "esperas_ss"), where("ss", "==", Number(n))), q => { ESP[n] = q.docs.map(d => Object.assign({ _id: d.id }, d.data())).sort((a, b) => (a.seq || 0) - (b.seq || 0)); renderSS(); checarInicio(); }, () => { ESP[n] = ESP[n] || []; });
+  });
+}
+function btMnt(s) {
+  const e = EX[String(s.numero)];
+  const t = e && e.fim_em ? "✔ Manutenção finalizada – ver" : e && e.inicio ? "🔧 Manutenção em andamento – continuar" : "▶ Iniciar manutenção";
+  return `<button class="bt ${e && e.fim_em ? "x" : "pri"} btMnt" data-mnt="${s.numero}">${t}</button>`;
+}
+function btChegada(s) {
+  const n = String(s.numero), e = EX[n];
+  if (e) return btMnt(s);
+  const w = espAtiva(n);
+  if (w) return `<div class="aguard espera">⏸ Aguardando: <b>${esc(w.motivo)}</b> desde ${hBR(w.inicio)}</div><button class="bt ok btMnt" data-libesp="${n}">✔ Liberado – iniciar manutenção</button>`;
+  if (s.status === "chegou" && s.chegou_em) {
+    const aut = new Date(new Date(s.chegou_em).getTime() + AUTO_MIN * 60000);
+    return `<div class="aguard">📍 Chegou às ${hm(new Date(s.chegou_em))}. Se não apertar nada, a manutenção inicia sozinha às <b>${hm(aut)}</b>.</div><div class="dupla"><button class="bt x btMnt" data-esp="${n}">⏸ Aguardando</button><button class="bt pri btMnt" data-mnt="${n}">▶ Iniciar manutenção</button></div>`;
+  }
+  return btMnt(s);
+}
+// início automático: chegou + AUTO_MIN, sem início registrado e sem espera aberta
+function checarInicio() {
+  if (!FILA) return; $("alMnt").hidden = true;
+  (FILA.ss || []).forEach(s => {
+    const n = String(s.numero);
+    if (s.status !== "chegou" || !s.chegou_em || EX[n] !== null || ESP[n] === undefined || espAtiva(n) || AUTOIDS.has(n)) return;
+    const ref = new Date(s.chegou_em).getTime() + AUTO_MIN * 60000; if (Date.now() < ref) return;
+    AUTOIDS.add(n);
+    setDoc(doc(db, "execucao_ss", n), { ss: Number(n), tecnico_id: TID, tecnico_nome: FILA.nome || NOME || "", cliente: s.cliente || "", tag: s.tag || "", chave: K, inicio: serverTimestamp(), auto: true, ref_em: new Date(ref).toISOString() })
+      .then(() => aviso("Manutenção iniciada automaticamente – SS " + fmtSS(s.numero))).catch(() => AUTOIDS.delete(n));
+  });
+}
+setInterval(checarInicio, 30000);
+function abrirEspera(n) {
+  const s = (FILA.ss || []).find(x => String(x.numero) === String(n)); if (!s || $("espOv")) return;
+  const o = document.createElement("div"); o.id = "espOv";
+  o.innerHTML = `<div class="bx"><h2 style="margin:0 0 8px">⏸ Aguardando – motivo</h2><div class="mut">SS ${fmtSS(s.numero)} · ${esc(s.cliente)}</div>
+    <select id="espMot" style="margin-top:10px;width:100%">${MOTIVOS_ESP.map(m => `<option>${esc(m)}</option>`).join("")}</select>
+    <input id="espOut" placeholder="Descreva o motivo (obrigatório)" hidden style="margin-top:8px;width:100%">
+    <div class="erro" id="espErr"></div>
+    <div class="dupla"><button class="bt x" id="espCan">Cancelar</button><button class="bt pri" id="espOk">Registrar espera</button></div></div>`;
+  document.body.appendChild(o);
+  $("espMot").onchange = () => { $("espOut").hidden = $("espMot").value !== "Outro"; };
+  $("espCan").onclick = () => o.remove();
+  $("espOk").onclick = async ev => {
+    let m = $("espMot").value; if (m === "Outro") { m = $("espOut").value.trim(); if (m.length < 3) { $("espErr").textContent = "Descreva o motivo."; return; } }
+    ev.target.disabled = true; const seq = (ESP[String(n)] || []).length + 1;
+    try { await setDoc(doc(db, "esperas_ss", n + "_" + seq), { ss: Number(n), seq, tecnico_id: TID, tecnico_nome: FILA.nome || NOME || "", cliente: s.cliente || "", motivo: m, chave: K, inicio: serverTimestamp() }); o.remove(); }
+    catch (e) { ev.target.disabled = false; $("espErr").textContent = "Não gravou: " + (e.code || e.message) + " – o ADM precisa publicar as regras v15"; }
+  };
+}
+async function liberarEspera(n) {
+  const w = espAtiva(n), s = (FILA.ss || []).find(x => String(x.numero) === String(n)); if (!w || !s) return;
+  const ini = w.inicio && w.inicio.toDate ? w.inicio.toDate() : new Date();
+  try {
+    await updateDoc(doc(db, "esperas_ss", w._id), { fim_em: serverTimestamp(), fim_chave: K, espera_min: Math.max(0, Math.round((Date.now() - ini.getTime()) / 60000)) });
+    await setDoc(doc(db, "execucao_ss", String(n)), { ss: Number(n), tecnico_id: TID, tecnico_nome: FILA.nome || NOME || "", cliente: s.cliente || "", tag: s.tag || "", chave: K, inicio: serverTimestamp() });
+  } catch (e) { aviso("Não gravou: " + (e.code || e.message)); }
+}
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-esp]"), l = ev.target.closest("[data-libesp]");
+  if (a) abrirEspera(a.dataset.esp); if (l) liberarEspera(l.dataset.libesp);
+});
+const titulo = t => String(t || "").toLowerCase().replace(/(^|[\s\-'])([a-zà-ÿ])/g, (m, p, c) => p + c.toUpperCase()).replace(/\s(De|Da|Do|Das|Dos|E)(?=\s)/g, x => x.toLowerCase());
+let MN = null, SIG = { d: false, url: "" }, HLN = 0, PEND = null, PARA = null, LIB = null;
+const ehBaseFF = s => /\bFF\b|BASE|OFICINA/i.test(String((s && s.cliente) || ""));   // v5: equipamento na base FF = manutenção interna
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-mnt]"); if (!b) return;
+  if (b.dataset.alm) { ACK[b.dataset.mnt] = true; }
+  abrirMnt(b.dataset.mnt);
+});
+function abrirMnt(n) {
+  MN = (FILA.ss || []).find(x => String(x.numero) === String(n)); if (!MN) return;
+  PEND = null; PARA = null; LIB = null; SIG = { d: false, url: "" }; HLN = 0;
+  let m = $("mnt"); if (!m) { m = document.createElement("div"); m.id = "mnt"; document.body.appendChild(m); }
+  m.hidden = false; document.body.style.overflow = "hidden"; telaMnt();
+}
+function fecharMnt() { $("mnt").hidden = true; document.body.style.overflow = ""; MN = null; }
+async function iniciarMnt(b) {
+  b.disabled = true;
+  try { await setDoc(doc(db, "execucao_ss", String(MN.numero)), { ss: Number(MN.numero), tecnico_id: TID, tecnico_nome: FILA.nome || NOME || "", cliente: MN.cliente || "", tag: MN.tag || "", chave: K, inicio: serverTimestamp() }); }
+  catch (e) { b.disabled = false; aviso("Não gravou: " + (e.code || e.message) + " – o ADM precisa publicar as regras v9.2"); }
+}
+function telaMnt() {
+  const m = $("mnt"); if (!m || !MN) return;
+  const e = EX[String(MN.numero)];
+  const cab = `<div class="top"><div><b>SS ${fmtSS(MN.numero)}</b><div style="font-size:13px;opacity:.85">${esc(MN.cliente)} · ${esc(MN.equipamento)} ${esc(MN.tag)}</div></div><button class="bt x" id="mnFecha">Fechar</button></div>`;
+  let h;
+  if (e && e.fim_em) {
+    const hs = (e.horimetros || []).map(x => `<div>${esc(x.tag)}: <b>${x.nao_lido ? "não lido (" + esc(x.motivo) + ")" : esc(x.horas) + " h"}</b></div>`).join("");
+    h = `<div class="card"><h2>Manutenção finalizada</h2><div>Início ${hBR(e.inicio)} · Fim ${hBR(e.fim_em)}</div>${hs}<div>Pendência: <b>${e.pendencia ? "Sim – " + esc(e.pendencia_texto) : "Não"}</b></div><div>Equipamento ficou parado: <b>${e.parado ? "Sim" : "Não"}</b></div><div>Assinou: <b>${esc(e.resp_nome)}</b> <span class="mut">(${esc(e.resp_papel || "Responsável do cliente")})</span></div><img src="${esc(e.assinatura)}" style="max-width:100%;border:1px solid var(--ln);border-radius:8px;margin-top:6px"></div>`;
+  } else if (!e) {
+    h = `<div class="card"><h2>Início da manutenção</h2><div class="mut">Registre o início assim que começar o serviço.</div><button class="bt pri" id="mnIni">▶ Iniciar manutenção</button></div>`;
+  } else {
+    const emp = /empilhadeira/i.test(MN.equipamento || "");
+    h = `<div class="card"><h2>Fim da manutenção</h2><div class="mut">Iniciada às ${hBR(e.inicio)}.</div>
+      <div style="margin-top:10px"><b>Horímetro</b><div class="mut">${emp ? "Informe o horímetro desta empilhadeira" : "Informe o horímetro das empilhadeiras do cliente (todas as locadas)"}; se não conseguir ler, marque e diga o motivo.</div><div id="hls"></div><button class="bt x btMn" id="hlMais">+ ${emp ? "outra empilhadeira" : "empilhadeira"}</button></div>
+      <div style="margin-top:14px"><b>Existe pendência?</b><div class="sn"><button class="sim ${PEND === true ? "on" : ""}" data-pend="1">Sim</button><button class="nao ${PEND === false ? "on" : ""}" data-pend="0">Não</button></div>
+        <input id="pTxt" placeholder="O que ficou pendente (obrigatório)" ${PEND === true ? "" : "hidden"} style="margin-top:6px"></div>
+      <div style="margin-top:14px"><b>Equipamento ficou parado?</b><div class="sn"><button class="sim ${PARA === true ? "on" : ""}" data-para="1">Sim</button><button class="nao ${PARA === false ? "on" : ""}" data-para="0">Não</button></div></div>
+      ${ehBaseFF(MN) ? `<div style="margin-top:14px"><b>Equipamento liberado para operação?</b><div class="sn"><button class="sim ${LIB === false ? "on" : ""}" data-lib="0">Não</button><button class="nao ${LIB === true ? "on" : ""}" data-lib="1">Sim</button></div><div class="mut">Não = abre automaticamente uma nova SS filha.</div></div>` : ""}
+      <div style="margin-top:14px"><b>Quem assina pelo cliente</b><select id="rPapel" style="margin-top:6px"><option>Responsável do cliente</option><option>Operador do equipamento (responsável ausente)</option></select><input id="rNome" placeholder="Nome de quem assina (obrigatório)" style="margin-top:6px"></div>
+      <div style="margin-top:14px"><b>Assinatura</b><img id="asImg" ${SIG.url ? `src="${SIG.url}"` : "hidden"} style="width:100%;border:1.5px solid var(--ln);border-radius:10px;margin-top:6px;background:#fff"><button class="bt x btMn" id="asAbrir">${SIG.url ? "✍ Refazer assinatura" : "✍ Toque para assinar"}</button></div>
+      <div class="erro" id="mnErro"></div>
+      <button class="bt ok" id="mnFim">■ Finalizar manutenção</button></div>`;
+  }
+  const ant = m.querySelector("#hls") ? salvarHl() : null;
+  m.innerHTML = cab + `<div class="cx">${histHtml()}${h}</div>`;
+  $("mnFecha").onclick = fecharMnt;
+  if ($("mnIni")) $("mnIni").onclick = ev => iniciarMnt(ev.target);
+  if (e && !e.fim_em) montarFim(emp0(), ant);
+}
+let HF = { num: null, val: null }, HSS = null;
+const catK = c => { const n = norm(String(c || "")); return n.startsWith("EL") ? "e" : n.startsWith("HI") ? "h" : n.startsWith("ME") ? "m" : ""; };
+function histHtml(ss, aberto) {
+  const S = ss || MN; HSS = S;
+  const todas = ((S && S.historico) || []).slice().sort((a, b) => Number(b.numero) - Number(a.numero));
+  if (!todas.length) return "";
+  if (HF.num !== S.numero) HF = { num: S.numero, val: catK(S.categoria) || "t" };
+  const f = HF.val, H = f === "t" ? todas : todas.filter(x => catK(x.categoria) === f);
+  const nc = k => todas.filter(x => catK(x.categoria) === k).length;
+  const chip = (k, t, n) => `<button type="button" data-hf="${k}" style="padding:6px 10px;border-radius:99px;border:1px solid var(--ln);font-weight:700;${f === k ? "background:#0B3D7A;color:#fff" : "background:#fff"}">${t} (${n})</button>`;
+  const um = x => `<div style="border-top:1px solid var(--ln);margin-top:8px;padding-top:8px"><b>SS ${fmtSS(x.numero)}</b> · Aberta em ${hBR(x.em)} · ${esc(x.tipo)}${x.categoria ? " · " + esc(x.categoria) : ""}<div>${esc(x.descricao)}</div><div class="mut">${x.tecnico ? "Técnico: " + esc(x.tecnico) + " · " : ""}${x.fim ? "finalizada " + hBR(x.fim) : "Em aberto"}</div>${x.horimetros ? `<div class="mut">Horímetro: ${esc(x.horimetros)}</div>` : ""}${x.pendencia ? `<div class="erro">Pendência: ${esc(x.pendencia)}</div>` : ""}${x.parado ? `<div class="mut">Equipamento ficou parado.</div>` : ""}</div>`;
+  const resto = H.slice(2);
+  return `<div class="card" data-hwrap><details${aberto ? " open" : ""}><summary style="font-weight:700;cursor:pointer">📋 Histórico do equipamento (${todas.length} SS anterior${todas.length > 1 ? "es" : ""})</summary>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${chip("e", "Elétrica", nc("e"))}${chip("h", "Hidráulica", nc("h"))}${chip("m", "Mecânica", nc("m"))}${chip("t", "Todas", todas.length)}</div>
+    ${H.length ? H.slice(0, 2).map(um).join("") : `<div class="mut" style="margin-top:8px">Nenhuma SS anterior dessa categoria.</div>`}${resto.length ? `<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Ver mais ${resto.length} anterior${resto.length > 1 ? "es" : ""}</summary>${resto.map(um).join("")}</details>` : ""}</details></div>`;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-hf]"); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation(); HF.val = b.dataset.hf;
+  const w = b.closest("[data-hwrap]"); if (w && HSS) { const t = document.createElement("div"); t.innerHTML = histHtml(HSS, true); w.replaceWith(t.firstElementChild); }
+}, true);
+const emp0 = () => /empilhadeira/i.test(MN.equipamento || "");
+function hlHtml(i, tag, fixa) {
+  return `<div class="hl" data-hl="${i}"><div style="display:flex;gap:6px"><input data-ht placeholder="TAG" value="${esc(tag)}" ${fixa ? "readonly" : ""} style="text-transform:uppercase;width:42%"><input data-hh inputmode="decimal" placeholder="Horímetro (h)"></div>
+    <label class="mut"><input type="checkbox" data-hn style="width:auto"> Não consegui ler</label><input data-hm placeholder="Motivo (obrigatório)" hidden></div>`;
+}
+function salvarHl() { return [...document.querySelectorAll("#hls .hl")].map(r => ({ tag: r.querySelector("[data-ht]").value, hh: r.querySelector("[data-hh]").value, nl: r.querySelector("[data-hn]").checked, mo: r.querySelector("[data-hm]").value })); }
+function montarFim(emp, ant) {
+  const box = $("hls"); const proprio = emp && MN.tag && MN.tag !== "NI00" ? [String(MN.tag).toUpperCase()] : [];
+  const auto = [...new Set([...proprio, ...((MN.tags_cliente && MN.tags_cliente.length ? MN.tags_cliente : (MN.tag && MN.tag !== "NI00" ? [MN.tag] : [])).map(t => String(t).toUpperCase()))])].slice(0, 5);   // v6: a TAG da própria SS entra sempre
+  const base = ant && ant.length ? ant : (auto.length ? auto.map(t => ({ tag: t, hh: "", nl: false, mo: "" })) : [{ tag: "", hh: "", nl: false, mo: "" }]);
+  box.innerHTML = base.map((r, i) => hlHtml(i, r.tag, auto.includes(r.tag))).join("");
+  [...box.querySelectorAll(".hl")].forEach((el, i) => { const r = base[i]; el.querySelector("[data-hh]").value = r.hh; el.querySelector("[data-hn]").checked = r.nl; el.querySelector("[data-hm]").value = r.mo; el.querySelector("[data-hm]").hidden = !r.nl; });
+  HLN = base.length;
+  $("hlMais").onclick = () => { if (HLN >= 5) return; box.insertAdjacentHTML("beforeend", hlHtml(HLN, "", false)); HLN++; };
+  box.onchange = ev => { const c = ev.target.closest("[data-hn]"); if (c) { const r = c.closest(".hl"); r.querySelector("[data-hm]").hidden = !c.checked; r.querySelector("[data-hh]").disabled = c.checked; } };
+  $("asAbrir").onclick = abrirAssin;
+  $("rNome").onblur = () => { $("rNome").value = titulo($("rNome").value); };
+  $("mnFim").onclick = ev => finalizarMnt(ev.target);
+}
+document.addEventListener("click", ev => {
+  const p = ev.target.closest("[data-pend]"), q = ev.target.closest("[data-para]"), lb = ev.target.closest("[data-lib]");
+  if (lb) { LIB = lb.dataset.lib === "1"; const t = $("pTxt"), v = t ? t.value : "", a = salvarHl(), r = $("rNome").value, pp = $("rPapel").value; telaMnt(); if ($("pTxt")) $("pTxt").value = v; $("rNome").value = r; $("rPapel").value = pp; restaurar(a); }
+  if (p) { PEND = p.dataset.pend === "1"; const t = $("pTxt"), v = t ? t.value : ""; const a = salvarHl(), r = $("rNome").value, pp = $("rPapel").value; telaMnt(); $("pTxt").value = v; $("rNome").value = r; $("rPapel").value = pp; restaurar(a); }
+  if (q) { PARA = q.dataset.para === "1"; const t = $("pTxt"), v = t ? t.value : "", a = salvarHl(), r = $("rNome").value, pp = $("rPapel").value; telaMnt(); if ($("pTxt")) $("pTxt").value = v; $("rNome").value = r; $("rPapel").value = pp; restaurar(a); }
+});
+function abrirAssin() {
+  if ($("asOv")) return;
+  const o = document.createElement("div"); o.id = "asOv";
+  o.innerHTML = `<b>Assinatura do responsável</b><div class="mut">Assine com o dedo dentro do quadro. A tela não rola enquanto você assina.</div><canvas id="assin" width="520" height="170"></canvas>
+    <div class="dupla"><button class="bt x" id="asCan">Cancelar</button><button class="bt x" id="asLimpa">Limpar</button><button class="bt ok" id="asOk">Confirmar</button></div>`;
+  document.body.appendChild(o);
+  const cv = $("assin"), cx = cv.getContext("2d"); cx.lineWidth = 2.5; cx.lineCap = "round"; cx.strokeStyle = "#14202C"; let des = false, tem = false;
+  const pt = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * cv.width / r.width, (ev.clientY - r.top) * cv.height / r.height]; };
+  cv.onpointerdown = ev => { des = true; cv.setPointerCapture(ev.pointerId); const [x, y] = pt(ev); cx.beginPath(); cx.moveTo(x, y); };
+  cv.onpointermove = ev => { if (!des) return; const [x, y] = pt(ev); cx.lineTo(x, y); cx.stroke(); tem = true; };
+  cv.onpointerup = cv.onpointercancel = () => { des = false; };
+  $("asLimpa").onclick = () => { cx.clearRect(0, 0, cv.width, cv.height); tem = false; };
+  $("asCan").onclick = () => o.remove();
+  $("asOk").onclick = () => { if (!tem) return; SIG = { d: true, url: cv.toDataURL("image/png") }; o.remove(); const im = $("asImg"); if (im) { im.src = SIG.url; im.hidden = false; } if ($("asAbrir")) $("asAbrir").textContent = "✍ Refazer assinatura"; };
+}
+function restaurar(a) { montarFim(emp0(), a); }
+async function finalizarMnt(b) {
+  const er = t => { $("mnErro").textContent = t; };
+  const hs = salvarHl().filter(r => r.tag.trim() || r.hh.trim() || r.nl);
+  if (!hs.length) return er("Informe o horímetro (ou marque que não conseguiu ler).");
+  const horimetros = [];
+  for (const r of hs) {
+    const tag = r.tag.trim().toUpperCase(); if (!tag) return er("Preencha a TAG de cada linha de horímetro.");
+    if (r.nl) { if (r.mo.trim().length < 3) return er("Diga o motivo de não ter lido o horímetro de " + tag + "."); horimetros.push({ tag, horas: null, nao_lido: true, motivo: r.mo.trim() }); }
+    else { const h = Number(String(r.hh).replace(",", ".")); if (!(h >= 0) || r.hh.trim() === "") return er("Horímetro inválido em " + tag + "."); horimetros.push({ tag, horas: h }); }
+  }
+  if (PEND === null) return er("Responda: existe pendência?");
+  const ptx = $("pTxt").value.trim(); if (PEND && ptx.length < 3) return er("Diga o que ficou pendente.");
+  if (PARA === null) return er("Responda: o equipamento ficou parado?");
+  if (ehBaseFF(MN) && LIB === null) return er("Responda: equipamento liberado para operação?");
+  const rn = titulo($("rNome").value.trim()); if (rn.length < 3) return er("Informe o nome de quem assina.");
+  if (!SIG.d) return er("Falta a assinatura do responsável.");
+  b.disabled = true; er("");
+  try {
+    // v5: SS filha = pendência OU equipamento parado OU (base FF) não liberado; cita a SS original
+    const filha = PEND || PARA || (ehBaseFF(MN) && LIB === false);
+    let nf = null;
+    if (filha) nf = await criarFilha(ptx);
+    const dados = { fim_em: serverTimestamp(), fim_chave: K, horimetros, pendencia: PEND, pendencia_texto: PEND ? ptx : "", parado: PARA, resp_nome: rn, resp_papel: $("rPapel").value, assinatura: SIG.url };
+    if (nf) dados.filha_ss = nf;
+    await updateDoc(doc(db, "execucao_ss", String(MN.numero)), dados);
+    aviso(nf ? `Manutenção finalizada ✔ – criada a SS filha ${fmtSS(nf)}` : "Manutenção finalizada ✔");
+  } catch (e) { b.disabled = false; er("Não gravou: " + (e.code || e.message)); }
+}
+
+// ---- v5 (30/11/2026): SS filha ----
+const codAc = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"; return Array.from(crypto.getRandomValues(new Uint32Array(24)), x => a[x % a.length]).join(""); };
+async function criarFilha(ptx) {
+  const cod = codAc(), agora = new Date().toISOString(), pai = Number(MN.numero), rn = (MN.retorno_n || 0) + 1;
+  const motivos = [PEND ? "Pendência: " + ptx : "", PARA ? "Equipamento ficou parado." : "", ehBaseFF(MN) && LIB === false ? "Equipamento NÃO liberado para operação." : ""].filter(Boolean).join(" ");
+  const d = { teste: true, pedido: MN.pedido || "", cliente: MN.cliente || "", contato_nome: MN.contato_nome || "", contato_celular: MN.contato_celular || "", contato_email: MN.contato_email || "",
+    origem: MN.origem || "", equipamento: MN.equipamento || "", tag: MN.tag || "", serie: MN.serie || "", marca: MN.marca || "", modelo: MN.modelo || "",
+    parado: !!PARA, categoria: MN.categoria || "", tipo: "Retorno (SS filha)", descricao: `SS filha da SS ${fmtSS(pai)} (retorno ${rn}). ${motivos}`, midia: "", midias_ids: [], alertas: [],
+    ss_pai: pai, ss_origem: MN.ss_origem || pai, retorno_n: rn, base_ff: ehBaseFF(MN), tecnico_anterior: FILA.nome || NOME || "" };
+  return await runTransaction(db, async t => {
+    const cRef = doc(db, "contadores", "ss"), c = await t.get(cRef), n = c.data().ultimo + 1;
+    t.set(doc(db, "ss", String(n)), Object.assign({}, d, { numero: n, status: "recebida", ordem: n, acompanhar: cod, criado_em: serverTimestamp(), etapas: { recebida: agora }, historico: [{ em: agora, por: "app do técnico (" + (FILA.nome || NOME || "") + ")", acao: "SS filha aberta a partir da SS " + pai }] }));
+    t.set(doc(db, "acompanhar", cod), { ss: n, status: "recebida", teste: true, equipamento: d.equipamento, tag: d.tag, etapas: { recebida: agora } });
+    t.update(cRef, { ultimo: n });
+    return n;
+  });
+}
+</script>
+</body>
+</html>
