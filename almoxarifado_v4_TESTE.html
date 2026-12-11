@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Almoxarifado – FF (TESTE v4)</title>
+<style>
+:root{--bg:#EEF1F5;--pn:#fff;--ink:#14202C;--mut:#5B6B7B;--ln:#D6DDE5;--ff:#0C427E;--ffo:#E75723;--sf:#F2B705;--nv:#1B2A3A;--ok:#2E7D4F;--wr:#B7791F;--cr:#C53030;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+.teste{background:var(--sf);text-align:center;font-weight:700;font-size:12px;padding:3px}
+header{background:var(--nv);color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header .logo{font-weight:800;font-size:19px}header .logo b{color:var(--sf)}header small{opacity:.75}
+main{max-width:1200px;margin:0 auto;padding:14px;display:grid;gap:12px}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px}
+.abas{display:flex;gap:6px;flex-wrap:wrap}
+.aba{border:1.5px solid var(--ln);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+.aba.on{background:var(--ff);border-color:var(--ff);color:#fff}
+.aba .q{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--ffo);color:#fff;font-size:12px;margin-left:4px}
+input,button,select{font:inherit}
+input{padding:6px 8px;border:1.5px solid var(--ln);border-radius:8px}
+.bt{font-weight:700;border:1.5px solid var(--ln);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+.bt.pri{background:var(--ff);border-color:var(--ff);color:#fff}.bt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.bt.sm{padding:3px 9px;font-size:12px}
+.card{border:1.5px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:12px;background:#fff}
+.card.novo{border-color:var(--ffo);box-shadow:0 0 0 3px #FBE3D8}
+.cab{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cab b{font-size:15px}.mut{color:var(--mut)}.mono{font-family:var(--mono)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);border-bottom:2px solid var(--ln);padding:5px}
+td{border-bottom:1px solid var(--ln);padding:5px;vertical-align:middle}
+.tg{display:inline-flex;border:1.5px solid var(--ln);border-radius:8px;overflow:hidden}
+.tg button{border:0;background:#fff;padding:4px 10px;font-weight:700;cursor:pointer}
+.tg button.sim.on{background:var(--ok);color:#fff}.tg button.nao.on{background:var(--cr);color:#fff}
+.st{display:inline-block;font-weight:700;font-size:11.5px;padding:1px 8px;border-radius:99px;border:1px solid}
+.st.pendente{color:var(--ffo)}.st.validado{color:var(--wr)}.st.entregue,.st.parcial{color:var(--ff)}.st.recebido{color:var(--ok)}
+.falta{color:var(--cr);font-weight:700}
+tr.ln-ok td{background:#E8F5EE}tr.ln-parc td{background:#FFF4D6}tr.ln-sem td{background:#FDE8E8}
+.foto{width:38px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--ln);vertical-align:middle}
+.erro{color:var(--cr);font-weight:600}
+.vazio{color:var(--mut);padding:14px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="teste">AMBIENTE DE TESTE – almoxarifado_v4_TESTE</div>
+<header><div class="logo">FF <b>LOGÍSTICA</b></div><div>Almoxarifado · pedidos de peças</div><small id="info"></small>
+  <button class="bt sm" id="bSom" style="margin-left:auto">🔇 Ativar som</button></header>
+<main>
+  <section class="box" id="bLogin">
+    <b>Entrar (login do Painel ADM)</b><br><br>
+    <input id="email" type="email" placeholder="e-mail"> <input id="senha" type="password" placeholder="senha"> <button class="bt pri" id="entrar">Entrar</button>
+    <div class="erro" id="eLogin"></div>
+  </section>
+  <div id="app" hidden>
+    <div class="box">
+      <div class="abas" id="abas"></div>
+    </div>
+    <div class="box" id="corpo"></div>
+  </div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, onSnapshot, query, where, orderBy, limit, updateDoc, setDoc, addDoc, serverTimestamp, writeBatch, arrayUnion, arrayRemove, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app = initializeApp({ apiKey: "AIzaSyDYul8Os92mtNRjnV-Zxe_GA8Z8ymrWfJ0", authDomain: "ff-atendimento.firebaseapp.com", projectId: "ff-atendimento",
+  storageBucket: "ff-atendimento.firebasestorage.app", messagingSenderId: "466557786402", appId: "1:466557786402:web:98ad4085442de6d3cd6d7b" });
+const db = getFirestore(app), auth = getAuth(app), $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtSS = n => String(n ?? "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const dt = v => !v ? null : v.toDate ? v.toDate() : new Date(v);
+const hBR = v => { const d = dt(v); return d && !isNaN(d) ? d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""; };
+const num = v => Number(String(v ?? "").replace(",", ".")) || 0;
+
+let VINC = null, PC = {}, PC_TEC = "", NAODEV = new Set(), BUSCA_ND = "", SO_MARC = false, CAT = {}, PED = [], SSD = [], TEC = {}, EQ = {}, ABA = "novos", EDIT = {}, VISTOS = new Set(), PRIMEIRA = true, SOM = false, AUD = null;
+
+$("entrar").onclick = async () => { $("eLogin").textContent = ""; try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("senha").value); } catch (e) { $("eLogin").textContent = "Não entrou: " + (e.code || e.message); } };
+onAuthStateChanged(auth, async u => {
+  $("bLogin").hidden = !!u; $("app").hidden = !u; if (!u) return;
+  $("info").textContent = u.email;
+  await carregarCatalogo(); await carregarTecnicos(); await carregarEquipamentos(); ouvir();
+});
+$("bSom").onclick = () => {
+  SOM = !SOM; $("bSom").textContent = SOM ? "🔔 Som ligado" : "🔇 Ativar som";
+  if (SOM && !AUD) { try { AUD = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
+  if (SOM) bip();
+};
+function bip() {
+  if (!SOM || !AUD) return;
+  [0, .25, .5].forEach(t => { const o = AUD.createOscillator(), g = AUD.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.25, AUD.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, AUD.currentTime + t + .2); o.connect(g).connect(AUD.destination); o.start(AUD.currentTime + t); o.stop(AUD.currentTime + t + .22); });
+}
+
+async function carregarCatalogo() {
+  try {
+    const m = await getDoc(doc(db, "catalogo_pecas", "meta")); if (!m.exists()) { $("info").textContent += " · ⚠ peças não importadas"; return; }
+    for (let i = 0; i < m.data().partes; i++) {
+      const d = await getDoc(doc(db, "catalogo_pecas", "indice_" + i));
+      (d.data().itens || []).forEach(s => { const [c, de, lo, es, fo, nd] = s.split("\u001f"); CAT[c] = { codigo: c, descricao: de, local: lo, estoque: num(es), foto: fo, nao_dev: nd === "1" }; });
+    }
+  } catch (e) { $("info").textContent += " · erro ao ler peças: " + (e.code || e.message); }
+}
+async function carregarEquipamentos() {
+  try {
+    const q = await getDocs(collection(db, "equipamentos")); q.forEach(d => { const e = d.data(); if (e.tag) EQ[String(e.tag).toUpperCase()] = e; });
+    // índice público só com TAG, marca, modelo e série (sem cliente) para o técnico achar o catálogo pelo nº de série
+    const itens = Object.values(EQ).filter(e => !String(e.situacao || "").startsWith("Inativo")).map(e => [e.tag, e.marca || "", e.modelo || "", e.serie || ""].join("\u001f"));
+    const atual = await getDoc(doc(db, "catalogo_pecas", "equipamentos"));
+    if (!atual.exists() || (atual.data().itens || []).join() !== itens.join()) await setDoc(doc(db, "catalogo_pecas", "equipamentos"), { n: itens.length, itens, atualizado_em: serverTimestamp() });
+  } catch (e) { console.warn("equipamentos", e); }
+}
+async function carregarTecnicos() {
+  const q = await getDocs(collection(db, "tecnicos")); q.forEach(d => TEC[d.id] = { id: d.id, ...d.data() });
+}
+
+function ouvir() {
+  onSnapshot(doc(db, "catalogo_pecas", "flags"), d => { NAODEV = new Set((d.exists() && d.data().nao_devolve) || []); if (ABA === "naodev") render(); else abas(); });
+  onSnapshot(query(collection(db, "pedidos_pecas"), orderBy("criado_em", "desc"), limit(300)), s => {
+    PED = []; s.forEach(d => PED.push({ id: d.id, ...d.data() }));
+    const novos = PED.filter(p => p.status === "pendente" && !VISTOS.has(p.id));
+    if (!PRIMEIRA && novos.length) bip();
+    novos.forEach(p => VISTOS.add(p.id)); PRIMEIRA = false;
+    espelhar(); render();
+  }, e => { $("corpo").innerHTML = `<div class="erro">Não li os pedidos: ${esc(e.code || e.message)} – publique as regras v8.</div>`; });
+  onSnapshot(query(collection(db, "ss"), where("status", "in", ["designada", "a_caminho", "chegou", "em_atendimento"])), s => {
+    SSD = []; s.forEach(d => SSD.push({ id: d.id, ...d.data() })); espelhar();
+  });
+}
+
+// ---- espelho para o app do técnico (fila_tecnico/<tecnicoId>_<chave>) ----
+const ULT = {};
+let ULTP = "";
+async function publicarPoder() {   // 27/11: o app do técnico mostra DISPONÍVEL = estoque do GC − em poder dos técnicos
+  try {
+    const itens = Object.entries(emPoder()).filter(([c, q]) => q > 0).sort().map(([c, q]) => c + "\u001f" + q);
+    const k = JSON.stringify(itens); if (k === ULTP) return; ULTP = k;
+    await setDoc(doc(db, "catalogo_pecas", "poder"), { itens, atualizado_em: serverTimestamp() });
+  } catch (e) { ULTP = ""; console.warn("poder", e); }
+}
+async function espelhar() {
+  publicarPoder();
+  for (const t of Object.values(TEC)) {
+    if (!t.chave_almoco) continue;
+    const ss = SSD.filter(s => s.tecnico_id === t.id).sort((a, b) => (a.ordem_tec ?? 0) - (b.ordem_tec ?? 0))
+      .map(s => { const e = EQ[String(s.tag || "").toUpperCase()] || {}; return { numero: s.numero || Number(s.id), cliente: s.cliente || "", equipamento: s.equipamento || "", tag: s.tag || "", status: s.status, pedido: s.pedido || "", marca: e.marca || "", modelo: e.modelo || "", serie: e.serie || "" }; });
+    const peds = PED.filter(p => p.tecnico_id === t.id && p.status !== "recebido" || p.tecnico_id === t.id && Date.now() - (dt(p.recebido_em)?.getTime() || 0) < 864e5).map(p => p.id);
+    const dados = { tecnico_id: t.id, nome: t.nome || "", pedidos: peds }; // a lista de SS agora é gravada pelo Painel ADM
+    const k = JSON.stringify(dados);
+    if (ULT[t.id] === k) continue;
+    ULT[t.id] = k;
+    try { await setDoc(doc(db, "fila_tecnico", `${t.id}_${t.chave_almoco}`), { ...dados, atualizado_em: serverTimestamp() }, { merge: true }); } catch (e) { console.warn("espelho", e); }
+  }
+}
+
+// em poder dos técnicos (entregue e ainda sem prestação de contas) por código
+function emPoder() {
+  const m = {};
+  PED.filter(p => ["entregue", "parcial", "recebido"].includes(p.status) && !p.prestacao_em).forEach(p => (p.itens || []).forEach(i => { m[i.codigo] = (m[i.codigo] || 0) + num(i.qtd_entregue); }));
+  return m;
+}
+
+function abas() {
+  const c = s => PED.filter(p => s.includes(p.status)).length;
+  const L = [["novos", "Pedidos novos", c(["pendente"])], ["separar", "Separação por técnico", c(["validado"])], ["entregues", "Entregues", c(["entregue", "parcial"])], ["recebidos", "Recebidos (hoje)", PED.filter(p => p.status === "recebido" && dt(p.recebido_em)?.toDateString() === new Date().toDateString()).length], ["ressup", "Ressuprimento", null], ["prest", "Prestação de contas", PED.filter(p => p.status === "recebido" && !p.prestacao_em).length || null], ["reparo", "Saídas p/ reparo", null], ["naodev", "Peças sem devolução", NAODEV.size || null], ["links", "Links dos técnicos (teste)", null]];
+  $("abas").innerHTML = L.map(([k, n, q]) => `<button class="aba ${ABA === k ? "on" : ""}" data-aba="${k}">${n}${q ? `<span class="q">${q}</span>` : ""}</button>`).join("");
+}
+
+const norm0 = t => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+const semGC = i => (i.vinculo === "fabricante" || i.vinculo === "sugerido") && !CAT[i.codigo];
+function linhaVinc(p, i, idx) {
+  const sug = i.sugestao_gc ? `<div>Sugestão do catálogo: <b class="mono">${esc(i.sugestao_gc)}</b>${CAT[i.sugestao_gc] ? " – " + esc(CAT[i.sugestao_gc].descricao) : ""}</div>` : "";
+  return `<tr class="ln-sem"><td></td><td class="mono">${esc(i.codigo)}</td><td>${esc(i.descricao)}<div class="mut">${esc([i.marca, i.catalogo, i.conj, i.pagina ? "pág. " + i.pagina : ""].filter(Boolean).join(" · "))}</div></td>
+    <td colspan="4"><b>⚠ Código do fabricante – ainda sem código no Gestão Click</b>${sug}</td><td class="mono"><b>${num(i.qtd)}</b></td>
+    <td colspan="2"><button class="bt sm pri" data-vinc="${p.id}|${idx}">🔗 Vincular ao Gestão Click</button> <button class="bt sm" data-vncad="${p.id}|${idx}">Não cadastrada no GC</button></td></tr>`;
+}
+function painelVinc(p) {
+  if (!VINC || VINC.id !== p.id) return "";
+  const i = (p.itens || [])[VINC.x]; if (!i) return "";
+  const termos = norm0(VINC.q).split(/\s+/).filter(Boolean);
+  const sug = i.sugestao_gc && CAT[i.sugestao_gc] ? CAT[i.sugestao_gc] : null;
+  const L = termos.length ? Object.values(CAT).filter(c => termos.every(t => norm0(c.codigo + " " + c.descricao).includes(t))).slice(0, 12) : [];
+  return `<div class="card" style="margin-top:10px;background:#F7FAFF"><b>Vincular ${esc(i.cod_fab || i.codigo)} – ${esc(i.descricao)}</b>
+    <div class="mut">O vínculo fica salvo: nos próximos pedidos o técnico já recebe o código do Gestão Click.</div>
+    ${sug ? `<div style="margin:8px 0"><button class="bt ok" data-vincesc="${esc(sug.codigo)}">✔ Usar a sugestão: ${esc(sug.codigo)} – ${esc(sug.descricao)}</button></div>` : ""}
+    <input id="vincBusca" style="width:100%;margin-top:6px" placeholder="Buscar no cadastro do Gestão Click (código ou descrição)" value="${esc(VINC.q)}">
+    ${L.length ? `<table style="margin-top:8px"><tbody>${L.map(c => `<tr><td class="mono">${esc(c.codigo)}</td><td>${esc(c.descricao)}</td><td><b>${esc(c.local || "sem endereço")}</b></td><td class="mono">${c.estoque}</td><td><button class="bt sm pri" data-vincesc="${esc(c.codigo)}">Usar este</button></td></tr>`).join("")}</tbody></table>` : (termos.length ? `<div class="mut" style="margin-top:6px">Nada encontrado.</div>` : "")}
+    <div style="margin-top:8px"><button class="bt sm" data-vincfecha="1">Cancelar</button></div></div>`;
+}
+async function vincular(pedId, x, gc) {
+  const p = PED.find(q => q.id === pedId), i = p && p.itens[x], c = CAT[gc]; if (!i || !c) return;
+  const quem = auth.currentUser.email, cod = i.cod_fab || i.codigo, marca = i.marca || "";
+  try {
+    const bt = writeBatch(db);
+    PED.filter(q => q.status === "pendente").forEach(q => {
+      let mudou = false;
+      const itens = q.itens.map(it => { if (semGC(it) && (it.cod_fab || it.codigo) === cod && (it.marca || "") === marca) { mudou = true; return { ...it, codigo: gc, descricao: c.descricao, cod_fab: cod, vinculo: "almoxarifado", vinculado_por: quem }; } return it; });
+      if (mudou) bt.update(doc(db, "pedidos_pecas", q.id), { itens });
+    });
+    if (marca) bt.set(doc(db, "vinculos_pecas", norm0(marca)), { map: { [cod]: gc }, atualizado_em: serverTimestamp(), por: quem }, { merge: true });
+    await bt.commit(); VINC = null; alertaTela("Vinculado ✔ " + cod + " → " + gc);
+  } catch (e) { alertaTela("Erro: " + (e.code || e.message)); }
+}
+function linhaItem(p, i, idx, editavel) {
+  if (p.status === "pendente" && semGC(i)) return linhaVinc(p, i, idx);
+  const c = CAT[i.codigo] || {}, ep = emPoder()[i.codigo] || 0, disp = (c.estoque ?? 0) - ep, ped = num(i.qtd);
+  const e = (EDIT[p.id] ||= {})[idx] ||= { qtd: Math.max(0, Math.min(ped, disp)) };
+  const q = editavel ? e.qtd : num(i.qtd_entregue);
+  const sit = q >= ped ? ["ok", "✅ Completo"] : q > 0 ? ["parc", "🟡 Parcial – falta " + (ped - q)] : ["sem", "🔴 Sem estoque"];
+  return `<tr class="ln-${sit[0]}"><td>${c.foto ? `<img class="foto" src="${esc(c.foto)}" loading="lazy">` : ""}</td><td class="mono">${esc(i.codigo)}</td><td>${esc(i.descricao || c.descricao)}</td>
+    <td><b>${esc(c.local || "sem endereço")}</b></td><td class="mono">${c.estoque ?? "?"}</td><td class="mono">${ep}</td><td class="mono ${disp < ped ? "falta" : ""}">${disp}</td><td class="mono"><b>${ped}</b></td>
+    <td>${editavel ? `<span style="display:inline-flex;gap:4px;align-items:center"><button class="bt sm" data-dq="${p.id}|${idx}|-1">−</button><input class="mono" style="width:52px;text-align:center" inputmode="numeric" value="${e.qtd}" data-qtd="${p.id}|${idx}"><button class="bt sm" data-dq="${p.id}|${idx}|1">+</button></span>` : `<b class="mono">${q}</b>`}</td><td>${sit[1]}</td></tr>`;
+}
+const CABT = `<thead><tr><th></th><th>Código</th><th>Descrição</th><th>Endereçamento</th><th>Estoque GC</th><th>Em poder técnicos</th><th>Disponível</th><th>Pedido</th><th>Entregar</th><th>Situação</th></tr></thead>`;
+
+function cardPedido(p, editavel, botoes) {
+  return `<div class="card ${p.status === "pendente" ? "novo" : ""}"><div class="cab"><div><b>${esc(p.tecnico_nome)}</b> · SS <b class="mono">${fmtSS(p.ss)}</b> · ${esc(p.cliente)} ${p.tag ? `· <span class="mono">${esc(p.tag)}</span>` : ""}
+    <div class="mut">pedido ${hBR(p.criado_em)}${p.dia_ref ? ` · conta como dia ${esc(p.dia_ref.split("-").reverse().join("/"))}` : ""}${p.entregue_em ? ` · entregue ${hBR(p.entregue_em)} por ${esc(p.entregue_por || "")}` : ""}${p.recebido_em ? ` · recebido ${hBR(p.recebido_em)} (${esc(p.recebido_modo || "")})` : ""}</div></div>
+    <span class="st ${p.status}">${esc(p.status)}</span></div>
+    <div style="overflow-x:auto"><table>${CABT}<tbody>${(p.itens || []).map((i, x) => linhaItem(p, i, x, editavel)).join("")}</tbody></table></div>
+    ${painelVinc(p)}
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${botoes || ""}</div></div>`;
+}
+
+function render() {
+  abas();
+  let h = "";
+  if (ABA === "novos") {
+    const L = PED.filter(p => p.status === "pendente").reverse();
+    h = L.length ? L.map(p => cardPedido(p, true, `<button class="bt" data-tudo="${p.id}">✔ Atender tudo</button><button class="bt pri" data-validar="${p.id}">Validar e enviar para separação</button>`)).join("") : `<div class="vazio">Nenhum pedido novo.</div>`;
+  } else if (ABA === "separar") {
+    const L = PED.filter(p => p.status === "validado");
+    // picking consolidado por técnico, ordenado pelo endereçamento
+    const porTec = {};
+    L.forEach(p => (p.itens || []).filter(i => i.tem && num(i.qtd_entregue) > 0).forEach(i => {
+      const t = (porTec[p.tecnico_nome] ||= {}); const k = i.codigo; (t[k] ||= { ...i, total: 0, ss: [] }).total += num(i.qtd_entregue); t[k].ss.push(fmtSS(p.ss));
+    }));
+    h = Object.keys(porTec).length ? Object.entries(porTec).map(([nome, it]) => `<div class="card"><div class="cab"><b>Separar para ${esc(nome)}</b><button class="bt sm" onclick="print()">🖨 Imprimir</button></div>
+      <table><thead><tr><th>Endereçamento</th><th>Código</th><th>Descrição</th><th>Qtd total</th><th>SS</th></tr></thead><tbody>${Object.values(it).sort((a, b) => (CAT[a.codigo]?.local || "").localeCompare(CAT[b.codigo]?.local || "")).map(i => `<tr><td><b>${esc(CAT[i.codigo]?.local || "sem endereço")}</b></td><td class="mono">${esc(i.codigo)}</td><td>${esc(i.descricao)}</td><td class="mono"><b>${i.total}</b></td><td class="mono">${i.ss.join(", ")}</td></tr>`).join("")}</tbody></table></div>`).join("")
+      + L.map(p => cardPedido(p, false, `<button class="bt ok" data-entregar="${p.id}">📦 Confirmar entrega ao técnico</button>`)).join("")
+      : `<div class="vazio">Nada para separar.</div>`;
+  } else if (ABA === "entregues") {
+    const L = PED.filter(p => ["entregue", "parcial"].includes(p.status));
+    h = L.length ? L.map(p => cardPedido(p, false, `<span class="mut">Aguardando o técnico confirmar o recebimento no app.</span>`)).join("") : `<div class="vazio">Nenhuma entrega aguardando confirmação.</div>`;
+  } else if (ABA === "recebidos") {
+    const L = PED.filter(p => p.status === "recebido" && dt(p.recebido_em)?.toDateString() === new Date().toDateString());
+    h = L.length ? L.map(p => cardPedido(p, false, "")).join("") : `<div class="vazio">Nenhum recebimento hoje.</div>`;
+  } else if (ABA === "prest") {
+    const pend = PED.filter(p => p.status === "recebido" && !p.prestacao_em);
+    const tecs = [...new Set(pend.map(p => p.tecnico_id))].map(id => ({ id, nome: (pend.find(p => p.tecnico_id === id) || {}).tecnico_nome || id }));
+    if (!PC_TEC || !tecs.some(t => t.id === PC_TEC)) PC_TEC = tecs[0]?.id || "";
+    const L = pend.filter(p => p.tecnico_id === PC_TEC);
+    const linhas = [];
+    L.forEach(p => (p.itens || []).forEach((i, x) => { const ent = num(i.qtd_entregue); if (ent > 0) linhas.push({ p, i, x, ent, k: p.id + "|" + x }); }));
+    linhas.forEach(l => {
+      const dt0 = (l.p.destinos || {})[l.x];   // v3: aplicação informada pelo técnico no app
+      const e = (PC[l.k] ||= { nova: null, dif: false, usada: null, conf: false, rep: dt0 ? (dt0.retiradas || []).map(r => ({ ...r })) : null });
+      if (dt0 && !e.rep) { e.rep = (dt0.retiradas || []).map(r => ({ ...r })); }   // técnico aplicou depois que a tela abriu
+      const exige = !NAODEV.has(l.i.codigo); l.exige = exige;
+      // v4: contagem às cegas – a quantidade vem VAZIA; só libera "Conferido" depois de digitada (e, se diferente do esperado, com a diferença confirmada)
+      const novaOk = e.nova !== null && e.nova !== undefined, usadaOk = e.usada !== null && e.usada !== undefined;
+      l.novaOk = novaOk; l.usadaOk = usadaOk;
+      l.aplic = novaOk ? Math.max(0, l.ent - e.nova) : null; l.esper = exige && novaOk ? l.aplic : 0;
+      l.difN = dt0 && novaOk ? e.nova - num(dt0.nao_usada) : 0;
+      l.difU = exige && novaOk && usadaOk ? l.esper - num(e.usada) : 0;
+      l.contado = novaOk && (!exige || usadaOk); l.temDif = l.difN !== 0 || l.difU !== 0;
+      l.pronto = l.contado && (!l.temDif || !!e.dif); e.pronto = l.pronto;
+      l.e = e; l.dt = dt0;
+    });
+    const todas = linhas.length && linhas.every(l => l.e.conf);
+    h = !tecs.length ? `<div class="vazio">Nenhuma prestação de contas pendente (só entram pedidos já recebidos pelo técnico).</div>` :
+      `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${tecs.map(t => `<button class="aba ${t.id === PC_TEC ? "on" : ""}" data-pctec="${esc(t.id)}">${esc(t.nome)}</button>`).join("")}</div>
+      ${L.some(p => !p.destinos) ? `<div class="card" style="border-color:var(--wr);background:#FFF8E6"><b>⚠ ${L.filter(p => !p.destinos).length} pedido(s) sem a aplicação do técnico</b> – peça ao técnico para "Aplicar as peças na SS" no app (retorno ao estoque, descarte, reparo + diagnóstico). Sem isso, não há Registro de saída para reparo.</div>` : ""}
+      <p class="mut">Confira <b>fisicamente, item por item</b>, e <b>digite a quantidade que você contou</b> (os campos vêm vazios de propósito). <b>Nova devolvida</b> = peça retirada e não aplicada (entra no FORM 06; a baixa fica só do aplicado). <b>Usada recebida</b> = peça substituída na máquina (descarte + reparo). Se a quantidade contada for diferente da informada pelo técnico/esperada, aparece a diferença em vermelho e você precisa marcar <b>“Confirmo a diferença”</b>; só então o <b>Conferido</b> é liberado. Sem todas as linhas contadas e conferidas, a prestação de contas não encerra.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>SS</th><th>Código</th><th>Descrição</th><th>Entregue</th><th>Nova devolvida<br><small class="mut">(não aplicada · FORM 06)</small></th><th>Aplicada<br><small class="mut">(baixa)</small></th><th>Aplicação do técnico<br><small class="mut">(peça retirada)</small></th><th>Usada recebida<br><small class="mut">(descarte + reparo)</small></th><th>Diferença</th><th>Conferido</th></tr></thead><tbody>
+      ${linhas.map(l => { const e = l.e, fd = d => d > 0 ? "falta " + d : "+" + (-d);
+        const difTxt = !l.contado ? `<span class="mut">contar</span>` : (!l.temDif ? "–" : `${l.difN ? `<div class="falta">nova: ${l.difN > 0 ? "+" + l.difN : l.difN}</div>` : ""}${l.difU ? `<div class="falta">usada: ${fd(l.difU)}</div>` : ""}<label class="mut" style="white-space:nowrap"><input type="checkbox" data-pcdif="${l.k}" ${e.dif ? "checked" : ""}> Confirmo a diferença</label>`);
+        return `<tr class="${e.conf ? "ln-ok" : ""}"><td class="mono">${fmtSS(l.p.ss)}</td><td class="mono">${esc(l.i.codigo)}</td><td>${esc(l.i.descricao)}</td><td class="mono"><b>${l.ent}</b></td>
+        <td><input type="number" min="0" max="${l.ent}" step="1" inputmode="numeric" data-pcnin="${l.k}" value="${l.novaOk ? e.nova : ""}" placeholder="contar" style="width:72px"></td>
+        <td class="mono">${l.aplic ?? "–"}</td>
+        <td>${celAplic(l)}</td>
+        <td>${!l.exige ? `<span class="mut">não exige</span>` : `<input type="number" min="0" step="1" inputmode="numeric" data-pcuin="${l.k}" value="${l.usadaOk ? e.usada : ""}" placeholder="contar" ${l.novaOk ? "" : "disabled"} style="width:72px">`}</td>
+        <td class="mono">${difTxt}</td>
+        <td><input type="checkbox" data-pcconf="${l.k}" ${e.conf ? "checked" : ""} ${l.pronto ? "" : "disabled"} style="width:22px;height:22px"></td></tr>`; }).join("")}</tbody></table></div>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="bt ok" data-pcfim="1" ${todas ? "" : "disabled"}>✔ Encerrar prestação de contas de ${esc((tecs.find(t => t.id === PC_TEC) || {}).nome || "")}</button>
+      <span class="mut">${todas ? "Ao encerrar, fica registrado que você recebeu e destinou ao descarte as peças usadas acima." : `Faltam ${linhas.filter(l => !l.e.conf).length} linha(s) para conferir.`}</span></div>`;
+  } else if (ABA === "naodev") {
+    const q = BUSCA_ND.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const termos = q.split(/\s+/).filter(Boolean);
+    const base = Object.values(CAT).filter(c => (!SO_MARC || NAODEV.has(c.codigo)) && (!termos.length || termos.every(t => (c.codigo + " " + c.descricao).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(t))));
+    const L = base.slice(0, 200);
+    h = `<p class="mut">Marque as peças que <b>NÃO exigem devolução da peça usada</b> na prestação de contas (consumíveis: óleo, graxa, fluido, abraçadeira, fita…). As demais o técnico tem que devolver a peça substituída para descarte.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <input id="bND" style="flex:1;min-width:240px" placeholder="Buscar por código ou descrição (ex.: OLEO, GRAXA, FLUIDO)" value="${esc(BUSCA_ND)}">
+        <label class="mut"><input type="checkbox" id="soMarc" ${SO_MARC ? "checked" : ""}> só as marcadas (${NAODEV.size})</label>
+        ${termos.length && base.length ? `<button class="bt" data-ndtodos="1">Marcar os ${base.length} resultados</button><button class="bt" data-ndtodos="0">Desmarcar os ${base.length}</button>` : ""}
+      </div>
+      ${L.length ? `<table><thead><tr><th>Não exige devolução</th><th>Código</th><th>Descrição</th><th>Endereçamento</th><th>Estoque</th></tr></thead><tbody>${L.map(c => `<tr class="${NAODEV.has(c.codigo) ? "ln-parc" : ""}"><td><input type="checkbox" data-nd="${esc(c.codigo)}" ${NAODEV.has(c.codigo) ? "checked" : ""} style="width:20px;height:20px"></td><td class="mono">${esc(c.codigo)}</td><td>${esc(c.descricao)}</td><td>${esc(c.local || "sem endereço")}</td><td class="mono">${c.estoque}</td></tr>`).join("")}</tbody></table>${base.length > 200 ? `<p class="mut">Mostrando 200 de ${base.length} – refine a busca.</p>` : ""}` : `<div class="vazio">${termos.length || SO_MARC ? "Nenhuma peça encontrada." : "Digite para buscar."}</div>`}`;
+  } else if (ABA === "links") {
+    const L = Object.values(TEC).filter(t => t.chave_almoco).sort((a, b) => (a.nome || "").localeCompare(b.nome || ""));
+    h = L.length ? `<p class="mut">Abra o link do técnico para simular o celular dele (no teste, abre aqui no computador).</p>` + L.map(t => { const u = `pecas_tecnico_v4_TESTE.html?t=${encodeURIComponent(t.id)}&k=${encodeURIComponent(t.chave_almoco)}&n=${encodeURIComponent((t.nome || "").split(" ")[0])}`; return `<div class="card"><b>${esc(t.nome)}</b> · ${SSD.filter(x => x.tecnico_id === t.id).length} SS designada(s)<br><a href="${u}" target="_blank">📱 Abrir app de peças do técnico</a></div>`; }).join("")
+      : `<div class="vazio">Nenhum técnico com link pessoal. No Painel ADM, aba Almoço, clique em "🔗 Link do botão" do técnico para gerar a chave.</div>`;
+  } else if (ABA === "ressup") { h = `<div id="rs" class="vazio">Carregando…</div>`; setTimeout(listarRessup, 0); }
+  else if (ABA === "reparo") { h = `<div id="rp" class="vazio">Carregando…</div>`; setTimeout(listarReparo, 0); }
+  $("corpo").innerHTML = h;
+}
+// ---- v3 (26/11/2026): aplicação do técnico na prestação de contas + Registro de saída para reparo ----
+function celAplic(l) {
+  const dt0 = l.dt; if (!dt0) return `<span class="falta">não informada</span>`;
+  const ap = l.aplic ?? Math.max(0, l.ent - num(dt0.nao_usada)), rep = (l.e.rep || []).slice(0, ap);
+  const nov = num(dt0.nao_usada), dv = l.novaOk ? l.e.nova - nov : 0;
+  return `<div class="mut">técnico: ${nov} retorno ao estoque${dv ? ` <span class="falta">(você contou ${l.e.nova})</span>` : ""}</div>` + rep.map((r, ri) =>
+    r.destino === "reparo" ? `<div>🔧 <b>Reparo</b> · ${esc(r.tipo || "")} · <i>${esc(r.motivo || "")}</i>${r.serie ? ` · série ${esc(r.serie)}` : ""} <button class="bt sm" data-pcrd="${l.k}|${ri}">→ descarte</button></div>`
+    : `<div>🗑 Descarte${r.troca_motivo ? ` <span class="mut">(trocado de reparo: ${esc(r.troca_motivo)})</span> <button class="bt sm" data-pcrd="${l.k}|${ri}">desfazer</button>` : ""}</div>`).join("")
+    + (sobra > 0 ? `<div class="falta">${sobra} aplicada(s) sem destino informado</div>` : "");
+}
+async function criarSaidasReparo(L, quem) {
+  const nums = [], ano = new Date().getFullYear();
+  for (const { p, i, x, ri, r } of L) {
+    try {
+      const n = await runTransaction(db, async t => {
+        const cRef = doc(db, "saidas_reparo", "_contador"), c = await t.get(cRef);
+        const seq = (c.exists() && c.data().ano === ano ? c.data().ultimo : 0) + 1, numero = `RS ${ano}-${String(seq).padStart(4, "0")}`;
+        const ss = SSD.find(s => Number(s.numero || s.id) === Number(p.ss)) || {};
+        const eqp = EQ[String(p.tag || "").toUpperCase()] || {};
+        t.set(doc(db, "saidas_reparo", `RS${ano}-${String(seq).padStart(4, "0")}`), {
+          numero, ano, seq, status: "aguardando_envio", teste: true, criado_em: serverTimestamp(), criado_por: quem,
+          ss: p.ss, pedido_id: p.id, item: x, unidade: ri, cliente: p.cliente || "", tag: p.tag || "", equipamento: p.equipamento || "",
+          marca: eqp.marca || "", modelo: eqp.modelo || "", serie_equip: eqp.serie || "",
+          codigo: i.codigo, descricao: i.descricao || "", tipo: r.tipo || "", motivo: r.motivo || "", serie_peca: r.serie || "",
+          tecnico_nome: p.tecnico_nome || "", tecnico_id: p.tecnico_id || "", aplicado_em: p.destino_em || null, entregue_em: p.entregue_em || null,
+          conferido_por: quem
+        });
+        t.set(cRef, { ano, ultimo: seq });
+        return numero;
+      });
+      nums.push(n);
+    } catch (e) { alertaTela("Registro de saída não criado (" + i.codigo + "): " + (e.code || e.message) + " – publique as regras v9.1"); }
+  }
+  return nums;
+}
+async function listarReparo() {
+  try {
+    const q = await getDocs(query(collection(db, "saidas_reparo"), orderBy("criado_em", "desc"), limit(200)));
+    const L = []; q.forEach(d => { if (d.id !== "_contador") L.push({ id: d.id, ...d.data() }); });
+    $("rp").outerHTML = L.length ? `<p class="mut">Registro de saída de componente para reparo – o ADM (ou a supervisão) clica em Imprimir, informa <b>fornecedor e data do envio</b> e imprime em <b>2 vias</b>; quem leva a peça só entrega. A parte "Retorno do reparo" o fornecedor preenche à mão.</p><table><thead><tr><th>Nº</th><th>Data</th><th>SS</th><th>TAG</th><th>Código</th><th>Peça</th><th>Diagnóstico do técnico</th><th>Técnico</th><th>Situação</th><th></th></tr></thead><tbody>${L.map(r => `<tr><td class="mono"><b>${esc(r.numero)}</b></td><td>${hBR(r.criado_em)}</td><td class="mono">${fmtSS(r.ss)}</td><td class="mono">${esc(r.tag)}</td><td class="mono">${esc(r.codigo)}</td><td>${esc(r.descricao)}<div class="mut">${esc(r.tipo)}${r.serie_peca ? " · série " + esc(r.serie_peca) : ""}</div></td><td>${esc(r.motivo)}</td><td>${esc(r.tecnico_nome)}</td><td>${r.status === "enviado" ? `enviado ${esc((r.data_envio || "").split("-").reverse().join("/"))} · ${esc(r.fornecedor || "")}` : "aguardando envio"}</td><td><a class="bt sm pri" style="text-decoration:none" href="relatorio_saida_reparo_v2_TESTE.html?id=${encodeURIComponent(r.id)}" target="_blank">🖨 Imprimir</a></td></tr>`).join("")}</tbody></table>`
+      : `<div class="vazio">Nenhum registro de saída para reparo ainda. Ele nasce ao encerrar a prestação de contas com peça marcada como Reparo.</div>`;
+  } catch (e) { $("rp").textContent = "Erro: " + (e.code || e.message) + (e.code === "permission-denied" ? " – publique as regras v9.1" : ""); }
+}
+async function listarRessup() {
+  try {
+    const q = await getDocs(query(collection(db, "ressuprimento"), orderBy("criado_em", "desc"), limit(200)));
+    const L = []; q.forEach(d => L.push({ id: d.id, ...d.data() }));
+    $("rs").outerHTML = L.length ? `<table><thead><tr><th>Data</th><th>Código</th><th>Descrição</th><th>Qtd em falta</th><th>SS</th><th>Técnico</th><th>Situação</th></tr></thead><tbody>${L.map(r => `<tr><td>${hBR(r.criado_em)}</td><td class="mono">${esc(r.codigo)}</td><td>${esc(r.descricao)}</td><td class="mono"><b>${r.qtd_falta}</b></td><td class="mono">${fmtSS(r.ss)}</td><td>${esc(r.tecnico_nome)}</td><td>${esc(r.status)}</td></tr>`).join("")}</tbody></table>` : `<div class="vazio">Nenhum item em falta.</div>`;
+  } catch (e) { $("rs").textContent = "Erro: " + (e.code || e.message); }
+}
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.aba) { ABA = b.dataset.aba; render(); return; }
+  if (b.dataset.vinc) { const [id, x] = b.dataset.vinc.split("|"); VINC = { id, x: +x, q: "" }; render(); return; }
+  if (b.dataset.vincfecha) { VINC = null; render(); return; }
+  if (b.dataset.vincesc) { if (VINC) vincular(VINC.id, VINC.x, b.dataset.vincesc); return; }
+  if (b.dataset.vncad) {
+    const [id, x] = b.dataset.vncad.split("|"), p = PED.find(q => q.id === id), i = p.itens[+x];
+    if (!confirm("Marcar " + i.codigo + " como NÃO cadastrada no Gestão Click? O item vai para o ressuprimento para você cadastrar e comprar.")) return;
+    b.disabled = true;
+    try { await updateDoc(doc(db, "pedidos_pecas", id), { itens: p.itens.map((it, k) => k === +x ? { ...it, vinculo: "nao_cadastrada", descricao: String(it.descricao || "").replace(/ \[não cadastrada no GC\]$/, "") + " [não cadastrada no GC]", vinculado_por: auth.currentUser.email } : it) }); }
+    catch (e) { alertaTela("Erro: " + (e.code || e.message)); b.disabled = false; }
+    return;
+  }
+  if (b.dataset.dq) { const [id, x, d] = b.dataset.dq.split("|"); const p = PED.find(q => q.id === id); const e = EDIT[id][x]; e.qtd = Math.max(0, Math.min(num(p.itens[x].qtd), e.qtd + Number(d))); render(); return; }
+  if (b.dataset.pctec) { PC_TEC = b.dataset.pctec; render(); return; }
+  if (b.dataset.pcn) { const [id, x, d] = b.dataset.pcn.split("|"); const k = id + "|" + x, p = PED.find(q => q.id === id), e = PC[k]; e.nova = Math.max(0, Math.min(num(p.itens[x].qtd_entregue), e.nova + Number(d))); e.conf = false; render(); return; }
+  if (b.dataset.pcrd) {   // v3: almoxarife troca reparo -> descarte (motivo obrigatório) ou desfaz
+    const [id, x, ri] = b.dataset.pcrd.split("|"), e = PC[id + "|" + x], r = e && e.rep && e.rep[+ri]; if (!r) return;
+    if (r.destino === "reparo") { const m = prompt("Motivo para trocar de REPARO para DESCARTE (obrigatório):"); if (!m || m.trim().length < 3) return; r.destino_tecnico = "reparo"; r.destino = "descarte"; r.troca_motivo = m.trim(); r.troca_por = auth.currentUser.email; }
+    else if (r.destino_tecnico === "reparo") { r.destino = "reparo"; delete r.troca_motivo; delete r.troca_por; delete r.destino_tecnico; }
+    e.conf = false; render(); return;
+  }
+  if (b.dataset.pcu) { const [id, x, d] = b.dataset.pcu.split("|"); const e = PC[id + "|" + x]; e.usada = Math.max(0, num(e.usada) + Number(d)); e.conf = false; render(); return; }
+  if (b.dataset.pcfim) {
+    const L = PED.filter(p => p.status === "recebido" && !p.prestacao_em && p.tecnico_id === PC_TEC);
+    const faltam = []; L.forEach(p => (p.itens || []).forEach((i, x) => { const e = PC[p.id + "|" + x]; if (num(i.qtd_entregue) > 0 && !(e && e.pronto && e.conf)) faltam.push(i.codigo); }));
+    if (faltam.length) { alertaTela("Faltam linhas com a quantidade contada e conferida: " + faltam.join(", ")); return; }
+    if (!confirm("Encerrar a prestação de contas? Você atesta o recebimento físico das peças devolvidas e das usadas destinadas ao descarte.")) return;
+    b.disabled = true;
+    const REPAROS = [];
+    try {
+      const bt = writeBatch(db), quem = auth.currentUser.email;
+      L.forEach(p => {
+        const itens = (p.itens || []).map((i, x) => {
+          const e = PC[p.id + "|" + x]; if (!e || !num(i.qtd_entregue)) return i;
+          const exige = !NAODEV.has(i.codigo), aplic = Math.max(0, num(i.qtd_entregue) - e.nova), esper = exige ? aplic : 0;
+          const dt0 = (p.destinos || {})[x], rep = (e.rep || []).slice(0, aplic);
+          const div_nova = dt0 ? e.nova - num(dt0.nao_usada) : 0;
+          rep.forEach((r, ri) => { if (r.destino === "reparo") REPAROS.push({ p, i, x, ri, r }); });
+          return { ...i, devolvida_nova: e.nova, aplicada: aplic, exige_devolucao: exige, usada_esperada: esper, usada_recebida: exige ? num(e.usada) : 0, diferenca_usada: exige ? esper - num(e.usada) : 0, conferido_por: quem, qtd_informada_diferente: !!e.dif,
+            destino_final: rep.length ? rep : null, destino_tecnico: dt0 || null, divergencia_nova: div_nova };
+        });
+        const temDif = itens.some(i => num(i.diferenca_usada) !== 0 || num(i.divergencia_nova) !== 0);
+        bt.update(doc(db, "pedidos_pecas", p.id), { itens, prestacao_em: serverTimestamp(), prestacao_por: quem, prestacao_diferenca: temDif, baixa_status: "pendente_form06" });
+      });
+      await bt.commit(); PC = {};
+      const nums = await criarSaidasReparo(REPAROS, quem);
+      alertaTela("Prestação de contas encerrada ✔" + (nums.length ? ` · ${nums.length} Registro(s) de saída para reparo: ${nums.join(", ")}` : ""));
+      if (nums.length) { ABA = "reparo"; render(); }
+    } catch (e) { alertaTela("Erro: " + (e.code || e.message)); b.disabled = false; }
+    return;
+  }
+  if (b.dataset.ndtodos) {
+    const q = BUSCA_ND.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), termos = q.split(/\s+/).filter(Boolean);
+    const cods = Object.values(CAT).filter(c => (!SO_MARC || NAODEV.has(c.codigo)) && termos.every(t => (c.codigo + " " + c.descricao).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(t))).map(c => c.codigo);
+    if (!confirm(`${b.dataset.ndtodos === "1" ? "Marcar" : "Desmarcar"} ${cods.length} peças como "não exige devolução"?`)) return;
+    try { for (let i = 0; i < cods.length; i += 400) await setDoc(doc(db, "catalogo_pecas", "flags"), { nao_devolve: b.dataset.ndtodos === "1" ? arrayUnion(...cods.slice(i, i + 400)) : arrayRemove(...cods.slice(i, i + 400)), atualizado_em: serverTimestamp(), por: auth.currentUser.email }, { merge: true }); }
+    catch (e) { alertaTela("Erro: " + (e.code || e.message)); }
+    return;
+  }
+  if (b.dataset.tudo) { const p = PED.find(q => q.id === b.dataset.tudo); p.itens.forEach((i, x) => { (EDIT[p.id] ||= {})[x] = { qtd: num(i.qtd) }; }); render(); return; }
+  if (b.dataset.validar) {
+    const p = PED.find(q => q.id === b.dataset.validar), E = EDIT[p.id] || {};
+    if ((p.itens || []).some(semGC)) { alertaTela("Vincule os itens com ⚠ ao Gestão Click (ou marque “Não cadastrada no GC”) antes de validar."); return; }
+    const itens = p.itens.map((i, x) => { const q = Math.max(0, Math.min(num(i.qtd), Math.floor(num(E[x]?.qtd)))); return { ...i, tem: q > 0, qtd_entregue: q }; });
+    b.disabled = true;
+    try {
+      const bt = writeBatch(db);
+      bt.update(doc(db, "pedidos_pecas", p.id), { itens, status: "validado", validado_em: serverTimestamp(), validado_por: auth.currentUser.email });
+      itens.forEach(i => { const falta = num(i.qtd) - num(i.qtd_entregue); if (falta > 0) bt.set(doc(collection(db, "ressuprimento")), { codigo: i.codigo, descricao: i.descricao, qtd_falta: falta, ss: p.ss, tecnico_nome: p.tecnico_nome, pedido_id: p.id, status: "aberto", criado_em: serverTimestamp(), por: auth.currentUser.email }); });
+      await bt.commit();
+    } catch (e) { alertaTela("Erro: " + (e.code || e.message)); b.disabled = false; }
+    return;
+  }
+  if (b.dataset.entregar) {
+    const p = PED.find(q => q.id === b.dataset.entregar);
+    const total = p.itens.every(i => num(i.qtd_entregue) >= num(i.qtd));
+    b.disabled = true;
+    try { await updateDoc(doc(db, "pedidos_pecas", p.id), { status: total ? "entregue" : "parcial", entregue_em: serverTimestamp(), entregue_por: auth.currentUser.email }); }
+    catch (e) { alertaTela("Erro: " + (e.code || e.message)); b.disabled = false; }
+  }
+});
+document.addEventListener("change", ev => { const d = ev.target.dataset.qtd; if (!d) return; const [id, x] = d.split("|"); EDIT[id][x].qtd = Math.max(0, Math.floor(num(ev.target.value))); render(); });
+document.addEventListener("change", async ev => {
+  const t = ev.target;
+  if (t.dataset.pcdif != null) { const e = PC[t.dataset.pcdif]; e.dif = t.checked; e.conf = false; render(); return; }
+  if (t.dataset.pcnin != null) { const k = t.dataset.pcnin, e = PC[k], [id, x] = k.split("|"), p = PED.find(q => q.id === id), ent = num(p.itens[x].qtd_entregue); e.nova = t.value.trim() === "" ? null : Math.max(0, Math.min(ent, Math.floor(num(t.value)))); e.usada = null; e.dif = false; e.conf = false; render(); return; }
+  if (t.dataset.pcuin != null) { const e = PC[t.dataset.pcuin]; e.usada = t.value.trim() === "" ? null : Math.max(0, Math.floor(num(t.value))); e.dif = false; e.conf = false; render(); return; }
+  if (t.dataset.pcconf != null) { const e = PC[t.dataset.pcconf]; if (t.checked && !e.pronto) { t.checked = false; return; } e.conf = t.checked; render(); return; }
+  if (t.dataset.nd != null) {
+    try { await setDoc(doc(db, "catalogo_pecas", "flags"), { nao_devolve: t.checked ? arrayUnion(t.dataset.nd) : arrayRemove(t.dataset.nd), atualizado_em: serverTimestamp(), por: auth.currentUser.email }, { merge: true }); }
+    catch (e) { alertaTela("Erro: " + (e.code || e.message)); }
+  }
+  if (t.id === "soMarc") { SO_MARC = t.checked; render(); }
+});
+let tVB = null;
+document.addEventListener("input", ev => { if (ev.target.id === "vincBusca" && VINC) { VINC.q = ev.target.value; clearTimeout(tVB); tVB = setTimeout(() => { render(); const i = $("vincBusca"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); } });
+let tND = null;
+document.addEventListener("input", ev => { if (ev.target.id === "bND") { BUSCA_ND = ev.target.value; clearTimeout(tND); tND = setTimeout(() => { render(); const i = $("bND"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 350); } });
+function alertaTela(t) { const d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1B2A3A;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:99"; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+</script>
+</body>
+</html>
