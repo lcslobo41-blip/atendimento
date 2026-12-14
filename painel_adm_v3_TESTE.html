@@ -168,7 +168,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 </style>
 </head>
 <body data-pane="fila">
-<div class="teste">AMBIENTE DE TESTE – painel_adm_v2_TESTE (rev. 25)</div>
+<div class="teste">AMBIENTE DE TESTE – painel_adm_v3_TESTE (rev. 28)</div>
 <header class="top">
   <div class="logo">FF <b>LOGÍSTICA</b></div>
   <div class="sub">Painel ADM · triagem e designação de técnicos</div>
@@ -178,7 +178,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
   <button class="tbtn" id="bSom" aria-pressed="false" hidden>🔔 Som desligado</button>
   <button class="tbtn" id="bTeste" hidden>+ Criar SS de teste</button>
   <button class="tbtn" id="bTesteR" hidden>+ SS teste (cliente restrito)</button>
-  <a class="tbtn" href="almoxarifado_v12_TESTE.html" target="_blank" rel="noopener">📦 Almoxarifado</a>
+  <a class="tbtn" href="https://lcslobo41-blip.github.io/atendimento/almoxarifado_v12_TESTE.html" target="_blank" rel="noopener">📦 Almoxarifado</a>
   <a class="tbtn sis" href="https://br.sismetro.com/indexNEW.php?f=1" target="_blank" rel="noopener">🔧 Abrir Sismetro</a>
   <button class="tbtn" id="bSair" hidden>Sair</button>
 </header>
@@ -884,7 +884,7 @@ function copiar(txt, avisar = true) {
 function linkApp(t) {
   if (!t.chave_almoco) return "";
   const base = "https://lcslobo41-blip.github.io/atendimento/";
-  return `${base}pecas_tecnico_v5_TESTE.html?t=${encodeURIComponent(t.id)}&k=${encodeURIComponent(t.chave_almoco)}&n=${encodeURIComponent((t.nome || "").split(" ")[0])}`;
+  return `${base}pecas_tecnico_v9_TESTE.html?t=${encodeURIComponent(t.id)}&k=${encodeURIComponent(t.chave_almoco)}&n=${encodeURIComponent((t.nome || "").split(" ")[0])}`;
 }
 async function gerarLinkApp(tid) {
   const t = S.tec.find(x => x.id === tid); if (!t) return;
@@ -1261,6 +1261,7 @@ async function excluirTeste(id) {
 
 // SS de teste (simula o formulário do cliente)
 const AMOSTRAS = [
+  { cliente: "PAX SUPERMERCADO LTDA", equipamento: "Empilhadeira", tag: "M081", parado: true, categoria: "Elétrica", descricao: "Empilhadeira sem força para levantar carga.", midia: "1 foto", realCliente: true },
   { cliente: "PAX SUPERMERCADO LTDA", equipamento: "Bateria", tag: "B012", parado: true, categoria: "", descricao: "Bateria não segura carga, empilhadeira para no meio do turno.", midia: "2 fotos" },
   { cliente: "REAL CARNES INDUSTRIA E COMERCIO", equipamento: "Carregador", tag: "C06", parado: false, categoria: "", descricao: "Carregador desarma após 10 minutos.", midia: "1 vídeo" },
   { cliente: "TRANSPORTES ALFA", equipamento: "Empilhadeira", tag: "NI00", parado: true, categoria: "Hidráulico", descricao: "Garfo desce sozinho com carga.", midia: "3 fotos", alertas: ["TAG M418 informada pelo cliente não encontrada – SS no NI00"] },
@@ -1288,7 +1289,7 @@ async function criarTeste(am) {
       const n = c.data().ultimo + 1;
       t.set(doc(db, "ss", String(n)), {
         numero: n, status, teste: true, criado_em: serverTimestamp(), ordem: n,
-        cliente: "TESTE - " + am.cliente, contato_nome: "Cliente teste", contato_celular: "(21) 90000-0000",
+        cliente: (am.realCliente ? "" : "TESTE - ") + am.cliente, contato_nome: "Cliente teste", contato_celular: "(21) 90000-0000",
         equipamento: am.equipamento, tag: am.tag, parado: am.parado, categoria: am.categoria,
         descricao: am.descricao, midia: am.midia, alertas: am.alertas || [], acompanhar: cod,
         etapas: { recebida: agora().toISOString() }, historico: [{ em: agora().toISOString(), por: "formulário (teste)", acao: "SS criada" }]
@@ -1375,7 +1376,7 @@ function tagsDoCliente(s, eSS) {
   const cod = eSS && eSS.cod_cliente, nm = normNome(s.cliente || "");
   const L = S.eq.filter(x => /empilhadeira/i.test(x.tipo || "") && x.tag && !/^Inativo|A completar/i.test(x.situacao || "") && (cod ? x.cod_cliente === cod : (nm && (normNome(nomeCli(x.cod_cliente) || x.cliente || "") === nm))));
   const T = [...new Set(L.map(x => String(x.tag).toUpperCase().trim()))];
-  if (s.tag && s.tag !== "NI00" && !T.includes(String(s.tag).toUpperCase().trim())) T.unshift(String(s.tag).toUpperCase().trim());
+  if (s.tag && s.tag !== "NI00" && /^M/i.test(String(s.tag).trim()) && !T.includes(String(s.tag).toUpperCase().trim())) T.unshift(String(s.tag).toUpperCase().trim());   // rev. 28: só TAG M/MT entra na lista de horímetro (bateria/carregador não têm)
   return T.slice(0, 5);
 }
 const HISTC = {};
