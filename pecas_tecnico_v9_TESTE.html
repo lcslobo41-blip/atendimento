@@ -827,7 +827,7 @@ document.addEventListener("click", ev => {
 const emp0 = () => /empilhadeira/i.test(MN.equipamento || "");
 // v9: horímetro só para TAG que começa com M ou MT (empilhadeira/transpaleteira); bateria (B), carregador (C), carrinho (CB) etc. não têm
 const ehMotor = t => /^M/i.test(String(t || "").trim());
-const temHoro = () => { const t = String((MN && MN.tag) || "").trim().toUpperCase(); return ehMotor(t) || ((!t || t === "NI00") && emp0()); };
+const temHoro = () => { const t = String((MN && MN.tag) || "").trim().toUpperCase(); return ehMotor(t) || tagsAuto().length > 0 || ((!t || t === "NI00") && emp0()); };   // SS de bateria/carregador também pede o horímetro das empilhadeiras (M/MT) do cliente
 function hlHtml(i, tag, fixa) {
   return `<div class="hl" data-hl="${i}"><div style="display:flex;gap:6px"><input data-ht placeholder="TAG" value="${esc(tag)}" ${fixa ? "readonly" : ""} style="text-transform:uppercase;width:42%"><input data-hh inputmode="decimal" placeholder="Horímetro (h)"></div>
     <label class="mut"><input type="checkbox" data-hn style="width:auto"> Não consegui ler</label><input data-hm placeholder="Motivo (obrigatório)" hidden></div>`;
