@@ -40,7 +40,8 @@ td.k{width:30%;background:#F4F7FA;color:#5D6E7E;font-weight:500}
 <body>
 <div class="noprint" id="envio" hidden style="max-width:520px;margin:14px auto;background:#fff;padding:14px;border-radius:10px;text-align:left;font-size:11pt">
   <b>Envio para reparo</b> – preencha antes de imprimir (sai impresso no registro):
-  <div style="margin-top:8px">Fornecedor do reparo <input id="fForn" list="lForn" style="font:inherit;padding:7px;width:100%"><datalist id="lForn"></datalist></div>
+  <div style="margin-top:8px">Fornecedor do reparo <select id="fSel" style="font:inherit;padding:7px;width:100%"><option value="">— escolha —</option><option>Solutec</option><option>SZ</option><option>TIM</option><option>E2D</option><option value="__outro">Outro (digitar)</option></select>
+    <input id="fForn" placeholder="Nome do fornecedor" hidden style="font:inherit;padding:7px;width:100%;margin-top:6px"></div>
   <div style="margin-top:6px">Data do envio <input id="fData" type="date" style="font:inherit;padding:7px"></div>
   <div style="margin-top:6px">Quantas vias imprimir? <select id="fVias" style="font:inherit;padding:7px"><option value="2" selected>2 vias (fornecedor + arquivo FF)</option><option value="1">1 via</option></select></div>
   <div class="erro" id="eEnv" style="margin:8px 0;text-align:left"></div>
@@ -71,16 +72,16 @@ onAuthStateChanged(auth, async u => {
     REG = r; SSD0 = ssd; montar();
     document.title = r.numero + " – Registro de saída para reparo";
     $("envio").hidden = false;
-    $("fForn").value = r.fornecedor || ""; $("fData").value = r.data_envio || new Date().toISOString().slice(0, 10);
-    try { const q = await getDocs(query(collection(db, "saidas_reparo"), orderBy("criado_em", "desc"), limit(200))); const F = new Set(); q.forEach(x => { if (x.data().fornecedor) F.add(x.data().fornecedor); }); $("lForn").innerHTML = [...F].map(f => `<option value="${esc(f)}">`).join(""); } catch (e) { }
+    { const f0 = r.fornecedor || "", lista = [...$("fSel").options].map(o => o.value); if (!f0) { $("fSel").value = ""; } else if (lista.includes(f0)) { $("fSel").value = f0; } else { $("fSel").value = "__outro"; $("fForn").value = f0; $("fForn").hidden = false; } } $("fData").value = r.data_envio || new Date().toISOString().slice(0, 10);
   } catch (e) { $("saida").innerHTML = `<p class="erro">Erro: ${esc(e.code || e.message)}${e.code === "permission-denied" ? " – publique as regras v9.1" : ""}</p>`; }
 });
 let REG = null, SSD0 = {};
 let VIAS = 2;
 function montar() { $("saida").innerHTML = folha(REG, SSD0, VIAS === 1 ? "Via única – acompanha a peça até o fornecedor" : "1ª via – acompanha a peça até o fornecedor") + (VIAS === 2 ? folha(REG, SSD0, "2ª via – arquivo FF (almoxarifado)") : ""); }
+$("fSel").onchange = () => { $("fForn").hidden = $("fSel").value !== "__outro"; };
 $("fVias").onchange = () => { VIAS = $("fVias").value === "1" ? 1 : 2; if (REG) montar(); };
 $("bImp").onclick = async () => {
-  const f = $("fForn").value.trim(), d = $("fData").value;
+  const f = ($("fSel").value === "__outro" ? $("fForn").value : $("fSel").value).trim(), d = $("fData").value;
   if (f.length < 2 || !d) { $("eEnv").textContent = "Informe o fornecedor e a data do envio."; return; }
   $("eEnv").textContent = ""; $("bImp").disabled = true;
   try {
