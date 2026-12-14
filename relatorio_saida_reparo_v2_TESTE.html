@@ -42,8 +42,9 @@ td.k{width:30%;background:#F4F7FA;color:#5D6E7E;font-weight:500}
   <b>Envio para reparo</b> – preencha antes de imprimir (sai impresso no registro):
   <div style="margin-top:8px">Fornecedor do reparo <input id="fForn" list="lForn" style="font:inherit;padding:7px;width:100%"><datalist id="lForn"></datalist></div>
   <div style="margin-top:6px">Data do envio <input id="fData" type="date" style="font:inherit;padding:7px"></div>
+  <div style="margin-top:6px">Quantas vias imprimir? <select id="fVias" style="font:inherit;padding:7px"><option value="2" selected>2 vias (fornecedor + arquivo FF)</option><option value="1">1 via</option></select></div>
   <div class="erro" id="eEnv" style="margin:8px 0;text-align:left"></div>
-  <button id="bImp">🖨 Salvar e imprimir (2 vias)</button>
+  <button id="bImp">🖨 Salvar e imprimir</button>
 </div>
 <div id="login" class="noprint" hidden><b>Entrar (login do Painel ADM)</b><input id="email" type="email" placeholder="e-mail"><input id="senha" type="password" placeholder="senha"><button id="entrar" style="font:inherit;padding:8px 14px">Entrar</button><div class="erro" id="eLogin"></div></div>
 <div id="saida"><p class="erro" style="color:#5D6E7E">Carregando…</p></div>
@@ -75,13 +76,15 @@ onAuthStateChanged(auth, async u => {
   } catch (e) { $("saida").innerHTML = `<p class="erro">Erro: ${esc(e.code || e.message)}${e.code === "permission-denied" ? " – publique as regras v9.1" : ""}</p>`; }
 });
 let REG = null, SSD0 = {};
-function montar() { $("saida").innerHTML = folha(REG, SSD0, "1ª via – acompanha a peça até o fornecedor") + folha(REG, SSD0, "2ª via – arquivo FF (almoxarifado)"); }
+let VIAS = 2;
+function montar() { $("saida").innerHTML = folha(REG, SSD0, VIAS === 1 ? "Via única – acompanha a peça até o fornecedor" : "1ª via – acompanha a peça até o fornecedor") + (VIAS === 2 ? folha(REG, SSD0, "2ª via – arquivo FF (almoxarifado)") : ""); }
+$("fVias").onchange = () => { VIAS = $("fVias").value === "1" ? 1 : 2; if (REG) montar(); };
 $("bImp").onclick = async () => {
   const f = $("fForn").value.trim(), d = $("fData").value;
   if (f.length < 2 || !d) { $("eEnv").textContent = "Informe o fornecedor e a data do envio."; return; }
   $("eEnv").textContent = ""; $("bImp").disabled = true;
   try {
-    await updateDoc(doc(db, "saidas_reparo", ID), { fornecedor: f, data_envio: d, enviado_por: auth.currentUser.email, enviado_em: serverTimestamp(), status: "enviado" });
+    await updateDoc(doc(db, "saidas_reparo", ID), { fornecedor: f, data_envio: d, enviado_por: auth.currentUser.email, enviado_em: serverTimestamp(), status: "enviado", vias_impressas: VIAS });
     REG = { ...REG, fornecedor: f, data_envio: d, status: "enviado" }; montar(); setTimeout(() => window.print(), 300);
   } catch (e) { $("eEnv").textContent = "Não salvou: " + (e.code || e.message); }
   $("bImp").disabled = false;
