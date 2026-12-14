@@ -100,7 +100,6 @@ function folha(r, s, via) {
   <h2>1 · Origem – onde a peça estava</h2>
   <table>
     <tr><td class="k">Solicitação de Serviço (SS)</td><td>${fmtSS(r.ss)}${s.criado_em ? " · aberta em " + hBR(s.criado_em) : ""}</td></tr>
-    <tr><td class="k">Cliente</td><td>${esc(r.cliente || s.cliente)}</td></tr>
     <tr><td class="k">Equipamento</td><td>${esc([r.equipamento, r.marca, r.modelo].filter(Boolean).join(" · "))}</td></tr>
     <tr><td class="k">TAG · nº de série do equipamento</td><td>${esc(r.tag || "–")} · ${esc(r.serie_equip || "–")}</td></tr>
     <tr><td class="k">Tipo de atendimento</td><td>${esc(s.tipo || "–")}${s.parado != null ? " · equipamento parado: " + (s.parado ? "Sim" : "Não") : ""}${s.categoria ? " · falha: " + esc(s.categoria) : ""}</td></tr>
@@ -127,7 +126,7 @@ function folha(r, s, via) {
   <table>
     <tr><td class="k">Defeito encontrado pelo fornecedor</td><td class="vazio"></td></tr>
     <tr><td class="k">Diagnóstico do técnico confere?</td><td>Sim<span class="chk"></span> Não<span class="chk"></span> Parcial<span class="chk"></span></td></tr>
-    <tr><td class="k">Resultado</td><td>Reparado<span class="chk"></span> Sem conserto (sucata)<span class="chk"></span></td></tr>
+    <tr><td class="k">Resultado</td><td>Reparado<span class="chk"></span> Sem conserto<span class="chk"></span> Sucata<span class="chk"></span> Devolvido (sem reparo)<span class="chk"></span></td></tr>
     <tr><td class="k">Código recondicionado (FFR) · custo · garantia</td><td class="vazio"></td></tr>
     <tr><td class="k">Data de retorno · NF de retorno</td><td class="vazio"></td></tr>
   </table>
