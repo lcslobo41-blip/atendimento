@@ -90,6 +90,7 @@ select{font:inherit;width:100%;padding:10px;border:1.5px solid var(--ln);border-
 .dop button{font:inherit;font-weight:700;border:1.5px solid var(--ln);background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer}
 .dop button.on.desc{background:#5B6B7B;border-color:#5B6B7B;color:#fff}.dop button.on.rep{background:var(--ffo);border-color:var(--ffo);color:#fff}
 .st.dest{color:var(--ok)}
+.ckg{margin-top:12px;padding:6px 8px;background:#E8EEF5;border-radius:8px;font-weight:800;font-size:13px;color:#0B3D7A}.ckit{padding:8px 2px;border-bottom:1px solid var(--ln)}.ckb{display:flex;gap:6px;margin-top:6px}.ckb button{flex:1;font:inherit;font-weight:700;padding:10px 4px;border-radius:10px;border:1.5px solid var(--ln);background:#fff}.ckb button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.ckb button.nok.on{background:#C62828;border-color:#C62828;color:#fff}.ckb button.na.on{background:#607D8B;border-color:#607D8B;color:#fff}.ckit input{margin-top:6px;width:100%}
 </style>
 </head>
 <body>
@@ -307,7 +308,7 @@ function renderPeds() {
     const resumo = p.destinos ? resumoDestino(p) : "";
     return `<div class="ss" style="cursor:default"><span class="n">SS ${fmtSS(p.ss)}</span> · <span class="st ${p.status}">${esc(ROT[p.status] || p.status)}</span>${p.prestacao_em ? ` <span class="st dest">Prestação de contas conferida</span>` : p.destinos ? ` <span class="st dest">Peças aplicadas</span>` : ""}<div class="mut">${hBR(p.criado_em)}${p.recebido_em ? " · recebido " + hBR(p.recebido_em) : ""}${p.destino_em ? " · aplicadas " + hBR(p.destino_em) : ""}</div>${itens}
       ${resumo}
-      ${entregue ? `<button class="bt ok" data-conf="${p.id}">✔ Confirmo que recebi as peças acima</button>` : ""}
+      ${entregue ? `<button class="bt ok" data-conf="${p.id}">✔ Confirmo que recebi as peças solicitadas</button>` : ""}
       ${dest ? `<button class="bt pri" data-dest="${p.id}">🔧 ${p.destinos ? "Corrigir a aplicação" : "Aplicar as peças na SS"}</button>` : ""}</div>`;
   }).join("") : "Nenhum pedido.";
 }
@@ -727,7 +728,8 @@ document.addEventListener("click", ev => {
   if (a) abrirEspera(a.dataset.esp); if (l) liberarEspera(l.dataset.libesp);
 });
 const titulo = t => String(t || "").toLowerCase().replace(/(^|[\s\-'])([a-zà-ÿ])/g, (m, p, c) => p + c.toUpperCase()).replace(/\s(De|Da|Do|Das|Dos|E)(?=\s)/g, x => x.toLowerCase());
-let MN = null, HLN = 0, PEND = null, PARA = null, LIB = null, DRAFT = null;
+let MN = null, HLN = 0, PEND = null, PARA = null, LIB = null, DRAFT = null, AVAL = null;   // v9: AVAL = avaliação/diagnóstico (true = de acordo com o motivo do chamado)
+const ehPrev = x => /preventiv/i.test(String((x && x.tipo) || ""));   // v9: preventiva não tem motivo do chamado nem avaliação
 // v8: rascunho do fechamento (horímetros, pendência, parado, liberado) e tela aberta guardados no aparelho; voltam iguais se o app recarregar
 const RK = () => "ff_rasc_" + TID;
 function rascLer() { try { const r = JSON.parse(localStorage.getItem(RK()) || "null"); return r && r.dia === hojeISO() ? r : null; } catch (x) { return null; } }
@@ -736,7 +738,7 @@ function rascLimpar() { try { localStorage.removeItem(RK()); } catch (x) { } }
 function rascSalvar() {
   if (!MN || !$("mnt") || !$("mnFim")) return;
   const t = $("pTxt");
-  rascGravar({ ss: String(MN.numero), dia: hojeISO(), aberta: !$("mnt").hidden, hl: $("hls") ? salvarHl() : null, pend: PEND, ptx: t ? t.value : "", para: PARA, lib: LIB });
+  rascGravar({ ss: String(MN.numero), dia: hojeISO(), aberta: !$("mnt").hidden, hl: $("hls") ? salvarHl() : null, pend: PEND, ptx: t ? t.value : "", para: PARA, lib: LIB, aval: AVAL, cl: CLS, clg: CLG, atx: ($("aTxt") || {}).value || "", srv: ($("sTxt") || {}).value || "" });
 }
 let RETOMOU = false;
 function rascRetomar() {
@@ -758,8 +760,8 @@ document.addEventListener("click", ev => {
 });
 function abrirMnt(n) {
   MN = (FILA.ss || []).find(x => String(x.numero) === String(n)); if (!MN) return;
-  PEND = null; PARA = null; LIB = null; HLN = 0; DRAFT = null;
-  const r0 = rascLer(); if (r0 && r0.ss === String(n)) { DRAFT = r0; PEND = r0.pend; PARA = r0.para; LIB = r0.lib; }
+  PEND = null; PARA = null; LIB = null; AVAL = null; CLS = { tipo: null, r: {} }; CLG = ""; HLN = 0; DRAFT = null;
+  const r0 = rascLer(); if (r0 && r0.ss === String(n)) { DRAFT = r0; PEND = r0.pend; PARA = r0.para; LIB = r0.lib; AVAL = r0.aval === undefined ? null : r0.aval; if (r0.cl) CLS = r0.cl; CLG = r0.clg || ""; }
   let m = $("mnt"); if (!m) { m = document.createElement("div"); m.id = "mnt"; document.body.appendChild(m); }
   m.hidden = false; document.body.style.overflow = "hidden"; telaMnt();
 }
@@ -774,7 +776,7 @@ function telaMnt() {
   const e = EX[String(MN.numero)];
   const cab = `<div class="top"><div><b>SS ${fmtSS(MN.numero)}</b><div style="font-size:13px;opacity:.85">${esc(MN.cliente)} · ${esc(MN.equipamento)} ${esc(MN.tag)}</div></div><button class="bt x" id="mnFecha">Fechar</button></div>`;
   let h;
-  const resumo = x => { const hs = (x.horimetros || []).map(h => `<div>${esc(h.tag)}: <b>${h.nao_lido ? "não lido (" + esc(h.motivo) + ")" : esc(h.horas) + " h"}</b></div>`).join(""); return hs + `<div>Pendência: <b>${x.pendencia ? "Sim – " + esc(x.pendencia_texto) : "Não"}</b></div><div>Equipamento ficou parado: <b>${x.parado ? "Sim" : "Não"}</b></div>`; };
+  const resumo = x => { const hs = (x.horimetros || []).map(h => `<div>${esc(h.tag)}: <b>${h.nao_lido ? "não lido (" + esc(h.motivo) + ")" : esc(h.horas) + " h"}</b></div>`).join(""); return hs + (x.avaliacao_ok === undefined ? "" : `<div>Avaliação de acordo com o motivo: <b>${x.avaliacao_ok ? "Sim" : "Não – " + esc(x.avaliacao_texto)}</b></div>`) + (x.servico_realizado ? `<div>Serviços realizados: <b>${esc(x.servico_realizado)}</b></div>` : "") + `<div>Pendência: <b>${x.pendencia ? "Sim – " + esc(x.pendencia_texto) : "Não"}</b></div><div>Equipamento ficou parado: <b>${x.parado ? "Sim" : "Não"}</b></div>`; };
   const emp = /empilhadeira/i.test(MN.equipamento || "");
   const formAberto = !!(e && !e.fim_em && (!e.fechada_em || REAB.has(String(MN.numero))));
   if (e && e.fim_em) {
@@ -787,6 +789,10 @@ function telaMnt() {
     h = `<div class="card"><h2>Fechar a SS</h2><div class="mut">Iniciada às ${hBR(e.inicio)}.</div>
       <div id="pecasFecho" style="margin-top:10px">${pecasFechoHtml()}</div>
       ${temHoro() ? `<div style="margin-top:10px"><b>Horímetro</b><div class="mut">${emp ? "Informe o horímetro desta empilhadeira" : "Informe o horímetro das empilhadeiras do cliente (todas as locadas)"}; se não conseguir ler, marque e diga o motivo.</div><div id="hls"></div><button class="bt x btMn" id="hlMais">+ ${emp ? "outra empilhadeira" : "empilhadeira"}</button></div>` : ""}
+      ${ehPrev(MN) ? "" : `<div style="margin-top:14px"><b>Avaliação / diagnóstico</b><div class="mut">A situação encontrada no equipamento está de acordo com o motivo do chamado?</div><div class="sn"><button class="sim ${AVAL === true ? "on" : ""}" data-aval="1">Sim</button><button class="nao ${AVAL === false ? "on" : ""}" data-aval="0">Não</button></div>
+        <textarea id="aTxt" rows="3" placeholder="O que você viu/encontrou? (obrigatório)" ${AVAL === false ? "" : "hidden"} style="margin-top:6px;width:100%"></textarea></div>`}
+      ${ckHtml()}
+      <div style="margin-top:14px"><b>Serviços realizados</b> <span class="mut">(obrigatório)</span><textarea id="sTxt" rows="3" placeholder="O que foi feito. Ex.: troca de roda" style="margin-top:6px;width:100%"></textarea></div>
       <div style="margin-top:14px"><b>Existe pendência?</b><div class="sn"><button class="sim ${PEND === true ? "on" : ""}" data-pend="1">Sim</button><button class="nao ${PEND === false ? "on" : ""}" data-pend="0">Não</button></div>
         <input id="pTxt" placeholder="O que ficou pendente (obrigatório)" ${PEND === true ? "" : "hidden"} style="margin-top:6px"></div>
       <div style="margin-top:14px"><b>Equipamento ficou parado?</b><div class="sn"><button class="sim ${PARA === true ? "on" : ""}" data-para="1">Sim</button><button class="nao ${PARA === false ? "on" : ""}" data-para="0">Não</button></div></div>
@@ -797,11 +803,13 @@ function telaMnt() {
   }
   const ant = m.querySelector("#hls") ? salvarHl() : (DRAFT && DRAFT.hl ? DRAFT.hl : null);
   const antTxt = m.querySelector("#pTxt") ? m.querySelector("#pTxt").value : (DRAFT ? DRAFT.ptx : "");
-  m.innerHTML = cab + `<div class="cx">${histHtml()}${h}</div>`;
+  const antA = m.querySelector("#aTxt") ? m.querySelector("#aTxt").value : (DRAFT ? DRAFT.atx : ""), antS = m.querySelector("#sTxt") ? m.querySelector("#sTxt").value : (DRAFT ? DRAFT.srv : "");
+  const motivo = MN.descricao && !ehPrev(MN) ? `<div class="card" style="border-left:5px solid #F2B705"><b>Motivo do chamado</b><div style="margin-top:4px">${esc(MN.descricao)}</div></div>` : "";   // v9: no topo
+  m.innerHTML = cab + `<div class="cx">${motivo}${histHtml()}${h}</div>`;
   $("mnFecha").onclick = fecharMnt;
   if ($("mnIni")) $("mnIni").onclick = ev => iniciarMnt(ev.target);
-  if ($("mnReab")) $("mnReab").onclick = () => { REAB.add(String(MN.numero)); PEND = null; PARA = null; LIB = null; telaMnt(); };
-  if (formAberto) { montarFim(emp0(), ant); if ($("pTxt") && antTxt) $("pTxt").value = antTxt; rascSalvar(); }
+  if ($("mnReab")) $("mnReab").onclick = () => { REAB.add(String(MN.numero)); PEND = null; PARA = null; LIB = null; AVAL = null; telaMnt(); };
+  if (formAberto) { montarFim(emp0(), ant); if ($("pTxt") && antTxt) $("pTxt").value = antTxt; if ($("aTxt") && antA) $("aTxt").value = antA; if ($("sTxt") && antS) $("sTxt").value = antS; rascSalvar(); }
 }
 let HF = { num: null, val: null }, HSS = null;
 const catK = c => { const n = norm(String(c || "")); return n.startsWith("EL") ? "e" : n.startsWith("HI") ? "h" : n.startsWith("ME") ? "m" : ""; };
@@ -850,9 +858,10 @@ function montarFim(emp, ant) {
   $("mnFim").onclick = ev => fecharSS(ev.target);
 }
 document.addEventListener("click", ev => {
-  const p = ev.target.closest("[data-pend]"), q = ev.target.closest("[data-para]"), lb = ev.target.closest("[data-lib]");
-  const refresh = () => { const t = $("pTxt"), v = t ? t.value : "", a = salvarHl(); telaMnt(); if ($("pTxt")) $("pTxt").value = v; restaurar(a); };
+  const p = ev.target.closest("[data-pend]"), q = ev.target.closest("[data-para]"), lb = ev.target.closest("[data-lib]"), av = ev.target.closest("[data-aval]");
+  const refresh = () => { const t = $("pTxt"), v = t ? t.value : "", a = salvarHl(), at = $("aTxt") ? $("aTxt").value : "", sv = $("sTxt") ? $("sTxt").value : ""; telaMnt(); if ($("pTxt")) $("pTxt").value = v; if ($("aTxt")) $("aTxt").value = at; if ($("sTxt")) $("sTxt").value = sv; restaurar(a); };
   if (lb) { LIB = lb.dataset.lib === "1"; refresh(); }
+  if (av) { AVAL = av.dataset.aval === "1"; refresh(); }
   if (p) { PEND = p.dataset.pend === "1"; refresh(); }
   if (q) { PARA = q.dataset.para === "1"; refresh(); }
 });
@@ -869,7 +878,7 @@ function pecasFechoHtml() {
   return `<b>Peças desta SS</b>` + L.map(p => {
     const itens = (p.itens || []).map(i => `${esc(i.codigo)} ${p.status === "pendente" ? "x" + i.qtd : (i.qtd_entregue ?? 0) + "/" + i.qtd}`).join(" · ");
     let acao;
-    if (["entregue", "parcial"].includes(p.status)) acao = `<div class="erro">Confirme o recebimento para poder fechar.</div><button class="bt ok btMn" data-conf="${p.id}">✔ Confirmo que recebi as peças</button>`;
+    if (["entregue", "parcial"].includes(p.status)) acao = `<div class="erro">Confirme o recebimento para poder fechar.</div><button class="bt ok btMn" data-conf="${p.id}">✔ Confirmo que recebi as peças solicitadas</button>`;
     else if (p.status === "recebido" && !p.destinos && !p.prestacao_em) acao = `<div class="erro">Falta informar o destino de cada peça: retorna ao estoque, descarte ou reparo (com o pré-diagnóstico).</div><button class="bt pri btMn" data-dest="${p.id}">🔧 Aplicar as peças na SS</button>`;
     else if (p.status === "recebido") acao = `<div style="color:var(--ok);font-weight:700">✔ Peças aplicadas na SS</div>${p.destinos ? resumoDestino(p) : ""}`;
     else acao = `<div class="mut">Ainda não entregue pelo almoxarifado (não impede o fechamento).</div>`;
@@ -877,6 +886,102 @@ function pecasFechoHtml() {
   }).join("");
 }
 function atualizarPecasFecho() { const el = $("pecasFecho"); if (el && MN) el.innerHTML = pecasFechoHtml(); }
+
+
+// ---- v9 (14/12/2026): CHECK LIST da SS preventiva (modelos Sismetro EGV / FMX / CLX 25 / FORM MAN 52) ----
+const CKL = {
+  patolada: { nome: "Patolada (EGV)", g: [
+    ["OPERACIONAL", ["Funcionamento operacional da máquina", "Verificar placa serial e capacidade residual"]],
+    ["BATERIA", ["Tensão", "Cabos, conectores", "Trava de bateria e roletes"]],
+    ["GERAL", ["Limpeza geral"]],
+    ["MOTORES DE TRAÇÃO E BOMBA", ["Limpeza dos motores", "Escovas de carvão do motor bomba", "Fixação do motor e conexão dos cabos"]],
+    ["MASTRO", ["Limpar e lubrificar pistas do perfil", "Limpar, lubrificar e ajustar correntes", "Folgas entre rolamentos e perfil"]],
+    ["CHASSI", ["Trincas, amassados, painel e pintura"]],
+    ["TRANSMISSÃO", ["Ruídos", "Vazamento de óleo", "Torque de fixação do motor de tração", "Lubrificação do rolamento direcional", "Nível de óleo"]],
+    ["RODAS", ["Torque da roda de tração e desgaste", "Ajuste das rodas de carga e desgaste", "Roda de apoio desgaste", "Suporte roda de apoio altura"]],
+    ["DIREÇÃO", ["Mecanismo da base do timão", "Engraxar partes móveis, limpar e lubrificar"]],
+    ["FREIO", ["Acionamento", "Ajuste da abertura da bobina", "Conexões elétricas", "Desgaste das lonas e discos"]],
+    ["SISTEMA ELÉTRICO", ["Diodos e capacitores", "Fuga de corrente", "Limitador de velocidade e elevação", "Contato da contactora K1", "Interruptores e micro switch", "Dispositivos de advertência", "Sensor limitador de velocidade", "Torque e estado dos cabos de potência", "Funcionamento dispositivo de segurança", "Funcionamento do MDI", "Fusíveis quanto ao valor e estado"]],
+    ["SISTEMA HIDRÁULICO", ["Cilindros quanto a vazamentos", "Conexões hidráulicas", "Óleo quanto ao nível e estado", "Condições do filtro de óleo", "Trocar óleo a cada 2000 horas", "Testes operacional com carga", "Demonstrar para o responsável"]]] },
+  eletrica: { nome: "Elétrica / Retrátil (FMX)", g: [
+    ["OPERACIONAL", ["Funcionamento operacional da máquina", "Verificar placa serial e capacidade residual"]],
+    ["BATERIA", ["Tensão", "Cabos, conectores", "Trava de bateria e roletes"]],
+    ["GERAL", ["Limpeza geral"]],
+    ["MOTORES", ["Limpeza dos motores", "Fixação do motor e conexão dos cabos"]],
+    ["CHASSI (PATOLAS)", ["Estrutura das patolas", "Buchas e eixos", "Lubrificação das partes móveis"]],
+    ["CHASSI", ["Trincas, amassados, painel e pintura"]],
+    ["TRANSMISSÃO", ["Ruídos", "Vazamento de óleo", "Torque de fixação do motor de tração", "Lubrificação do rolamento direcional", "Nível de óleo"]],
+    ["RODAS", ["Torque da roda de tração e desgaste", "Ajuste das rodas de carga e desgaste"]],
+    ["DIREÇÃO", ["Partes mecânicas da árvore de direção", "Engraxar partes móveis, limpar e lubrificar"]],
+    ["FREIO", ["Acionamento", "Ajuste da abertura da bobina", "Conexões elétricas", "Desgaste das lonas e discos"]],
+    ["SISTEMA ELÉTRICO", ["Diodos e capacitores", "Fuga de corrente", "Contato da contactora K1", "Interruptores e micro switch", "Dispositivos de advertência", "Sensor limitador de altura", "Torque e estado dos cabos de potência", "Funcionamento dos ventiladores", "Funcionamento do MDI", "Fusíveis quanto ao valor e estado"]],
+    ["HIDRÁULICA / DIREÇÃO", ["Cilindros quanto a vazamentos", "Conexões hidráulicas", "Óleo quanto ao nível e estado", "Condições do filtro de óleo e ventilação", "Trocar óleo a cada 2000 horas"]],
+    ["PROGRAMAÇÃO", ["Apagar histórico de falhas"]],
+    ["DEMONSTRAÇÃO", ["Testes operacional com carga", "Demonstrar para o responsável"]]] },
+  combustao: { nome: "Combustão (CLX 25)", g: [
+    ["OPERACIONAL", ["Funcionamento operacional da máquina", "Verificar placa serial e capacidade residual", "Funcionamento e ajuste do assento e volante"]],
+    ["GERAL", ["Limpeza geral", "Mastro - limpeza do mastro e lubrificação"]],
+    ["MOTOR", ["Drenar redutor de GLP (rodogás)", "Limpeza dos filtros de ar", "Mangueira de engate do gás", "Vazamento no sistema do gás", "Distribuidor da ignição", "Cabos de velas", "Ajuste das válvulas se necessário", "Correia do ventilador", "Existência de ruídos na corrente de distribuição", "Ponto de ignição", "Regular rotação do motor lenta/máxima", "Limpar e avaliar filtros de GLP"]],
+    ["ARREFECIMENTO", ["Limpar radiador", "Completar líquido de arrefecimento", "Verificar vazamentos nas mangueiras e conexões", "Funcionamento da válvula da tampa do radiador"]],
+    ["HIDRÁULICO", ["Funcionamento das funções hidráulicas", "Mancais da torre", "Vazamento dos cilindros", "Nível de óleo", "Deslocador lateral - lubrificar", "Rolamentos da torre", "Limpar e lubrificar pistas do perfil", "Garfos e suportes", "Trava dos garfos", "Limpar, lubrificar e ajustar correntes"]],
+    ["CHASSI", ["Trincas, amassados, painel e pintura", "Coxins e calço do motor e transmissão"]],
+    ["FREIOS", ["Freio de serviço", "Freio de estacionamento", "Desgaste das lonas e discos", "Nível do óleo de freio"]],
+    ["RODAS", ["Rolamento das rodas", "Torque das porcas das rodas", "Desgaste dos pneus"]],
+    ["TRANSMISSÃO", ["Existência de ruídos", "Vazamento de óleo"]],
+    ["EIXO DIRECIONAL", ["Folgas e ruídos anormais", "Conferir torque do cubo de roda", "Lubrificar eixos e articulações"]],
+    ["ELÉTRICA", ["Funções dos comandos elétricos", "Fusíveis quanto ao valor e estado", "Funcionamento do display", "Sistema de iluminação", "Estado geral dos cabos elétricos"]],
+    ["ITENS DE SEGURANÇA", ["Sonalarme e sinalizador", "Retrovisor e cinto de segurança"]]] },
+  transpaleteira: { nome: "Transpaleteira (FORM MAN 52)", g: [
+    ["ASPECTO GERAL", ["Limpeza", "Condição geral da pintura", "Condição geral de carenagens", "Condição geral de pneus e rodas", "Condição geral de garfos", "Outros"]],
+    ["CONDIÇÕES OPERACIONAIS", ["Deslocamento frente e ré", "Ajuste das correntes", "Condições do horímetro", "Elevação e descida dos garfos", "Funcionamento de buzina", "Outros"]],
+    ["ACESSÓRIOS", ["Bateria – estado geral", "Bateria 1 – nível de eletrólito", "Bateria 1 – conector"]]] }
+};
+let CLS = { tipo: null, r: {} }, CLG = "";   // CLS.r["g.i"] = { s: "ok"|"nok"|"na", o: observação }
+function ckAuto() {   // 1º o campo do cadastro (checklist_tipo); só se vazio, deduz o que é CERTO pelo modelo/tipo; senão o técnico escolhe
+  if (MN.checklist_tipo && (CKL[MN.checklist_tipo] || MN.checklist_tipo === "nenhum")) return MN.checklist_tipo;
+  const t = norm([MN.modelo, MN.tipo_eq].join(" "));
+  if (/MANUAL/.test(t)) return "nenhum";
+  if (/EGU|TRANSPALET/.test(t)) return "transpaleteira";
+  if (/CLX|COMBUST/.test(t)) return "combustao";
+  if (/EGV/.test(t)) return "patolada";
+  if (/FMX/.test(t)) return "eletrica";
+  return "";
+}
+const ckAtivo = () => ehPrev(MN) && ckTipo() !== "nenhum";
+const ckTipo = () => CLS.tipo || ckAuto();
+function ckLinhas() { const k = CKL[ckTipo()]; if (!k) return []; const L = []; k.g.forEach((G, gi) => G[1].forEach((it, ii) => L.push({ k: gi + "." + ii, g: G[0], i: it }))); return L; }
+function ckItemHtml(l) {
+  const r = CLS.r[l.k] || {};
+  const b = (v, t) => `<button type="button" class="${v}${r.s === v ? " on" : ""}" data-cks="${l.k}|${v}">${t}</button>`;
+  const obs = r.s === "nok" ? `<input data-cko="${l.k}" placeholder="Observação (obrigatória)" value="${esc(r.o || "")}">` : r.s === "na" ? `<input data-cko="${l.k}" placeholder="Observação (opcional)" value="${esc(r.o || "")}">` : "";
+  return `<div class="ckit" data-ckit="${l.k}"><div>${esc(l.i)}</div><div class="ckb">${b("ok", "OK")}${b("nok", "Não OK")}${b("na", "Não se aplica")}</div>${obs}</div>`;
+}
+function ckHtml() {
+  if (!ckAtivo()) return ehPrev(MN) ? `<div class="mut" style="margin-top:14px">Este equipamento (paleteira manual) não tem check list.</div>` : "";
+  const t = ckTipo(), L = ckLinhas(), feitos = L.filter(l => (CLS.r[l.k] || {}).s).length;
+  const sel = `<select id="ckTipo"><option value="" ${t ? "" : "selected"}>– escolha o tipo do equipamento –</option>${Object.keys(CKL).map(k => `<option value="${k}" ${k === t ? "selected" : ""}>${esc(CKL[k].nome)}</option>`).join("")}</select>`;
+  let corpo = "", gAnt = null;
+  if (t) L.forEach(l => { if (l.g !== gAnt) { corpo += `<div class="ckg">${esc(l.g)}</div>`; gAnt = l.g; } corpo += ckItemHtml(l); });
+  return `<div style="margin-top:14px"><b>Check list da preventiva</b><div class="mut">Marque todos os itens. Não OK exige observação e gera SS filha.</div><div style="margin-top:6px">${sel}</div>
+    ${t ? `<div class="mut" id="ckProg" style="margin-top:6px">${feitos} de ${L.length} itens marcados</div>${corpo}
+    <textarea id="ckG" rows="2" placeholder="Comentários gerais (opcional)" style="margin-top:8px;width:100%">${esc(CLG)}</textarea>` : ""}</div>`;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-cks]"); if (!b || !MN) return;
+  const [k, v] = b.dataset.cks.split("|"), r = CLS.r[k] = CLS.r[k] || {}; r.s = v; r.o = r.o || "";
+  const el = b.closest(".ckit"), l = ckLinhas().find(x => x.k === k); if (el && l) el.outerHTML = ckItemHtml(l);
+  const pg = $("ckProg"); if (pg) pg.textContent = `${ckLinhas().filter(x => (CLS.r[x.k] || {}).s).length} de ${ckLinhas().length} itens marcados`;
+  rascSalvar();
+});
+document.addEventListener("input", ev => {
+  const o = ev.target.closest("[data-cko]"); if (o) { (CLS.r[o.dataset.cko] = CLS.r[o.dataset.cko] || {}).o = o.value; }
+  if (ev.target.id === "ckG") CLG = ev.target.value;
+  rascSalvar();
+});
+document.addEventListener("change", ev => {
+  if (ev.target.id !== "ckTipo" || !MN) return;
+  CLS = { tipo: ev.target.value || null, r: {} }; telaMnt();
+});
 
 // ---- v7 (10/12/2026): FASE 1 – fechar a SS (peças/horímetro/pendência/parado), SEM assinatura ----
 async function fecharSS(b) {
@@ -891,6 +996,19 @@ async function fecharSS(b) {
       else { const h = Number(String(r.hh).replace(",", ".")); if (!(h >= 0) || r.hh.trim() === "") return er("Horímetro inválido em " + tag + "."); horimetros.push({ tag, horas: h }); }
     }
   }
+  let atx = "";
+  if (!ehPrev(MN)) { if (AVAL === null) return er("Responda a avaliação: a situação encontrada está de acordo com o motivo do chamado?"); atx = ($("aTxt").value || "").trim(); if (AVAL === false && atx.length < 3) return er("Diga o que você viu/encontrou no equipamento."); }
+  let cklist = null, nok = [];
+  if (ckAtivo()) {
+    if (!ckTipo()) return er("Escolha o tipo do equipamento para o check list.");
+    const L = ckLinhas(), falta = L.filter(l => !(CLS.r[l.k] || {}).s);
+    if (falta.length) return er(`Check list: faltam ${falta.length} item(ns) – ex.: ${falta[0].g} – ${falta[0].i}.`);
+    const sem = L.find(l => CLS.r[l.k].s === "nok" && (CLS.r[l.k].o || "").trim().length < 3);
+    if (sem) return er(`Check list: diga a observação do item Não OK – ${sem.g} – ${sem.i}.`);
+    cklist = L.map(l => ({ g: l.g, i: l.i, r: CLS.r[l.k].s, o: (CLS.r[l.k].o || "").trim() }));
+    nok = cklist.filter(x => x.r === "nok");
+  }
+  const stx = ($("sTxt").value || "").trim(); if (stx.length < 3) return er("Informe os serviços realizados.");
   if (PEND === null) return er("Responda: existe pendência?");
   const ptx = $("pTxt").value.trim(); if (PEND && ptx.length < 3) return er("Diga o que ficou pendente.");
   if (PARA === null) return er("Responda: o equipamento ficou parado?");
@@ -902,7 +1020,9 @@ async function fecharSS(b) {
   b.disabled = true; er("");
   const ss = MN, n = String(ss.numero);
   try {
-    const dados = { fechada_em: serverTimestamp(), fecho_chave: K, horimetros, pendencia: PEND, pendencia_texto: PEND ? ptx : "", parado: PARA, tags_conferir: conferir };
+    const dados = { fechada_em: serverTimestamp(), fecho_chave: K, horimetros, pendencia: PEND || nok.length > 0, pendencia_texto: (PEND || nok.length) ? [PEND ? ptx : "", nok.length ? "Check list Não OK: " + nok.map(x => `${x.i} (${x.o})`).join("; ") : ""].filter(Boolean).join(" | ") : "", parado: PARA, tags_conferir: conferir, servico_realizado: stx };
+    if (cklist) { dados.checklist = cklist; dados.checklist_tipo = ckTipo(); dados.checklist_geral = ($("ckG") ? $("ckG").value : CLG).trim().slice(0, 1000); }
+    if (!ehPrev(MN)) { dados.avaliacao_ok = AVAL; dados.avaliacao_texto = AVAL ? "" : atx; }
     if (ehBaseFF(ss)) dados.liberado = LIB;
     await updateDoc(doc(db, "execucao_ss", n), dados);
     REAB.delete(n); rascLimpar(); DRAFT = null;
