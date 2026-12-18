@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de saída para reparo – Torre FF (TESTE v2)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Esboço do relatório impresso pelo ADM para enviar a peça ao reparo – A4 retrato */
+@page{size:A4;margin:9mm}
+*{box-sizing:border-box}
+body{margin:0;background:#E7EAEE;font:10pt/1.3 "IBM Plex Sans",Arial,sans-serif;color:#13202C}
+.folha{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:14mm;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+@media print{html,body{height:auto}body{background:#fff}.folha+.folha{page-break-before:always}.folha{margin:0;box-shadow:none;width:auto;min-height:auto;padding:0}.noprint{display:none}}
+.topo{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0C427E;padding-bottom:8px;margin-bottom:10px}
+.marca{font:700 22pt/1 "Barlow Condensed",sans-serif;color:#0C427E}.marca span{color:#E75723}
+.marca small{display:block;font:500 9pt "IBM Plex Sans";color:#5D6E7E;margin-top:3px}
+.num{text-align:right}.num b{display:block;font:700 18pt/1 "Barlow Condensed";color:#13202C}
+.num small{font:500 9pt "IBM Plex Mono";color:#5D6E7E}
+h1{font:700 15pt/1.1 "Barlow Condensed";margin:4px 0 2px;text-transform:uppercase;letter-spacing:.02em}
+.sub{font-size:9pt;color:#5D6E7E;margin:0 0 10px}
+h2{font:600 9pt "IBM Plex Mono";letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#0C427E;padding:3px 8px;margin:8px 0 0;border-radius:3px 3px 0 0}
+table{width:100%;border-collapse:collapse;font-size:10pt;page-break-inside:avoid}
+td{border:1px solid #C9D2DB;padding:3px 7px;vertical-align:top}
+td.k{width:30%;background:#F4F7FA;color:#5D6E7E;font-weight:500}
+.diag{border:2px solid #E75723;background:#FFF6F1;padding:8px 10px;margin-top:0}
+.diag b{font-size:12pt}
+.vazio{height:20px}
+.chk{display:inline-block;width:11px;height:11px;border:1.5px solid #13202C;margin:0 4px -1px 10px}
+.ass{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px;font-size:9pt;text-align:center;color:#5D6E7E}
+.ass div{border-top:1px solid #13202C;padding-top:4px}
+.rod{margin-top:10px;font-size:8pt;color:#5D6E7E;display:flex;justify-content:space-between;border-top:1px solid #C9D2DB;padding-top:6px}
+.ex{font-size:8pt;color:#B4461A;margin-bottom:6px}
+.noprint{text-align:center;margin:10px}.noprint button{font:600 11pt "IBM Plex Sans";padding:10px 18px;border-radius:8px;border:0;background:#E75723;color:#fff;cursor:pointer}
+.via{font:600 9pt "IBM Plex Mono";color:#fff;background:#E75723;display:inline-block;padding:2px 8px;border-radius:3px;margin-bottom:6px}
+#login{max-width:420px;margin:30px auto;background:#fff;padding:16px;border-radius:10px;font-size:11pt}#login input{font:inherit;padding:7px;width:100%;margin:4px 0}
+.erro{color:#C53030;font-weight:600;text-align:center;margin:20px}
+</style>
+</head>
+<body>
+<div class="noprint" id="envio" hidden style="max-width:520px;margin:14px auto;background:#fff;padding:14px;border-radius:10px;text-align:left;font-size:11pt">
+  <b>Envio para reparo</b> – preencha antes de imprimir (sai impresso no registro):
+  <div style="margin-top:8px">Fornecedor do reparo <select id="fSel" style="font:inherit;padding:7px;width:100%"><option value="">— escolha —</option><option>Solutec</option><option>SZ</option><option>TIM</option><option>E2D</option><option value="__outro">Outro (digitar)</option></select>
+    <input id="fForn" placeholder="Nome do fornecedor" hidden style="font:inherit;padding:7px;width:100%;margin-top:6px"></div>
+  <div style="margin-top:6px">Data do envio <input id="fData" type="date" style="font:inherit;padding:7px"></div>
+  <div style="margin-top:6px">Quantas vias imprimir? <select id="fVias" style="font:inherit;padding:7px"><option value="2" selected>2 vias (fornecedor + arquivo FF)</option><option value="1">1 via</option></select></div>
+  <div class="erro" id="eEnv" style="margin:8px 0;text-align:left"></div>
+  <button id="bImp">🖨 Salvar e imprimir</button>
+</div>
+<div id="login" class="noprint" hidden><b>Entrar (login do Painel ADM)</b><input id="email" type="email" placeholder="e-mail"><input id="senha" type="password" placeholder="senha"><button id="entrar" style="font:inherit;padding:8px 14px">Entrar</button><div class="erro" id="eLogin"></div></div>
+<div id="saida"><p class="erro" style="color:#5D6E7E">Carregando…</p></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, updateDoc, serverTimestamp, collection, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app = initializeApp({ apiKey: "AIzaSyDYul8Os92mtNRjnV-Zxe_GA8Z8ymrWfJ0", authDomain: "ff-atendimento.firebaseapp.com", projectId: "ff-atendimento",
+  storageBucket: "ff-atendimento.firebasestorage.app", messagingSenderId: "466557786402", appId: "1:466557786402:web:98ad4085442de6d3cd6d7b" });
+const db = getFirestore(app), auth = getAuth(app), $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtSS = n => String(n ?? "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const hBR = v => { const d = !v ? null : v.toDate ? v.toDate() : new Date(v); return d && !isNaN(d) ? d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "–"; };
+const ID = new URLSearchParams(location.search).get("id") || "";
+$("entrar").onclick = async () => { try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("senha").value); } catch (e) { $("eLogin").textContent = "Não entrou: " + (e.code || e.message); } };
+onAuthStateChanged(auth, async u => {
+  $("login").hidden = !!u; if (!u) { $("saida").innerHTML = ""; return; }
+  if (!ID) { $("saida").innerHTML = `<p class="erro">Abra este relatório pelo almoxarifado (aba "Saídas p/ reparo" → Imprimir).</p>`; return; }
+  try {
+    const d = await getDoc(doc(db, "saidas_reparo", ID));
+    if (!d.exists()) { $("saida").innerHTML = `<p class="erro">Registro ${esc(ID)} não encontrado.</p>`; return; }
+    const r = d.data(); let ssd = {};
+    try { const s = await getDoc(doc(db, "ss", String(r.ss))); if (s.exists()) ssd = s.data(); } catch (e) { }
+    REG = r; SSD0 = ssd; montar();
+    document.title = r.numero + " – Registro de saída para reparo";
+    $("envio").hidden = false;
+    { const f0 = r.fornecedor || "", lista = [...$("fSel").options].map(o => o.value); if (!f0) { $("fSel").value = ""; } else if (lista.includes(f0)) { $("fSel").value = f0; } else { $("fSel").value = "__outro"; $("fForn").value = f0; $("fForn").hidden = false; } } $("fData").value = r.data_envio || new Date().toISOString().slice(0, 10);
+  } catch (e) { $("saida").innerHTML = `<p class="erro">Erro: ${esc(e.code || e.message)}${e.code === "permission-denied" ? " – publique as regras v9.1" : ""}</p>`; }
+});
+let REG = null, SSD0 = {};
+let VIAS = 2;
+function montar() { $("saida").innerHTML = folha(REG, SSD0, VIAS === 1 ? "Via única – acompanha a peça até o fornecedor" : "1ª via – acompanha a peça até o fornecedor") + (VIAS === 2 ? folha(REG, SSD0, "2ª via – arquivo FF (almoxarifado)") : ""); }
+$("fSel").onchange = () => { $("fForn").hidden = $("fSel").value !== "__outro"; };
+$("fVias").onchange = () => { VIAS = $("fVias").value === "1" ? 1 : 2; if (REG) montar(); };
+$("bImp").onclick = async () => {
+  const f = ($("fSel").value === "__outro" ? $("fForn").value : $("fSel").value).trim(), d = $("fData").value;
+  if (f.length < 2 || !d) { $("eEnv").textContent = "Informe o fornecedor e a data do envio."; return; }
+  $("eEnv").textContent = ""; $("bImp").disabled = true;
+  try {
+    await updateDoc(doc(db, "saidas_reparo", ID), { fornecedor: f, data_envio: d, enviado_por: auth.currentUser.email, enviado_em: serverTimestamp(), status: "enviado", vias_impressas: VIAS });
+    REG = { ...REG, fornecedor: f, data_envio: d, status: "enviado" }; montar(); setTimeout(() => window.print(), 300);
+  } catch (e) { $("eEnv").textContent = "Não salvou: " + (e.code || e.message); }
+  $("bImp").disabled = false;
+};
+const dBR = s => s ? s.split("-").reverse().join("/") : "";
+function folha(r, s, via) {
+  const quem = auth.currentUser ? auth.currentUser.email : "";
+  return `<div class="folha">
+  <div class="topo">
+    <div class="marca">FF <span>LOGÍSTICA</span><small>Torre FF · Sistema integrado de gestão da manutenção</small></div>
+    <div class="num"><small>Registro de saída para reparo</small><b>${esc(r.numero)}</b><small>Emitido em ${hBR(r.criado_em)} · impresso por ${esc(quem)}</small></div>
+  </div>
+  <div class="via">${esc(via)}</div>${r.teste ? `<p class="ex">AMBIENTE DE TESTE – desconsiderar.</p>` : ""}
+  <h1>Registro de saída de componente para reparo</h1>${r.rs_origem ? `<p style="border:2px solid #B91C1C;padding:6px 10px;font-weight:700;margin:6px 0">REENVIO – RS filho do <span class="mono">${esc(r.rs_origem)}</span> (retornou de ${esc(r.fornecedor_anterior || "outro prestador")} como "${esc(r.origem_resultado || "")}")</p>` : ""}
+  <p class="sub">Documento gerado na prestação de contas, a partir da SS e do diagnóstico informado pelo técnico no cliente.</p>
+  <h2>1 · Origem – onde a peça estava</h2>
+  <table>
+    <tr><td class="k">Solicitação de Serviço (SS)</td><td>${fmtSS(r.ss)}${s.criado_em ? " · aberta em " + hBR(s.criado_em) : ""}</td></tr>
+    <tr><td class="k">Equipamento</td><td>${esc([r.equipamento, r.marca, r.modelo].filter(Boolean).join(" · "))}</td></tr>
+    <tr><td class="k">TAG · nº de série do equipamento</td><td>${esc(r.tag || "–")} · ${esc(r.serie_equip || "–")}</td></tr>
+    <tr><td class="k">Tipo de atendimento</td><td>${esc(s.tipo || "–")}${s.parado != null ? " · equipamento parado: " + (s.parado ? "Sim" : "Não") : ""}${s.categoria ? " · falha: " + esc(s.categoria) : ""}</td></tr>
+  </table>
+  <h2>2 · Componente retirado</h2>
+  <table>
+    <tr><td class="k">Tipo de componente</td><td>${esc(r.tipo || "–")}</td></tr>
+    <tr><td class="k">Código Gestão Click · descrição</td><td>${esc(r.codigo)} · ${esc(r.descricao)}</td></tr>
+    <tr><td class="k">Identificação da unidade retirada</td><td>${r.serie_peca ? "Nº de série " + esc(r.serie_peca) : `<span style="color:#5D6E7E">sem nº de série informado</span>`}</td></tr>
+    <tr><td class="k">Peça aplicada no lugar</td><td>${esc(r.codigo)} · entregue pelo almoxarifado em ${hBR(r.entregue_em)}</td></tr>
+  </table>
+  <h2>3 · Diagnóstico do técnico (no cliente)</h2>
+  <div class="diag">
+    <div>Técnico: <b>${esc(r.tecnico_nome)}</b> · aplicação registrada em ${hBR(r.aplicado_em)}</div>
+    <div style="margin-top:6px">Diagnóstico selecionado: <b>${esc(r.motivo)}</b></div>
+  </div>
+  <h2>4 · Envio para reparo (ADM)</h2>
+  <table>
+    <tr><td class="k">Fornecedor de reparo</td><td>${esc(r.fornecedor || "")}</td></tr>
+    <tr><td class="k">Data de envio · NF de remessa</td><td>${esc(dBR(r.data_envio))}${r.data_envio ? " · NF: ____________" : ""}</td></tr>
+    <tr><td class="k">Conferido pelo almoxarife</td><td>${esc(r.conferido_por)} · ${hBR(r.criado_em)} · destino confirmado: Reparo</td></tr>
+  </table>
+  <h2>5 · Retorno do reparo – preenchido à mão pelo fornecedor</h2>
+  <table>
+    <tr><td class="k">Defeito encontrado pelo fornecedor</td><td class="vazio"></td></tr>
+    <tr><td class="k">Diagnóstico do técnico confere?</td><td>Sim<span class="chk"></span> Não<span class="chk"></span> Parcial<span class="chk"></span></td></tr>
+    <tr><td class="k">Resultado</td><td>Reparado<span class="chk"></span> Sem conserto<span class="chk"></span> Sucata<span class="chk"></span> Devolvido (sem reparo)<span class="chk"></span></td></tr>
+    <tr><td class="k">Código recondicionado (FFR) · custo · garantia</td><td class="vazio"></td></tr>
+    <tr><td class="k">Data de retorno · NF de retorno</td><td class="vazio"></td></tr>
+  </table>
+  <div class="ass"><div>ADM</div><div>Almoxarife</div><div>Recebido pelo fornecedor</div></div>
+  <div class="rod"><span>FF Logística · ISO 9001 · Torre FF</span><span>${esc(r.numero)} · SS ${fmtSS(r.ss)} · TAG ${esc(r.tag || "–")}</span></div>
+</div>`;
+}
+</script>
+</body>
+</html>
