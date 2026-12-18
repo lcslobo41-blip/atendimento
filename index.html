@@ -177,7 +177,7 @@ dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
 
 </head>
 <body>
-<p class="proto">AMBIENTE DE TESTE · v38 · a SS é aberta no sistema novo (nº 200.000.000), sem Sismetro</p>
+<p class="proto">AMBIENTE DE TESTE · v39 · a SS é aberta no sistema novo (nº 200.000.000), sem Sismetro</p>
 <div class="device">
   <header class="top">
     <div class="row">
@@ -810,19 +810,18 @@ ${tagCar('translate(275,123)')}
       texto = r.repetida ? `<h2>Sua solicitação já estava registrada</h2>
         <p>${primeiro(S.nome)}, recebemos este mesmo pedido há pouco e ele já está com a nossa equipe de programação técnica (SS nº ${esc(r.numero_ss)}). Não é preciso enviar de novo.</p>`
         : okRes.length ? `<h2>✔ SS (Solicitação de Serviço) nº ${esc(r.numero_ss)} registrada</h2>
-        <p>${primeiro(S.nome)}, ${saudacao().toLowerCase()}! Sua solicitação já está com a nossa equipe de programação. Assim que um técnico for designado, você receberá um aviso via WhatsApp com as informações sobre o atendimento.</p>`
+        <p>${primeiro(S.nome)}, ${saudacao().toLowerCase()}! Sua solicitação já está com a nossa equipe de programação. Você receberá o link para acompanhar o técnico quando ele sair para o atendimento.</p>`
         : `<h2>Recebemos sua solicitação, ${primeiro(S.nome)}.</h2>
         <p>Nossa equipe de programação técnica confirma o número da SS (Solicitação de Serviço) e entra em contato pelo WhatsApp informado.</p>`;
     } else {
       texto = `<h2>✔ ${okRes.length} de ${RES.length} SS (Solicitações de Serviço) registradas</h2>
-        <p>${primeiro(S.nome)}, ${saudacao().toLowerCase()}! Suas solicitações já estão com a nossa equipe de programação. Assim que um técnico for designado, você receberá um aviso via WhatsApp com as informações sobre o atendimento.</p>`;
+        <p>${primeiro(S.nome)}, ${saudacao().toLowerCase()}! Suas solicitações já estão com a nossa equipe de programação. Você receberá o link para acompanhar o técnico quando ele sair para o atendimento.</p>`;
     }
     return `${cartoes}${texto}
       ${RES.some(r => !r.protocolo) ? `<p class="thanks" style="color:#B91C1C;font-weight:600">⚠ Não conseguimos registrar ${multi() ? 'todos os pedidos' : 'o pedido'} por falha de conexão. <a href="${linkWa(msgHumano(false))}" target="_blank" rel="noopener">Fale com a FF pelo WhatsApp</a> ou tente novamente.</p>` : ''}
       <div id="midfim">${midFimHtml()}</div>
       <p class="thanks">A FF Logística agradece o contato.</p>
       <div class="cta">
-        ${okRes.length ? `<a class="btn ghost" href="${linkAcompanhar()}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Acompanhar o atendimento</a>` : ''}
         <button class="btn ghost" onclick="reiniciar()">Fazer outra solicitação</button></div>`;
   }
 };
