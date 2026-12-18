@@ -171,7 +171,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 </style>
 </head>
 <body data-pane="fila">
-<div class="teste">AMBIENTE DE TESTE – painel_adm_v7_TESTE (rev. 34)</div>
+<div class="teste">AMBIENTE DE TESTE – painel_adm_v7_TESTE (rev. 35)</div>
 <header class="top">
   <div class="logo">FF <b>LOGÍSTICA</b></div>
   <div class="sub">Painel ADM · triagem e designação de técnicos</div>
@@ -1504,7 +1504,7 @@ function render() {
           <div class="l"><span class="k">${i === 0 ? "ATIVA" : (i + 1) + "ª"}</span><span class="x">SS ${fmt(s.numero)} · ${esc(s.cliente)} · ${esc(s.tag || "")}</span>${s.ss_pai ? `<span class="chip" style="background:#FFF4D6;border:1px solid #F2B705;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap">R${s.retorno_n || 1} · filha da SS ${fmt(s.ss_pai)}${s.ss_origem && s.ss_origem !== s.ss_pai ? " · original " + fmt(s.ss_origem) : ""}</span>` : ""}</div>
           <div class="acts">${s.status === "designada" ? `<span class="mv"><button data-tup="${esc(s.id)}" aria-label="Subir na fila do técnico">▲</button><button data-tdn="${esc(s.id)}" aria-label="Descer na fila do técnico">▼</button></span>` : ""}${s.status === "a_caminho" ? vivoCaminho(s) : `<span class="livre">${ROT[s.status]}</span>`}${execBadge(s)}
             <button class="btn sm ${bloqueadaPelaFila(s) ? "" : s.status === "em_atendimento" ? "go" : "pri"}" data-av="${esc(s.id)}"${bloqueadaPelaFila(s) ? ' disabled title="Aguarda a SS à frente na fila ser encerrada" style="background:transparent;border-color:transparent;color:var(--muted);opacity:.6;font-weight:500"' : ""}>${PROX[s.status][1]}</button>
-            <button class="btn sm" data-dev="${esc(s.id)}">Devolver à fila</button>${s.aviso_adm ? `<span class="chip" style="background:#FDECEC;border:1px solid #B91C1C;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700">⚠ ${esc(s.aviso_adm)}</span>` : ""}${linkCliente(s)}${s.status === "a_caminho" ? botaoAviso([s], t) : ""}${s.status === "designada" ? botaoRota(doPedido(s, x => x.tecnico_id === s.tecnico_id && x.status === "designada"), t) : ""}</div>${destinoBox(s)}</div>`).join("")
+            <button class="btn sm" data-dev="${esc(s.id)}">Devolver à fila</button>${s.aviso_adm && !(/sem encerrar/.test(s.aviso_adm) && !bloqueadaPelaFila(s)) ? `<span class="chip" style="background:#FDECEC;border:1px solid #B91C1C;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700">⚠ ${esc(s.aviso_adm)}</span>` : ""}${linkCliente(s)}${s.status === "a_caminho" ? botaoAviso([s], t) : ""}${s.status === "designada" ? botaoRota(doPedido(s, x => x.tecnico_id === s.tecnico_id && x.status === "designada"), t) : ""}</div>${destinoBox(s)}</div>`).join("")
         : '<span class="livre">Sem SS · Disponível</span>'}</div></article>`;
   }).join("") : (S.tecErro ? `<p class="erro">${esc(S.tecErro)}</p>` : '<p class="vazio">Nenhum técnico cadastrado. Use a aba <b>Cadastro de técnicos</b>, embaixo.</p>');
   tabela(fins);
