@@ -171,7 +171,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 </style>
 </head>
 <body data-pane="fila">
-<div class="teste">AMBIENTE DE TESTE – painel_adm_v7_TESTE (rev. 35)</div>
+<div class="teste">AMBIENTE DE TESTE – painel_adm_v7_TESTE (rev. 36)</div>
 <header class="top">
   <div class="logo">FF <b>LOGÍSTICA</b></div>
   <div class="sub">Painel ADM · triagem e designação de técnicos</div>
@@ -433,10 +433,10 @@ function foneWa(t) { const d = String(t || "").replace(/\D/g, ""); return d.leng
 function msgDesignacao(lista, t) {
   const s = lista[0], nome = String(s.contato_nome || "").trim().split(/\s+/)[0] || "Prezado(a) cliente";
   const h = new Date().getHours(), sd = h < 12 ? "bom dia" : h < 18 ? "boa tarde" : "boa noite";
-  const ss = lista.map(x => `SS nº ${fmt(x.numero)} (${[x.equipamento, x.tag].filter(Boolean).join(" ")})`).join(", ");
+  const ss = lista.map(x => `SS nº ${fmt(x.numero)} – ${[x.equipamento, x.tag].filter(Boolean).join(" ")}`).join("; ");
   const vei = [t.veiculo, t.placa ? "placa " + t.placa : ""].filter(Boolean).join(", ");
   const cods = lista.map(x => x.acompanhar).filter(Boolean).join(",");
-  return `${nome}, ${sd}! O técnico ${t.nome} saiu e vai atender você (${ss}).` + (vei ? ` Veículo: ${vei}.` : "") +
+  return `${nome}, ${sd}! O técnico ${t.nome} saiu e vai atender você: ${ss}.` + (vei ? ` Veículo: ${vei}.` : "") +
     (cods ? ` Acompanhe o trajeto do técnico até você: ${URL_ACOMP}?c=${cods}` : "");   // rev. 31: só na saída (regra 10/12); não cita o cliente de origem
 }
 function botaoAviso(lista, t) {
