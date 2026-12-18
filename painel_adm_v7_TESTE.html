@@ -171,7 +171,7 @@ td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 </style>
 </head>
 <body data-pane="fila">
-<div class="teste">AMBIENTE DE TESTE – painel_adm_v7_TESTE (rev. 31)</div>
+<div class="teste">AMBIENTE DE TESTE – painel_adm_v7_TESTE (rev. 32)</div>
 <header class="top">
   <div class="logo">FF <b>LOGÍSTICA</b></div>
   <div class="sub">Painel ADM · triagem e designação de técnicos</div>
@@ -359,7 +359,7 @@ const ROT = {
   em_atendimento: "Em atendimento", concluida: "Concluída", cancelada: "Cancelada"
 };
 const COR = { livre: "#2E7D4F", designada: "#7A5AC8", a_caminho: "#E75723", chegou: "#B7791F", em_atendimento: "#0C427E" };
-const PROX = { designada: ["a_caminho", "A caminho"], a_caminho: ["chegou", "Chegou"], chegou: ["em_atendimento", "Iniciar atendimento"], em_atendimento: ["concluida", "Concluir"] };
+const PROX = { designada: ["a_caminho", "A caminho"], a_caminho: ["chegou", "Marcar chegada"], chegou: ["em_atendimento", "Iniciar atendimento"], em_atendimento: ["concluida", "Concluir"] };
 
 // ---------------------------------------------------------------- estado
 const S = { user: null, nome: "", ss: new Map(), hojeC: new Map(), exec: new Map(), hojeE: new Map(), tec: [], prev: [], aba: "exec", som: false, carregado: false, unsub: [] };
@@ -394,11 +394,20 @@ function bip() {
     o.connect(g).connect(ctxA.destination); o.start(); o.stop(ctxA.currentTime + 0.55);
   } catch (e) {}
 }
+// rev. 32: no card a caminho, a linha da SS mostra só a informação viva (sem repetir "A caminho" do selo do técnico)
+function vivoCaminho(s) {
+  const r = s.rastreio;
+  if (!r || !r.em) return '<span class="livre">aguardando posição (ponte do mapa ligada?)</span>';
+  if (r.parado_no_cliente_min != null) {   // veículo desligado no raio do cliente: aguardando os 5 min do Chegou automático
+    const falta = Math.max(0, Math.ceil(5 - r.parado_no_cliente_min));
+    return `<span style="color:var(--ink)">📍 <b>no cliente</b> · parado há ${Math.floor(r.parado_no_cliente_min)} min${falta ? ` · chegada confirmada em ~${falta} min` : ""}</span> <small class="livre">posição ${hm(dt(r.em))}</small>`;
+  }
+  const txt = r.chegando ? "<b>está chegando</b>" : r.eta_min != null ? `<b>~${r.eta_min} min · chega ${esc(r.eta_hora || "")}</b> · ${String(r.km).replace(".", ",")} km` : "posição recebida";
+  return `<span style="color:var(--ink)">🛰 ${txt}</span> <small class="livre">posição ${hm(dt(r.em))}</small>`;
+}
 function destinoBox(s) {
   const d = s.destino, r = s.rastreio;
-  const rast = s.status === "a_caminho" && r && r.em
-    ? `<div class="refs" style="color:var(--ink)">🛰 ${r.chegando ? "<b>está chegando</b>" : r.eta_min != null ? `~${r.eta_min} min · ${String(r.km).replace(".", ",")} km · chega ${esc(r.eta_hora || "")}` : "posição recebida"} <span class="livre">(posição ${hm(dt(r.em))})</span></div>`
-    : (s.status === "a_caminho" ? '<div class="refs">🛰 aguardando posição (ponte do mapa ligada?)</div>' : "");
+  const rast = "";   // rev. 32: subiu para a linha da SS (vivoCaminho)
   return `<div class="refs">📍 Destino no mapa: ${d && d.lat != null ? `<b>${esc(d.nome || "ponto informado")}</b> <span class="livre">(${esc(d.origem || "")})</span>` : '<span class="livre">automático pelo nome do cliente</span>'}
     <input data-dst="${esc(s.id)}" id="dst${esc(s.id)}" placeholder="lat, lng (Google Maps)" style="width:170px">
     <button class="btn sm" data-dsave="${esc(s.id)}">Salvar destino</button></div>${rast}`;
@@ -1063,7 +1072,8 @@ async function avancar(id, origem) {
   const s = S.ss.get(id); if (!s || !PROX[s.status]) return;
   { const t = S.tec.find(x => x.id === s.tecnico_id), a = t && almocoDe(t.id);
     if (a && a.ativo) { ocorrenciaAlmoco(t, a, "alterar_ss", s); toast(`${esc(t.nome)} está em almoço até ${hm(a.fim)} – indisponível para o trabalho.<br><small>Tentativa registrada; a SS retoma ao fim do intervalo.</small>`); return; } }
-  const [novo, txt] = PROX[s.status];
+  const [novo, rotBotao] = PROX[s.status];
+  const txt = novo === "chegou" ? "Chegou (marcado pelo ADM)" : rotBotao;   // rev. 32: histórico não grava o nome do botão
   if (novo === "concluida") { abrirHorimetro(s); return; }   // horímetro obrigatório para encerrar
   if (novo === "a_caminho" && !origem) {
     oriId = id; $("#mOriSub").textContent = `SS ${fmt(s.numero)} · ${s.tecnico_nome || ""} · ${s.cliente || ""}`; $("#mOri").classList.add("on"); return;
@@ -1478,13 +1488,14 @@ function render() {
   $("#tecN").textContent = `${ativos.length} técnico(s) · ${livres} livre(s)`;
   $("#tecs").innerHTML = ativos.length ? ativos.map(t => {
     const l = doTec(t.id), st = l.length ? l[0].status : "livre", alm = almocoDe(t.id);
+    const noCli = st === "a_caminho" && l[0].rastreio && l[0].rastreio.parado_no_cliente_min != null;   // rev. 32
     return `<article class="tec${alm && alm.ativo ? " almoco" : ""}"><div class="r1"><span class="av" style="background:${COR[st]}">${esc((t.nome || "?")[0])}</span>
       <span class="nm">${esc(t.nome)}<small>${esc(t.veiculo || "")} ${esc(t.placa || "")}</small></span>
-      ${alm && alm.ativo ? chipAlmoco(t) : `<span class="st" style="background:${COR[st]}">${st === "livre" ? "Livre" : ROT[st]}</span>`}</div>
+      ${alm && alm.ativo ? chipAlmoco(t) : `<span class="st" style="background:${noCli ? COR.chegou : COR[st]}">${st === "livre" ? "Livre" : noCli ? "No cliente" : ROT[st]}</span>`}</div>
       ${alm && alm.ativo && l.length ? '<div class="refs">⏸ SS pausada durante o almoço – retoma sozinha ao fim do intervalo</div>' : alm && !alm.ativo ? `<div class="refs">${chipAlmoco(t)}</div>` : ""}
       <div class="fila">${l.length ? l.map((s, i) => `<div class="it ${i === 0 ? "ativa" : ""}">
           <div class="l"><span class="k">${i === 0 ? "ATIVA" : (i + 1) + "ª"}</span><span class="x">SS ${fmt(s.numero)} · ${esc(s.cliente)} · ${esc(s.tag || "")}</span>${s.ss_pai ? `<span class="chip" style="background:#FFF4D6;border:1px solid #F2B705;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap">R${s.retorno_n || 1} · filha da SS ${fmt(s.ss_pai)}${s.ss_origem && s.ss_origem !== s.ss_pai ? " · original " + fmt(s.ss_origem) : ""}</span>` : ""}</div>
-          <div class="acts">${s.status === "designada" ? `<span class="mv"><button data-tup="${esc(s.id)}" aria-label="Subir na fila do técnico">▲</button><button data-tdn="${esc(s.id)}" aria-label="Descer na fila do técnico">▼</button></span>` : ""}<span class="livre">${ROT[s.status]}</span>${execBadge(s)}
+          <div class="acts">${s.status === "designada" ? `<span class="mv"><button data-tup="${esc(s.id)}" aria-label="Subir na fila do técnico">▲</button><button data-tdn="${esc(s.id)}" aria-label="Descer na fila do técnico">▼</button></span>` : ""}${s.status === "a_caminho" ? vivoCaminho(s) : `<span class="livre">${ROT[s.status]}</span>`}${execBadge(s)}
             <button class="btn sm ${s.status === "em_atendimento" ? "go" : "pri"}" data-av="${esc(s.id)}">${PROX[s.status][1]}</button>
             <button class="btn sm" data-dev="${esc(s.id)}">Devolver à fila</button>${s.aviso_adm ? `<span class="chip" style="background:#FDECEC;border:1px solid #B91C1C;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700">⚠ ${esc(s.aviso_adm)}</span>` : ""}${linkCliente(s)}${s.status === "a_caminho" ? botaoAviso([s], t) : ""}${s.status === "designada" ? botaoRota(doPedido(s, x => x.tecnico_id === s.tecnico_id && x.status === "designada"), t) : ""}</div>${destinoBox(s)}</div>`).join("")
         : '<span class="livre">Sem SS · Disponível</span>'}</div></article>`;
