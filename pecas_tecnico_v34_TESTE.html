@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Torre FF – Técnico (TESTE v34)</title>
+<meta name="theme-color" content="#09131C">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#EEF1F5;--pn:#fff;--ink:#14202C;--mut:#5B6B7B;--ln:#D6DDE5;--ff:#0C427E;--ffo:#E75723;--sf:#F2B705;--nv:#1B2A3A;--ok:#2E7D4F;--cr:#C53030;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
+.teste{background:var(--sf);text-align:center;font-weight:700;font-size:12px;padding:3px}
+header{background:var(--nv);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header .logo{font-weight:800;font-size:20px}header .logo b{color:var(--sf)}
+main{max-width:560px;margin:0 auto;padding:12px;display:grid;gap:12px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.ss{border:1.5px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+.ss.on{border-color:var(--ff);box-shadow:0 0 0 3px #D7E3F2}
+.ss .n{font-family:var(--mono);font-weight:700}.mut{color:var(--mut);font-size:14px}
+input{font:inherit;width:100%;padding:11px;border:1.5px solid var(--ln);border-radius:10px}
+.res{border:1px solid var(--ln);border-radius:10px;margin-top:6px;max-height:300px;overflow:auto}
+.res div{padding:9px 10px;border-bottom:1px solid var(--ln);display:flex;gap:10px;align-items:center;cursor:pointer}
+.res img{width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid var(--ln)}
+.res .c{font-family:var(--mono);font-weight:700}
+.it{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--ln);padding:8px 0}
+.it .d{flex:1}.qt{display:inline-flex;align-items:center;gap:4px}.qt input{width:48px;text-align:center;padding:8px 4px}.qt .bt.x{width:38px;height:38px;font-size:20px;padding:0}
+.bt{display:block;width:100%;font:inherit;font-weight:700;border-radius:12px;padding:13px;border:0;cursor:pointer;margin-top:10px}
+.bt.pri{background:var(--ff);color:#fff}.bt.ok{background:var(--ok);color:#fff}.bt.x{background:#fff;border:1.5px solid var(--ln);width:auto;padding:6px 10px;margin:0}
+.bt:disabled{opacity:.5}
+.cat{display:block;border:1.5px solid var(--ln);border-radius:10px;padding:10px;margin-top:6px;text-decoration:none;color:var(--ff);font-weight:700}
+.cat small{display:block;color:var(--mut);font-weight:400}
+.st{display:inline-block;font-weight:700;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid}
+.st.pendente,.st.validado{color:var(--ffo)}.st.entregue,.st.parcial{color:var(--ff)}.st.recebido{color:var(--ok)}
+.aviso{background:#FFF4D6;border:1.5px solid var(--sf);border-radius:10px;padding:10px;font-weight:600}
+.erro{color:var(--cr);font-weight:600}
+#bloqAlm{position:fixed;inset:0;z-index:999;background:#C53030;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px;animation:pisca 1s steps(2,start) infinite}
+#bloqAlm h1{font-size:26px;margin:0}#bloqAlm p{font-size:18px;margin:0;max-width:440px}
+#bloqAlm button{font:inherit;font-size:20px;font-weight:800;border:0;border-radius:14px;padding:16px 22px;background:#fff;color:#C53030;cursor:pointer}
+@keyframes pisca{0%{background:#C53030}50%{background:#7A1E1E}}
+#emAlm{position:fixed;inset:0;z-index:998;background:#1B2A3A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+#emAlm h1{font-size:26px;margin:0}
+.cat .catbt,.catbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.catbt .bt{margin:0;width:auto;text-decoration:none;font-size:14px;padding:9px 12px}
+.cat{font-weight:400}.cat>div:first-child{font-weight:700}
+#vw{position:fixed;inset:0;z-index:900;background:var(--bg);overflow:auto;padding:0 0 90px}
+.vwtop{position:sticky;top:0;z-index:2;background:var(--nv);color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.vwtop .bt.x{background:#fff;color:var(--nv)}
+.vwbar{background:var(--pn);border-bottom:1px solid var(--ln);padding:10px 12px;display:grid;gap:8px;position:sticky;top:52px;z-index:2}
+select{font:inherit;width:100%;padding:10px;border:1.5px solid var(--ln);border-radius:10px;background:#fff}
+#vwLista{max-width:560px;margin:0 auto;padding:10px 12px;display:grid;gap:8px}
+.pc{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px}
+.pc .c{font-family:var(--mono);font-weight:700}
+.bdg{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid;margin-top:4px}
+.bdg.ok{color:var(--ok)}.bdg.wr{color:#B7791F}.bdg.cr{color:var(--cr)}
+.vwped{position:fixed;left:0;right:0;bottom:0;background:var(--nv);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:3}
+.vwped .bt{margin:0;width:auto}
+#mnt{position:fixed;inset:0;z-index:960;background:var(--bg);overflow:auto;padding:0 0 30px}
+#mnt .top{position:sticky;top:0;z-index:2;background:var(--nv);color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#mnt .top .bt.x{background:#fff;color:var(--nv)}
+#mnt .cx{max-width:560px;margin:0 auto;padding:12px;display:grid;gap:12px}
+.sn{display:flex;gap:8px}.sn button{flex:1;font:inherit;font-weight:700;padding:12px;border-radius:10px;border:1.5px solid var(--ln);background:#fff}
+.sn button.sim.on{background:var(--ffo);border-color:var(--ffo);color:#fff}.sn button.nao.on{background:var(--ok);border-color:var(--ok);color:#fff}
+#assin{width:100%;height:170px;border:1.5px solid var(--ln);border-radius:10px;background:#fff;touch-action:none}
+.hl{border:1px solid var(--ln);border-radius:10px;padding:8px;display:grid;gap:6px;margin-top:6px}
+.btMn{margin-top:8px;font-size:15px;padding:10px}
+.aguard{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF4D6;border:1px solid #E5C25A;font-weight:600;font-size:14px}
+.aguard.espera{background:#FDE8E8;border-color:#E08A8A}
+.dupla{display:flex;gap:8px}.dupla .bt{margin-top:8px}
+#almOv{position:fixed;inset:0;z-index:1600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+#almOv .bx{background:#fff;border-radius:14px;padding:16px;max-width:420px;width:100%}
+#autoOv{position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+#autoOv .bx{background:#fff;border-radius:14px;padding:16px;max-width:420px;width:100%}
+#espOv,#asOv{position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+#novaOv{position:fixed;inset:0;z-index:900;background:var(--bg);overflow:auto}#novaOv .top{position:sticky;top:0;z-index:2;background:var(--nv);color:#fff;padding:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:20px}#novaOv .cx{max-width:560px;margin:0 auto;padding:14px;display:grid;gap:12px}
+#novaOv input,#novaOv textarea{width:100%;margin-top:6px;box-sizing:border-box}#novaOv .bl>b{font:700 20px/1.15 var(--disp)}
+.esc3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.esc3.dois{grid-template-columns:repeat(2,1fr)}.esc3 button{min-height:52px;border:1.5px solid var(--aco);border-radius:10px;background:#fff;color:var(--ink);font-size:16px;font-weight:700;padding:6px}.esc3 button.on{background:var(--ffo);border-color:var(--ffo);color:#fff}
+.maq{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--ln);border-radius:10px;padding:10px 12px;margin-top:8px;min-height:64px;font-size:16px}.maq .icq{width:52px;height:42px;flex:none;color:var(--ff)}.maq b{display:block;font:700 19px/1.15 var(--disp)}.maq.on{border-color:var(--ok);background:#EAF6EF}
+.imposs label{display:flex;gap:10px;align-items:center;min-height:46px;border-top:1px solid var(--ln);font-weight:600}.imposs input[type=radio]{width:22px!important;height:22px;flex:none;margin:0;accent-color:var(--ff)}.imposs h2{margin-bottom:6px}
+.filha{display:inline-block;background:#FFF1C7;color:#4A3800;border-radius:6px;padding:2px 8px;font-size:14px;font-weight:600;margin-top:6px}
+.motf{font-size:16px;margin-top:4px;overflow-wrap:anywhere}
+#espOv .bx{background:#fff;border-radius:14px;padding:16px;max-width:420px;width:100%}
+#asOv{background:#fff;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px}
+#asOv canvas{width:100%;border:1.5px solid var(--ln);border-radius:10px;background:#fff;touch-action:none}
+#alMnt{position:sticky;top:0;z-index:40;background:#C53030;color:#fff;font-weight:700;padding:12px;text-align:center}
+#alMnt button{margin-top:8px;background:#fff;color:#C53030;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800}
+.fabav{font-size:12.5px;font-weight:700;color:#B7791F;margin-top:2px}
+#encOv{position:fixed;inset:0;z-index:1400;background:var(--bg);overflow:auto}
+#encOv .top{position:sticky;top:0;z-index:2;background:var(--nv);color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#encOv .cx{max-width:560px;margin:0 auto;padding:12px;display:grid;gap:12px}
+.fechada{background:#E3F4E9;border-color:#8CC9A1}
+.rsm{border-top:1px solid var(--ln);margin-top:8px;padding-top:8px;font-size:15px}
+[hidden]{display:none!important}
+/* v3 (26/11/2026): destino das peças – retorno ao estoque, descarte ou reparo com motivo */
+#dst{position:fixed;inset:0;z-index:1100;background:var(--bg);overflow:auto;padding:0 0 30px}
+#dst .wrap{max-width:560px;margin:0 auto;padding:10px 12px;display:grid;gap:10px}
+.dit{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.dit .c{font-family:var(--mono);font-weight:700}
+.dun{border-top:1px dashed var(--ln);margin-top:10px;padding-top:10px;display:grid;gap:6px}
+.dun label{font-size:13px;color:var(--mut);font-weight:600}
+.dop{display:flex;gap:6px;flex-wrap:wrap}
+.dop button{font:inherit;font-weight:700;border:1.5px solid var(--ln);background:#fff;border-radius:10px;padding:9px 12px;cursor:pointer}
+.dop button.on.desc{background:#5B6B7B;border-color:#5B6B7B;color:#fff}.dop button.on.rep{background:var(--ffo);border-color:var(--ffo);color:#fff}
+.st.dest{color:var(--ok)}
+.ckg{margin-top:12px;padding:6px 8px;background:#E8EEF5;border-radius:8px;font-weight:800;font-size:13px;color:#0B3D7A}.ckit{padding:8px 2px;border-bottom:1px solid var(--ln)}.ckb{display:flex;gap:6px;margin-top:6px}.ckb button{flex:1;font:inherit;font-weight:700;padding:10px 4px;border-radius:10px;border:1.5px solid var(--ln);background:#fff}.ckb button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.ckb button.nok.on{background:#C62828;border-color:#C62828;color:#fff}.ckb button.na.on{background:#607D8B;border-color:#607D8B;color:#fff}.ckit input{margin-top:6px;width:100%}
+/* v16 (item 32): carrinho no celular – descrição quebra a linha e os botões − / + / ✕ nunca ficam cortados */
+.it{flex-wrap:wrap;row-gap:6px}
+.it .d{flex:1 1 120px;min-width:0;overflow-wrap:anywhere}
+.it .qt{flex:0 0 auto}
+.it .qt .bt.x{flex:0 0 38px}
+.it > .bt.x{flex:0 0 38px;width:38px;height:38px;padding:0;font-size:18px}
+/* v21 (21/12/2026): só aparência – identidade Torre FF (mesma dos cartões QR). Nenhuma regra ou função mudou. */
+:root{--bg:#F2F4F7;--ink:#101B26;--mut:#5C6B7A;--ln:#DFE5EC;--ff:#14508F;--ffo:#D9541C;--nv:#09131C;--ok:#1F7A4A;--sb:0 1px 2px rgba(9,19,28,.06),0 4px 14px rgba(9,19,28,.07)}
+body{-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.teste{font-size:10.5px;letter-spacing:.04em;padding:2px}
+header{background:var(--nv);padding:10px 14px 14px;gap:9px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:repeating-linear-gradient(135deg,#F2B705 0 8px,#09131C 8px 16px)}
+header .simb{width:30px;height:40px;flex:0 0 auto}
+header .marca{min-width:0;line-height:1.2}
+header .logo{font-size:19px;letter-spacing:.02em;white-space:nowrap}header .logo b{color:#EF6A2E}
+header #ola{font-size:12.5px;color:#9DB0C2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header #btAlmoco,header #btInst{flex:0 0 auto;min-height:40px;display:flex;align-items:center}
+main{padding:14px 12px 28px;gap:14px}
+.card,.pc,.dit{border-radius:16px;box-shadow:var(--sb);border-color:#E6EBF1}
+h2{font-size:12.5px;letter-spacing:.08em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2::before{content:"";width:4px;height:15px;border-radius:2px;background:#EF6A2E}
+.ss{border:1px solid var(--ln);border-left:5px solid #EF6A2E;border-radius:14px;padding:12px;margin-bottom:10px;background:#fff;box-shadow:var(--sb)}
+.ss.on{border-color:#EF6A2E;box-shadow:0 0 0 3px #FCE1D3}
+.ss .n{display:inline-block;background:var(--nv);color:#fff;border-radius:7px;padding:2px 9px;font-size:13.5px}
+.ss .mut{margin-top:3px}
+.ss a{color:var(--ff)}
+input,select{border-radius:12px;background:#FBFCFD}
+input:focus,select:focus{outline:0;border-color:#EF6A2E;box-shadow:0 0 0 3px #FCE1D3}
+.bt{border-radius:14px;min-height:48px;transition:transform .08s}
+.bt:active:not(:disabled){transform:scale(.98)}
+.bt.pri{background:#D9541C;box-shadow:0 4px 12px rgba(217,84,28,.28)}
+.bt.ok{background:var(--ok);box-shadow:0 4px 12px rgba(31,122,74,.25)}
+.bt.x{min-height:40px;border-color:var(--ln);color:var(--ink)}
+.bt:disabled{box-shadow:none;opacity:.45}
+.catbt .bt{min-height:40px}
+.sn button,.ckb button,.dop button{min-height:46px;border-radius:12px}
+.aguard{border-radius:12px}
+.st{background:#F6F8FA}
+.ckg{background:var(--nv);color:#fff;border-radius:10px;padding:8px 12px;text-transform:uppercase;letter-spacing:.05em;font-size:12px}
+.vwtop,#mnt .top,#encOv .top{background:var(--nv);border-bottom:4px solid #EF6A2E}
+.vwped{background:var(--nv);border-top:4px solid #EF6A2E}
+#emAlm{background:var(--nv)}
+#almOv .bx,#autoOv .bx,#espOv .bx{border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.gf{display:flex;align-items:center;gap:10px;border:1px solid var(--ln);border-radius:12px;padding:8px;margin-top:8px}.gf.ok{background:#EAF6EF;border-color:#9FD0B3}
+.gfi{flex:0 0 46px;height:46px;border-radius:10px;background:#EEF1F5;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}.gfi img{width:100%;height:100%;object-fit:cover}
+.gft{flex:1;min-width:0;font-weight:600;line-height:1.25}.gft .mut{font-weight:400;font-size:12.5px}
+.gfb,.gfn{font:inherit;font-weight:700;font-size:14px;min-height:42px;border-radius:10px;padding:0 12px;cursor:pointer}.gfb{border:0;background:#D9541C;color:#fff}.gf.ok .gfb{background:#fff;color:var(--ink);border:1px solid var(--ln)}.gfn{border:1px solid var(--ln);background:#fff;color:var(--mut)}
+/* v28 (22/12/2026): só aparência – o mastro da empilhadeira organiza a tela. Nenhuma regra ou gravação mudou. */
+:root{--bg:#E6EBF0;--ink:#12243A;--mut:#53657A;--ln:#D3DCE5;--ff:#14508F;--ffo:#D9541C;--nv:#0F2742;--aco:#8DA0B4;--ok:#1C7A4B;--sb:none;--disp:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
+body{font-family:"Barlow",system-ui,"Segoe UI",sans-serif;font-size:17px}
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
+.teste{font-size:11px;letter-spacing:0;background:#F2B705;color:#12243A}
+header{display:grid;grid-template-columns:auto 1fr auto auto;padding:14px 16px 30px;background:var(--nv)}
+header::after{height:6px;background:repeating-linear-gradient(135deg,#F2B705 0 10px,var(--nv) 10px 20px)}
+header .logo{font:700 21px/1 var(--disp);letter-spacing:.02em}
+header .saud{grid-column:1/-1;padding-top:14px}
+header #ola{font:700 34px/1.05 var(--disp);color:#fff;white-space:normal}
+header #oper{display:inline-block;background:#F2B705;color:#12243A;font-weight:700;font-size:16px;border-radius:6px;padding:3px 10px;margin-top:8px}header #oper[hidden]{display:none}
+#rede{position:sticky;top:0;z-index:890;background:#F2B705;color:#12243A;font-weight:700;font-size:16px;line-height:1.3;padding:10px 16px;text-align:center}#rede.env{background:#0C427E;color:#fff}#rede.err{background:#C53030;color:#fff}#rede.bom{background:#2E7D4F;color:#fff}#rede[hidden]{display:none}#mnt #rede2,#rede2{background:#F2B705;color:#12243A;font-weight:700;font-size:15px;padding:8px 16px}#rede2:empty{display:none}
+header #resumo{color:#B9C8D8;font-size:16px;margin-top:4px}
+header #btAlmoco{margin-left:auto;border-radius:8px!important;font-size:15px}
+header #btInst{border-radius:8px!important;background:#23415F!important;color:#fff!important}
+main{padding:20px 14px 32px;gap:22px}
+.card,.pc,.dit{border-radius:12px;border:0;padding:16px;box-shadow:none}
+h2{font:700 21px/1.15 var(--disp);letter-spacing:0;text-transform:none;color:var(--ink)}
+h2::before{display:none}
+.mut{font-size:15px}
+/* lista = mastro */
+#cSS{background:none;padding:0}
+#cSS>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mastro{position:relative;padding-left:34px;display:grid;gap:14px}
+.mastro::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:14px;border:solid var(--aco);border-width:0 4px;background:repeating-linear-gradient(0deg,var(--aco) 0 3px,transparent 3px 44px)}
+.ss{position:relative;border:0;border-radius:12px;padding:16px;margin:0;box-shadow:none;background:#fff}
+.ss::before{content:"";position:absolute;left:-33px;top:30px;width:33px;height:7px;background:var(--aco);border-radius:2px 0 0 2px}
+.ss::after{content:"";position:absolute;left:-35px;top:18px;width:24px;height:31px;border-radius:4px;background:#fff;border:4px solid var(--aco)}
+.ss.on{box-shadow:0 0 0 3px #F2B705}
+.ss.anda{background:var(--nv);color:#fff;--icf:#0F2742}
+.ss.anda::before,.ss.anda::after{background:#EF6A2E;border-color:#EF6A2E}
+.ss.feita::before,.ss.feita::after{background:var(--ok);border-color:var(--ok)}
+.ss .cab{display:flex;gap:12px;align-items:flex-start}
+.ss .tx{flex:1;min-width:0}
+.ss .idt{font:700 29px/1.05 var(--disp);overflow-wrap:anywhere}
+.ss .eqp{font-weight:600;margin-top:2px}
+.ss .n{background:none;color:var(--mut);padding:0;font:500 14px/1.4 "Barlow",system-ui,sans-serif;font-variant-numeric:tabular-nums;display:block;margin-top:4px}
+.ss .icq{width:74px;height:58px;flex:0 0 auto;color:var(--ff)}
+.ss.anda .icq{color:#EF6A2E}.ss.anda .n,.ss.anda .mut{color:#B9C8D8}.ss.anda a{color:#FFD35A}
+.ss .agora{display:inline-block;background:#F2B705;color:#12243A;font-weight:700;font-size:14px;border-radius:4px;padding:1px 8px;margin-bottom:6px}
+.bt{border-radius:10px;min-height:54px;font-size:18px}
+.bt.pri,.bt.ok{box-shadow:none}
+.bt.x{border-width:1.5px;font-size:16px;min-height:44px}
+.ss:not(.anda):not(.chegou) .bt.pri{background:#fff;color:var(--ffo);border:2px solid var(--ffo)}
+.aguard{border:0;border-radius:8px;background:#FFF1C7;color:#4A3800;padding:10px 12px;font-size:15.500px}
+.aguard.espera{background:#FBDCD9;color:#7A1C1C}.fechada{background:#DDF1E5!important;color:#125534}
+.dica{margin-top:12px;padding-left:34px}
+.vaziotec{background:#fff;border-radius:12px;padding:26px 18px;text-align:center}.vaziotec .icq{width:120px;height:92px;color:var(--aco)}.vaziotec b{display:block;font:700 24px/1.15 var(--disp);margin:8px 0 4px}
+/* manutenção */
+#mnt .top,.vwtop,#encOv .top{background:var(--nv);border-bottom:0}
+#mnt .top{padding:12px 16px 14px;gap:12px;justify-content:flex-start;--icf:#0F2742}
+#mnt .top .icq{width:56px;height:44px;color:#EF6A2E;flex:0 0 auto}
+#mnt .top .ti{flex:1;min-width:0}
+#mnt .top .ti b{font:700 25px/1.05 var(--disp);display:block;overflow-wrap:anywhere}
+#mnt .top .ti div{font-size:14px;color:#B9C8D8}
+#mnt .fixo{position:sticky;top:0;z-index:2}#mnt .fixo .top{position:static}
+#prg{background:var(--nv);color:#fff;padding:0 16px 12px;font-size:15px}
+#prg .tr{height:12px;border:solid #56708B;border-width:2px 0;margin-bottom:6px;position:relative}
+#prg .tr i{position:absolute;left:0;top:0;bottom:0;background:#F2B705;transition:width .25s}
+#prg .tr i::after{content:"";position:absolute;right:-3px;top:-6px;width:9px;height:20px;border-radius:2px;background:#EF6A2E}
+#prg.tudo .tr i,#prg.tudo .tr i::after{background:#4CC38A}
+#mnt .cx,#encOv .cx{padding:14px}
+.secs{background:none;padding:0;display:grid;gap:12px}
+.secs>h2{font-size:26px;margin:4px 2px 0}.secs>h2+.mut{margin:-8px 2px 0}
+.secs>div:not(.mut):not(.erro){background:#fff;border-radius:12px;padding:16px;margin-top:0!important}
+.secs>div>b:first-child,.secs .stt b{font:700 21px/1.15 var(--disp)}
+.secs .erro:empty{display:none}.secs .erro{background:#FBDCD9;border-radius:10px;padding:12px;color:#8F1D1D}
+textarea{font:inherit;padding:11px;border:1.5px solid var(--ln);border-radius:10px;background:#FBFCFD;color:var(--ink)}
+textarea:focus,input:focus,select:focus{outline:0;border-color:var(--ff);box-shadow:0 0 0 3px #CFE0F1}
+.hl{border:0;padding:0}
+.hl input[data-hh]{font:700 24px/1 var(--disp);min-width:0}.hl input[readonly]{background:#EDF1F5;color:var(--mut);border-color:transparent}
+.hl input[type=checkbox]{width:22px!important;height:22px;vertical-align:-5px;margin-right:6px;accent-color:var(--ff)}
+/* fotos em grade */
+#gfBox .gfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#gfBox .gf{position:relative;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:8px;border:1.5px dashed var(--aco);border-radius:10px;background:#F6F8FA;text-align:center}
+#gfBox .gf.ok{border:1.5px solid var(--ok);background:#EAF6EF}
+#gfBox .gfi{flex:none;width:100%;height:58px;background:none;color:var(--ff);font-size:26px;font-weight:700}
+#gfBox .gf.ok .gfi{color:var(--ok)}#gfBox .gfi svg{width:36px;height:36px}
+#gfBox .gft{font-size:14px;line-height:1.2;flex:1}#gfBox .gft .mut{display:none}
+#gfBox .gfb{background:none;color:var(--ffo);padding:0;min-height:30px;border:0;font-size:15px}
+#gfBox .gfb::before{content:"";position:absolute;inset:0}
+#gfBox .gf.ok .gfb{background:none;border:0;color:var(--mut)}
+#gfBox .gfn{position:relative;z-index:1;min-height:36px;padding:0 4px;font-size:14px}
+/* check list */
+.ckg{background:none;color:var(--ink);text-transform:none;letter-spacing:0;font:700 19px/1.2 var(--disp);padding:14px 0 2px;border-radius:0;margin:0}
+.ckit{padding:12px 0;border-color:var(--ln)}.ckit>div:first-child{font-weight:600}
+.ckb{gap:0;border:1.5px solid var(--aco);border-radius:9px;overflow:hidden}
+.ckb button{border:0;border-radius:0;font-size:15.500px;color:var(--mut);min-height:48px}.ckb button+button{border-left:1.5px solid var(--ln)}
+.ckit.ok>div:first-child::after{content:" ✓";color:var(--ok);font-weight:700}
+.ckit.nok>div:first-child{color:#A32020}
+.ckb button.na.on{background:#5B6F84}
+.sn button{min-height:54px;border-radius:10px;font-size:18px;border-color:var(--aco)}
+#mnt .card:not(.secs) summary{min-height:28px}
+@media (max-width:350px){#gfBox .gfg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#bloqAlm{animation:none}}
+</style>
+</head>
+<body>
+<div id="bloqAlm" hidden><h1>⚠ HORÁRIO DE ALMOÇO</h1><p id="bloqTx"></p><p>O app fica bloqueado até você confirmar.</p><p id="somAviso" style="font-size:15px;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 10px">🔊 Toque em qualquer lugar da tela para ativar o som</p><button id="btCiente">✔ Estou ciente do meu horário de almoço</button></div>
+<div id="emAlm" hidden><h1>🍽 Em horário de almoço</h1><p id="emTx"></p><p style="opacity:.8">Durante o almoço você não recebe atendimentos. O app volta sozinho no fim do intervalo.</p></div>
+<div class="teste">AMBIENTE DE TESTE – pecas_tecnico_v34_TESTE</div>
+<div id="dst" hidden>
+  <div class="vwtop"><b id="dstTit">Aplicar peças na SS</b><button class="bt x" id="dstFechar">✕ Fechar</button></div>
+  <div class="wrap">
+    <div class="aviso">Aplique na SS cada peça recebida. A que <b>não foi usada</b> volta ao estoque. Para cada peça aplicada, diga o destino da <b>peça retirada</b> da máquina: <b>Descarte</b> ou <b>Reparo</b> – no reparo, escolha o <b>diagnóstico</b>. Isso gera o Registro de saída para reparo na prestação de contas.</div>
+    <div id="dstLista"></div>
+    <div class="erro" id="dstErro"></div>
+    <button class="bt ok" id="dstSalvar">✔ Salvar aplicação na SS</button>
+  </div>
+</div>
+<div id="rede" role="status" hidden></div>
+<header><svg class="simb" viewBox="0 -8 200 266" aria-hidden="true"><path d="M79.3 8.6A27 27 0 0 1 120.7 8.6M87.7 15.7A16 16 0 0 1 112.3 15.7" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="100" cy="26" r="8" fill="#E75723"/><g transform="translate(0,34)"><path fill="#fff" d="M50 20h18v182H50zM50 20h50v18H50zM50 88h38v16H50z"/><path fill="#E75723" d="M132 20h18v182h-18zM100 20h50v18h-50zM112 88h38v16h-38z"/><rect x="40" y="150" width="120" height="14" rx="3" fill="#fff"/><rect x="72" y="164" width="12" height="54" rx="2" fill="#fff"/><rect x="116" y="164" width="12" height="54" rx="2" fill="#fff"/></g></svg><div class="marca"><div class="logo">TORRE <b>FF</b></div></div><a id="btAlmoco" style="margin-left:auto;background:#F2B705;color:#1B2A3A;font-weight:800;border-radius:10px;padding:8px 12px;text-decoration:none">🍽 Almoço</a><button id="btInst" type="button" style="background:#fff;color:#1B2A3A;font-weight:800;border:0;border-radius:10px;padding:8px 10px" title="Colocar o app na tela inicial" aria-label="Colocar o app na tela inicial">📲</button><div class="saud"><div id="ola"></div><div id="oper" hidden>Operação Residente Abbott</div><div id="resumo"></div></div></header>
+<main>
+  <div class="card erro" id="erro" hidden></div>
+  <div id="alMnt" hidden></div>
+
+  <button class="bt pri" id="btNova" hidden style="width:100%">＋ Nova SS</button>
+
+  <div class="card" id="cSS">
+    <h2>SS designadas · <span id="nomeTec" style="color:var(--ink)"></span></h2>
+    <div id="lSS" class="mut">Carregando…</div>
+  </div>
+
+  <div id="cHist"></div>
+
+  <div class="card" id="cPed" hidden>
+    <h2>Pedir peças · SS <span id="ssSel" class="mono"></span></h2>
+    <input id="busca" placeholder="Código ou nome da peça (Enter adiciona)" autocomplete="off">
+    <div class="res" id="res" hidden></div>
+    <div id="carrinho" style="margin-top:10px"></div>
+    <div class="aviso" id="avCorte" hidden>Pedido feito a partir das 16h30 conta como do dia seguinte.</div>
+    <button class="bt pri" id="enviar" disabled>Enviar pedido ao almoxarifado</button>
+  </div>
+
+  <div class="card" id="cCat">
+    <h2>Catálogo de peças</h2>
+    <div id="catSug" class="mut">Toque numa SS para ver o catálogo da máquina, ou procure abaixo.</div>
+    <input id="catBusca" placeholder="Modelo, nº de série ou TAG (ex.: FMX, PT16, M148)" autocomplete="off" style="margin-top:8px">
+    <div id="catRes"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="hPed">Seus pedidos</h2>
+    <div id="lPed" class="mut">Nenhum pedido.</div>
+  </div>
+</main>
+<div id="vw" hidden>
+  <div class="vwtop"><b id="vwTit"></b><button class="bt x" id="vwFechar">✕ Fechar</button></div>
+  <div class="vwbar">
+    <div class="aviso" id="vwSemSS" hidden>Para pedir, feche esta tela e toque primeiro numa SS.</div>
+    <select id="vwVer" hidden></select>
+    <input id="vwBusca" placeholder="Nome ou código da peça (ex.: cubo, 0430422)" autocomplete="off">
+    <select id="vwConj"></select>
+    <div class="mut" id="vwInfo"></div>
+  </div>
+  <div id="vwLista"></div>
+  <div style="max-width:560px;margin:0 auto;padding:0 12px"><button class="bt x" id="vwMais" hidden style="width:100%">Mostrar mais</button></div>
+  <div class="vwped"><span id="vwQtd"></span><button class="bt ok" id="vwVerPed">🛒 Ver pedido</button></div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, onSnapshot, addDoc, updateDoc, setDoc, collection, query, where, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({ apiKey: "AIzaSyDYul8Os92mtNRjnV-Zxe_GA8Z8ymrWfJ0", authDomain: "ff-atendimento.firebaseapp.com", projectId: "ff-atendimento",
+  storageBucket: "ff-atendimento.firebasestorage.app", messagingSenderId: "466557786402", appId: "1:466557786402:web:98ad4085442de6d3cd6d7b" });
+const db = getFirestore(app), $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ehProv = n => /^P/.test(String(n ?? ""));   // v34: SS aberta sem internet, ainda sem o número oficial
+const fmtSS = n => ehProv(n) ? "aguardando número" : String(n ?? "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const norm = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+const hBR = v => { const d = !v ? null : v.toDate ? v.toDate() : new Date(v); return d && !isNaN(d) ? d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""; };
+const P = new URLSearchParams(location.search);
+// v7: o app guarda quem é o técnico (link pessoal usado uma vez) e abre direto, sem colar link
+const ID0 = (() => { try { return JSON.parse(localStorage.getItem("ff_id_tec") || "null"); } catch (e) { return null; } })() || {};
+const TID = P.get("t") || ID0.t || "", K = P.get("k") || ID0.k || "", NOME = P.get("n") || ID0.n || "";
+if (P.get("t") && P.get("k")) { try { localStorage.setItem("ff_id_tec", JSON.stringify({ t: TID, k: K, n: NOME })); } catch (e) { } }
+const ROT = { pendente: "Aguardando almoxarifado", validado: "Em separação", entregue: "Entregue – confirme o recebimento", parcial: "Entregue parcial – confirme o recebimento", recebido: "Recebido" };
+let FP = null, NOVAS = [], MAQ = [], ACOMP = {}, FILA = null, CAT = [], SEL = null, CAR = [], PEDS = {}, unsubs = {};
+
+function erro(t) { $("erro").hidden = false; $("erro").textContent = t; }
+const RAIZ = /\/almoxarifado\//i.test(location.pathname) ? "../" : "";   // v5: na subpasta (PC) sobe um nível; no GitHub o arquivo está na raiz
+$("btAlmoco").href = `${RAIZ}almoco_TESTE.html?t=${encodeURIComponent(TID)}&k=${encodeURIComponent(K)}&n=${encodeURIComponent(NOME)}`;
+// v7: manifesto do app (atalho na tela inicial abre já com o técnico identificado)
+try {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 192; const g = cv.getContext("2d");
+  g.fillStyle = "#1B2A3A"; g.fillRect(0, 0, 192, 192); g.fillStyle = "#F2B705"; g.font = "bold 74px system-ui,sans-serif"; g.textAlign = "center"; g.fillText("FF", 96, 118);
+  const ico = cv.toDataURL("image/png");
+  const mf = { name: "Torre FF – Técnico", short_name: "Torre FF", start_url: location.href, scope: location.origin + "/", display: "standalone", background_color: "#1B2A3A", theme_color: "#1B2A3A", icons: [{ src: ico, sizes: "192x192", type: "image/png" }, { src: ico, sizes: "512x512", type: "image/png" }] };
+  const lk = document.createElement("link"); lk.rel = "manifest"; lk.href = URL.createObjectURL(new Blob([JSON.stringify(mf)], { type: "application/manifest+json" })); document.head.appendChild(lk);
+} catch (e) { }
+let PROMPT_INST = null;
+window.addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); PROMPT_INST = ev; });
+$("btInst").onclick = async () => {
+  if (PROMPT_INST) { PROMPT_INST.prompt(); try { await PROMPT_INST.userChoice; } catch (e) { } PROMPT_INST = null; return; }
+  aviso("No Chrome: toque nos 3 pontinhos ⋮ › \"Adicionar à tela inicial\". No iPhone (Safari): botão Compartilhar › \"Adicionar à Tela de Início\". Depois abra pelo ícone, sem colar link.");
+};
+if (!TID || !K) erro("Link inválido. Peça ao ADM o seu link pessoal.");
+else {
+  $("ola").textContent = NOME ? saud() + ", " + NOME : "";
+  onSnapshot(doc(db, "fila_tecnico", `${TID}_${K}`), s => {
+    if (semResp(s)) return; $("erro").hidden = true;
+    FP = s.exists() ? s.data() : { ss: [], pedidos: [] }; kvGravar("fp", FP);
+    juntarFila(); ouvirPedidos([...(FILA.pedidos || []), ...meus()]);
+  }, () => erro("Não foi possível carregar agora. Verifique a internet."));
+  carregarCatalogo();
+  ouvirResidente();
+}
+// v33 (Lobo 24/12): OPERAÇÃO RESIDENTE – o próprio técnico abre a SS no app.
+//   fila_tecnico/<t>_<k>_maq   = máquinas do cliente residente (gravado pelo script publicar_maquinas_residente; quem não tem esse registro não vê o botão)
+//   fila_tecnico/<t>_<k>_novas = SS abertas por ele no app (aparecem na hora, mesmo com o Painel ADM fechado)
+const ACENTO = { FABRICA: "Fábrica", MATERIA: "Matéria", EXPEDICAO: "Expedição", RECICLAVEL: "Reciclável", RECICLAVEIS: "Recicláveis", INFLAMAVEL: "Inflamável", INFLAMAVEIS: "Inflamáveis", PATIO: "Pátio", MANUTENCAO: "Manutenção", PRODUCAO: "Produção", HS: "HS", MRO: "MRO" };
+function cliTx(x) {   // só o texto da tela; o nome do cliente gravado na SS não muda
+  const c = String((x && x.cliente) || ""); if (!semPecas(x)) return c;
+  const s = c.replace(/^\s*ABBOTT(\s+LABORAT[OÓ]RIOS\s+DO\s+BRASIL(\s+LTDA\.?)?)?/i, "").replace(/^[\s\-–·]*(SETOR\b)?[\s\-–·]*/i, "").replace(/\bMT\.?\s*PRIMA\b/i, "MATERIA PRIMA").replace(/\bALMOX\b\.?/i, "ALMOXARIFADO").trim();
+  return s ? "Setor " + s.split(/\s+/).map(p => ACENTO[norm(p)] || titulo(p)).join(" ").replace("Matéria Prima", "Matéria-Prima") : "";
+}
+const motFilha = x => x.motivo_filha || (NOVAS.find(y => String(y.numero) === String(x.numero)) || {}).motivo_filha || "";   // Lobo 25/12: por que a filha está na lista
+function juntarFila() {
+  if (!FP) return;
+  const ja = new Set((FP.ss || []).map(x => String(x.numero)));
+  const nv = new Set(NOVAS.map(x => String(x.numero)));
+  const todas = [...(FP.ss || []), ...NOVAS.filter(x => !ja.has(String(x.numero)) && ACOMP[x.acompanhar] !== "cancelada"), ...NOVLOC.filter(x => !ja.has(String(x.numero)) && !nv.has(String(x.numero)))];
+  // Lobo 25/12: a SS filha da residente só aparece no dia dela (próximo dia útil) e é a PRIMEIRA da lista; depois vêm as programadas do cronograma
+  const hoje = hojeISO(), dataDe = x => x.programada_para || ([...NOVAS, ...NOVLOC].find(y => String(y.numero) === String(x.numero)) || {}).programada_para || "", eFilha = x => semPecas(x) && !!x.ss_pai;
+  const vis = todas.filter(x => !(eFilha(x) && dataDe(x) > hoje));
+  FILA = Object.assign({}, FP, { ss: [...vis.filter(eFilha), ...vis.filter(x => !eFilha(x))] });
+  renderSS(); ouvirExec();
+}
+setInterval(() => { if (NOVAS.length || NOVLOC.length) juntarFila(); }, 60000);   // virou o dia: a filha entra sozinha
+function ouvirResidente() {
+  onSnapshot(doc(db, "fila_tecnico", `${TID}_${K}_maq`), d => { if (semResp(d)) return; MAQ = (d.exists() && d.data().itens) || []; kvGravar("maq", MAQ); $("btNova").hidden = !MAQ.length; if (FILA) renderSS(); }, () => { });
+  onSnapshot(doc(db, "fila_tecnico", `${TID}_${K}_novas`), d => {
+    if (semResp(d)) return; NOVAS = (d.exists() && d.data().ss) || []; kvGravar("novas", NOVAS);
+    NOVAS.forEach(x => { const c = x.acompanhar; if (!c || ACOMP[c] !== undefined) return; ACOMP[c] = ""; onSnapshot(doc(db, "acompanhar", c), a => { if (semResp(a)) return; ACOMP[c] = a.exists() ? String(a.data().status || "") : "cancelada"; juntarFila(); }, () => { }); });   // SS cancelada ou apagada no Painel sai da lista
+    juntarFila();
+  }, () => { });
+}
+function meus() { try { return JSON.parse(localStorage.getItem("ff_pedidos_" + TID) || "[]"); } catch (e) { return []; } }
+function guardarMeu(id) { try { const L = meus(); L.unshift(id); localStorage.setItem("ff_pedidos_" + TID, JSON.stringify(L.slice(0, 30))); } catch (e) { } }
+
+let PODER = {};
+function ouvirPoder() { onSnapshot(doc(db, "catalogo_pecas", "poder"), d => { PODER = {}; ((d.exists() && d.data().itens) || []).forEach(s => { const [c, q] = s.split("\u001f"); PODER[c] = Number(q) || 0; }); }, () => { }); }
+const dispo = p => Math.max(0, (p.es || 0) - (PODER[p.c] || 0));   // disponível = estoque do GC − em poder dos técnicos
+async function carregarCatalogo() {
+  ouvirPoder();
+  try {
+    const m = await getDoc(doc(db, "catalogo_pecas", "meta")); if (!m.exists()) return;
+    for (let i = 0; i < m.data().partes; i++) {
+      const d = await getDoc(doc(db, "catalogo_pecas", "indice_" + i));
+      (d.data().itens || []).forEach(s => { const [c, de, lo, es, fo] = s.split("\u001f"); CAT.push({ c, d: de, lo, es: Number(es) || 0, fo, k: norm(c + " " + de) }); });
+    }
+  } catch (e) { erro("Não carreguei o cadastro de peças: " + (e.code || e.message)); }
+}
+
+// v24 (Lobo 21/12): Abbott é programação mensal com peças da própria Abbott – sem pedido de peças, catálogo nem corte das 16h30
+const idSS = x => semPecas(x) ? "· " + [x.local_setor, x.serie ? "Série " + x.serie : ""].filter(Boolean).join(" · ") : (x.tag || "");   // v32: residente sem o código ABT
+const semPecas = x => /abbott/i.test(String((x && x.cliente) || ""));
+// desenho do tipo de equipamento (só aparência)
+function icoEq(t) {
+  t = String(t || "").toLowerCase();
+  // v32 (Lobo 24/12): cada tipo com o seu desenho – transpaleteira elétrica (bateria com raio) separada da paleteira manual; empilhadeira elétrica (raio) e a combustão (escapamento)
+  const RAIO = (x, y) => `<path d="M${x + 4.500} ${y}l-4.500 7h3.500l-1.500 5.500 5.500-7.500h-3.500l1.500-5z" fill="var(--icf,#fff)" stroke="none"/>`;
+  const EMP = '<path d="M14 3v37M19 3v37M2 40h12M14 10h5M14 22h5"/><path d="M19 27h10l4 5h22v8H19z" fill="currentColor" stroke-linejoin="round"/><path d="M28 27l4-19h19l3 24M41 32v-8h7"/><circle cx="27" cy="42" r="4.500" fill="var(--icf,#fff)"/><circle cx="50" cy="42" r="4.500" fill="var(--icf,#fff)"/>';
+  const g = /transpaleteira/.test(t) ? '<path d="M15 19L10 5M5 5h10"/><path d="M11 19h18v19H11z" fill="currentColor"/><path d="M29 37h29"/><circle cx="18" cy="42" r="3.500" fill="var(--icf,#fff)"/><circle cx="52" cy="42" r="2.500" fill="var(--icf,#fff)"/>' + RAIO(15, 21)
+    : /empilhadeira.*combust/.test(t) ? EMP + '<path d="M59 40V20"/><circle cx="58" cy="13" r="2.200" fill="currentColor"/><circle cx="59" cy="5" r="1.600" fill="currentColor"/>'
+    : /empilhadeira.*el[eé]tric/.test(t) ? EMP + '<path d="M39 11l-4 6h3.200l-1.300 5 5-6.600h-3.200l1.300-4.400z" fill="currentColor" stroke="none"/>'
+    : /paleteira/.test(t) ? '<path d="M14 6l7 26M9 6h10"/><path d="M17 32h9v7H17z" fill="currentColor"/><path d="M26 38h32"/><circle cx="21" cy="42" r="3.5"/><circle cx="52" cy="42" r="2.5"/>'
+    : /carrinho/.test(t) ? '<path d="M10 14h36v18H10zM17 14V9h6v5M33 14V9h6v5M6 36h48M54 36V12"/><circle cx="15" cy="41" r="3.5"/><circle cx="45" cy="41" r="3.5"/>'
+    : /carregador/.test(t) ? '<rect x="8" y="5" width="28" height="38" rx="3"/><path d="M14 12h16v8H14zM23 25l-5 7h7l-4 6M36 34h8c6 0 8-3 8-8v-6M48 20h8M49 20v-5M55 20v-5"/>'
+    : /bateria/.test(t) ? '<rect x="7" y="13" width="48" height="29" rx="3"/><path d="M15 13V7h8v6M39 13V7h8v6M15 26h9M39 26h9M43.500 21.500v9M7 36h48"/>'
+    : /empilhadeira/.test(t) ? EMP
+    : '<circle cx="31" cy="24" r="9"/><path d="M31 6v7M31 35v7M13 24h7M42 24h7M18 11l5 5M39 32l5 5M44 11l-5 5M23 32l-5 5"/>';
+  return `<svg class="icq" viewBox="0 0 62 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g}</svg>`;
+}
+function saud() { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }
+function clsSS(x) { const e = exs(x.numero); return e && e.fechada_em ? "feita" : e && e.inicio ? "anda" : x.status === "chegou" ? "chegou" : ""; }   // v28: só a aparência do cartão
+function renderSS() {
+  { const l = (FILA.ss || []).filter(x => !(EX[String(x.numero)] || {}).fim_em), sp = l.length > 0 && l.every(semPecas);
+    $("cCat").hidden = sp; $("hPed").parentElement.hidden = sp; if (sp || semPecas(SEL)) $("cPed").hidden = true; }
+  const L = (FILA.ss || []).filter(s => !(EX[String(s.numero)] || {}).fim_em);   // v17 (item 33): SS encerrada e assinada sai da lista
+  $("nomeTec").textContent = FILA.nome || NOME || "";
+  $("ola").textContent = saud() + (FILA.nome || NOME ? ", " + (FILA.nome || NOME) : "");
+  { const an = L.filter(x => (exs(x.numero) || {}).inicio && !(exs(x.numero) || {}).fechada_em).length, fe = L.filter(x => (exs(x.numero) || {}).fechada_em).length;
+    $("resumo").textContent = L.length ? [L.length + (L.length > 1 ? " serviços na sua lista" : " serviço na sua lista"), an ? an + " em andamento" : "", fe ? fe + (fe > 1 ? " aguardando assinatura" : " aguardando assinatura") : ""].filter(Boolean).join(", ") : "Sua lista está em dia"; }
+  $("oper").hidden = !(MAQ.length || (L.length && L.every(semPecas)));
+  $("lSS").classList.remove("mut");
+  $("lSS").innerHTML = L.length ? `<div class="mastro">` + L.map(s => { const id = semPecas(s) ? ([s.local_setor, s.serie ? "Série " + s.serie : ""].filter(Boolean).join(" · ") || s.equipamento) : s.tag && s.tag !== "NI00" ? s.tag : s.serie ? "Série " + s.serie : s.equipamento, c = clsSS(s);   // v29: Abbott = setor + série
+    return `<div class="ss ${c} ${SEL && SEL.numero === s.numero ? "on" : ""}" data-ss="${s.numero}">${c === "anda" ? '<span class="agora">Em andamento</span>' : ""}<div class="cab"><div class="tx"><div class="idt">${esc(id)}</div><div class="eqp">${esc([s.equipamento, s.modelo].filter(Boolean).join(" "))}</div><div class="mut">${esc(cliTx(s))}</div>${s.ss_pai && semPecas(s) ? `<div><span class="filha">Filha da SS ${fmtSS(s.ss_pai)}</span></div>${motFilha(s) ? `<div class="motf">Motivo: <b>${esc(motFilha(s))}</b></div>` : ""}` : ""}<span class="n">SS ${fmtSS(s.numero)}${s.tipo ? ", " + esc(String(s.tipo).toLowerCase()) : ""}</span></div>${icoEq(s.equipamento)}</div>${!semPecas(s) && (s.endereco || s.mapa) ? `<div class="mut">📍 ${esc(s.endereco || "")}${s.mapa ? ` <a href="${esc(s.mapa)}" target="_blank" rel="noopener" style="font-weight:700">Abrir rota</a>` : ""}</div>` : ""}${ehAval(s) ? '<div class="mut" style="font-weight:700">Avaliação técnica – sem pedido de peças</div>' : ""}${btChegada(s)}</div>`; }).join("") + `</div>`
+    + barrasEncerrar() + `<div class="mut dica">${L.every(semPecas) ? "Toque na SS para ver o histórico." : "Toque na SS para pedir peças."}</div>` : `<div class="vaziotec">${icoEq("empilhadeira")}<b>Nenhum serviço agora</b><span class="mut">Quando o ADM designar uma SS, ela aparece aqui sozinha.</span></div>`;
+}
+// v7: SS do mesmo cliente (chamado): todas precisam estar FECHADAS antes do Encerrar (assinaturas em sequência)
+const exs = n => EX[String(n)] || null;
+// v8: SS "em atendimento" = chegou OU já iniciada/fechada no app (o Encerrar não depende mais do status "chegou")
+const emAtend = x => x.status === "chegou" || !!(exs(x.numero) && (exs(x.numero).inicio || exs(x.numero).fechada_em));
+function barrasEncerrar() {
+  const L = (FILA.ss || []).filter(s => emAtend(s) && !semPecas(s)), clis = [...new Set(L.map(s => s.cliente))], out = [];
+  // v30: Operação Residente – Encerrar e assinatura POR SS (não por cliente)
+  (FILA.ss || []).filter(s => semPecas(s) && emAtend(s) && (exs(s.numero) || {}).fechada_em && !(exs(s.numero) || {}).fim_em).forEach(s =>
+    out.push(`<div class="card fechada" style="margin-top:8px"><b>SS ${fmtSS(s.numero)} · ${esc([s.local_setor, s.serie ? "Série " + s.serie : ""].filter(Boolean).join(" · ") || cliTx(s))}</b><div class="mut">SS fechada.</div><button class="bt ok" data-enc="SS:${s.numero}">🏁 Encerrar e coletar a assinatura</button></div>`));
+  clis.forEach(c => {
+    const g = (FILA.ss || []).filter(s => s.cliente === c && !(exs(s.numero) || {}).fim_em);   // v11: TODAS as SS do cliente, mesmo as ainda não iniciadas
+    if (!g.length) return;
+    const falta = g.filter(s => !(exs(s.numero) || {}).fechada_em);
+    if (!falta.length) out.push(`<div class="card fechada" style="margin-top:8px"><b>${esc(c)}</b><div class="mut">${g.length > 1 ? "Todas as " + g.length + " SS estão fechadas." : "SS fechada."}</div><button class="bt ok" data-enc="${esc(c)}">🏁 Encerrar e coletar assinaturas (${g.length})</button></div>`);
+    else if (g.length > 1) out.push(`<div class="aguard">${esc(c)}: falta fechar ${falta.map(s => "SS " + fmtSS(s.numero)).join(", ")} para liberar o Encerrar.</div>`);
+  });
+  return out.join("");
+}
+document.addEventListener("click", ev => {
+  if (ev.target.closest("[data-mnt],[data-esp],[data-libesp],[data-enc]")) return;
+  const s = ev.target.closest("[data-ss]");
+  if (s && ehAval((FILA.ss || []).find(x => String(x.numero) === s.dataset.ss))) { aviso("Avaliação técnica: não se pede peça. Registre o que encontrou e as peças necessárias ao fechar a SS."); return; }   // v15 (Lobo 18/12)
+  if (s) { SEL = (FILA.ss || []).find(x => String(x.numero) === s.dataset.ss); CAR = []; $("cPed").hidden = semPecas(SEL); $("ssSel").textContent = fmtSS(SEL.numero); $("cHist").innerHTML = histHtml(SEL, true); renderSS(); renderCar(); sugerirCatalogo(SEL); $("busca").focus(); return; }
+  const r = ev.target.closest("[data-add]");
+  if (r) { adicionar(r.dataset.add); return; }
+  const mn = ev.target.closest("[data-menos]"), ma = ev.target.closest("[data-mais]");
+  if (mn) { const i = CAR[+mn.dataset.menos]; i.qtd = Math.max(1, i.qtd - 1); renderCar(); return; }
+  if (ma) { CAR[+ma.dataset.mais].qtd += 1; renderCar(); return; }
+  const x = ev.target.closest("[data-rm]");
+  if (x) { CAR.splice(+x.dataset.rm, 1); renderCar(); return; }
+  const c = ev.target.closest("[data-conf]");
+  if (c) confirmar(c.dataset.conf, c);
+});
+$("busca").oninput = () => {
+  const q = norm($("busca").value.trim()); if (q.length < 2) { $("res").hidden = true; return; }
+  const exato = CAT.filter(p => norm(p.c) === q), termos = q.split(/\s+/);
+  const L = exato.concat(CAT.filter(p => norm(p.c) !== q && termos.every(t => p.k.includes(t)))).slice(0, 25);
+  $("res").hidden = false;
+  $("res").innerHTML = L.length ? L.map(p => `<div data-add="${esc(p.c)}">${p.fo ? `<img src="${esc(p.fo)}" loading="lazy">` : ""}<span><span class="c">${esc(p.c)}</span><br>${esc(p.d)}<br><span class="mut">${dispo(p) > 0 ? "disponível: " + dispo(p) : "sem disponível no sistema"}</span></span></div>`).join("") : `<div>Nenhuma peça encontrada.</div>`;
+};
+function adicionar(cod) {
+  const p = CAT.find(x => x.c === cod); if (!p) return;
+  const j = CAR.find(x => x.codigo === p.c);
+  if (j) { j.qtd += 1; aviso(`${p.c}: quantidade agora ${j.qtd}`); } else { CAR.push({ codigo: p.c, descricao: p.d, qtd: 1 }); aviso(`${p.c} adicionado (${CAR.length} item(ns) no pedido)`); }
+  $("busca").value = ""; $("res").hidden = true; renderCar(); $("busca").focus();
+}
+$("busca").addEventListener("keydown", ev => {
+  if (ev.key !== "Enter") return; ev.preventDefault();
+  const q = norm($("busca").value.trim()); const p = CAT.find(x => norm(x.c) === q) || (document.querySelector("#res [data-add]") && CAT.find(x => x.c === document.querySelector("#res [data-add]").dataset.add));
+  if (p) adicionar(p.c);
+});
+function aviso(t) { const d = document.createElement("div"); d.textContent = t; d.style.cssText = "position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#1B2A3A;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:1200;max-width:90%;text-align:center"; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+function renderCar() {
+  $("carrinho").innerHTML = (CAR.length ? `<div class="mut" style="margin-bottom:4px">Itens do pedido (${CAR.length}) – busque e toque para adicionar mais:</div>` : "") + CAR.map((i, n) => `<div class="it"><div class="d"><b class="mono">${esc(i.codigo)}</b><br><span class="mut">${esc(i.descricao)}</span>${i.extra && i.extra.vinculo && i.extra.vinculo !== "gc" ? `<div class="fabav">⚠ código do fabricante – o almoxarifado vincula ao Gestão Click</div>` : ""}</div><span class="qt"><button class="bt x" data-menos="${n}">−</button><input inputmode="numeric" value="${i.qtd}" data-q="${n}"><button class="bt x" data-mais="${n}">+</button></span><button class="bt x" data-rm="${n}">✕</button></div>`).join("");
+  $("enviar").disabled = !CAR.length;
+  const d = new Date(); $("avCorte").hidden = !(d.getHours() * 60 + d.getMinutes() >= 16 * 60 + 30);
+}
+document.addEventListener("input", ev => { if (ev.target.dataset.q != null) CAR[+ev.target.dataset.q].qtd = Math.max(1, Math.floor(Number(ev.target.value) || 1)); });
+
+$("enviar").onclick = async () => {
+  if (!SEL || !CAR.length) return;
+  $("enviar").disabled = true;
+  const d = new Date(), apos = d.getHours() * 60 + d.getMinutes() >= 16 * 60 + 30;
+  const ref = new Date(d); if (apos) ref.setDate(ref.getDate() + 1);
+  const diaRef = `${ref.getFullYear()}-${String(ref.getMonth() + 1).padStart(2, "0")}-${String(ref.getDate()).padStart(2, "0")}`;
+  try {
+    const r = await addDoc(collection(db, "pedidos_pecas"), {
+      status: "pendente", criado_em: serverTimestamp(), hora_celular: d.toISOString(), chave: K, tecnico_id: TID, tecnico_nome: FILA.nome || NOME,
+      ss: SEL.numero, cliente: SEL.cliente, tag: SEL.tag, equipamento: SEL.equipamento, dia_ref: diaRef,
+      itens: CAR.map(i => ({ codigo: i.codigo, descricao: i.descricao, qtd: i.qtd, ...(i.extra || {}) }))
+    });
+    guardarMeu(r.id); CAR = []; renderCar(); aviso("Pedido enviado ao almoxarifado ✔ – pode fazer outro pedido para esta SS se precisar");
+    ouvirPedidos([r.id, ...meus()]);
+  } catch (e) { erro("Pedido não enviado: " + (e.code || e.message)); $("enviar").disabled = false; }
+};
+
+function ouvirPedidos(ids) {
+  [...new Set(ids)].forEach(id => {
+    if (unsubs[id]) return;
+    unsubs[id] = onSnapshot(doc(db, "pedidos_pecas", id), s => { if (s.exists()) PEDS[id] = { id, ...s.data() }; renderPeds(); atualizarPecasFecho(); }, () => { });
+  });
+}
+function renderPeds() {
+  const L = Object.values(PEDS).sort((a, b) => (b.criado_em?.seconds || 0) - (a.criado_em?.seconds || 0));
+  $("lPed").innerHTML = L.length ? L.map(p => {
+    const entregue = ["entregue", "parcial"].includes(p.status);
+    const itens = (p.itens || []).map(i => `<div class="it"><div class="d"><b class="mono">${esc(i.codigo)}</b> ${esc(i.descricao)}</div><div class="mono">${p.status === "pendente" ? `pedido ${i.qtd}` : `${i.qtd_entregue ?? 0}/${i.qtd}`}</div></div>`).join("");
+    // v3: depois de recebido, o técnico informa o destino das peças (até o almoxarife encerrar a prestação de contas)
+    const dest = p.status === "recebido" && !p.prestacao_em;
+    const resumo = p.destinos ? resumoDestino(p) : "";
+    return `<div class="ss" style="cursor:default"><span class="n">SS ${fmtSS(p.ss)}</span> · <span class="st ${p.status}">${esc(ROT[p.status] || p.status)}</span>${p.prestacao_em ? ` <span class="st dest">Prestação de contas conferida</span>` : p.destinos ? ` <span class="st dest">Peças aplicadas</span>` : ""}<div class="mut">${hBR(p.criado_em)}${p.recebido_em ? " · recebido " + hBR(p.recebido_em) : ""}${p.destino_em ? " · aplicadas " + hBR(p.destino_em) : ""}</div>${itens}
+      ${resumo}
+      ${entregue ? `<button class="bt ok" data-conf="${p.id}">✔ Confirmo que recebi as peças solicitadas</button>` : ""}
+      ${dest ? `<button class="bt pri" data-dest="${p.id}">🔧 ${p.destinos ? "Corrigir a aplicação" : "Aplicar as peças na SS"}</button>` : ""}</div>`;
+  }).join("") : "Nenhum pedido.";
+}
+async function confirmar(id, b) {
+  b.disabled = true;
+  try { await updateDoc(doc(db, "pedidos_pecas", id), { status: "recebido", recebido_em: serverTimestamp(), recebido_chave: K, recebido_modo: "ok_app_teste" }); }
+  catch (e) { erro("Não confirmou: " + (e.code || e.message)); b.disabled = false; }
+}
+
+// ---------------------------------------------------------------- v3 (26/11/2026): destino das peças (lista do Lobo de 24/11, motivos confirmados 26/11)
+// Peça retirada da máquina: Descarte ou Reparo (+ motivo). Peça não usada: volta ao estoque.
+const MOTIVOS = {
+  "Controlador": ["Problema de bateria", "Cabo de potência frouxo", "Empurrar pallet no piso", "Piso irregular", "Superaquecimento", "Rolamento direcional"],
+  "Chave de aceleração": ["Não obedece ao comando", "Quebrada"],
+  "Bobina de freio": ["Bateria", "Regulagem"],
+  "Mini alavanca": ["Desgaste", "Quebrada"],
+  "Chicote": ["Mastigado", "Aquecimento", "Desgaste"],
+  "Motor bomba": ["Bateria", "Cabo de ligação", "Superaquecimento", "Rolamento direcional"],
+  "Motor de direção": ["Bateria", "Rolamento direcional"],
+  "Conversor DC/DC": ["Bateria", "Cinta de aterramento"],
+  "Motor de tração": ["Bateria", "Cabo de potência"],
+  "Outra peça": []
+};
+const TIPOS = Object.keys(MOTIVOS);
+const SO_DESCARTE = /\b(OLEO|MANGUEIRA|ROLAMENTO)\b/;   // óleo, mangueira e rolamento: só descarte (24/11)
+function tipoDaPeca(desc) {
+  const d = norm(desc);
+  if (/CONTROLADOR/.test(d)) return "Controlador";
+  if (/CHAVE.*ACELER|ACELERADOR/.test(d)) return "Chave de aceleração";
+  if (/BOBINA.*FREIO|FREIO.*BOBINA/.test(d)) return "Bobina de freio";
+  if (/MINI ?ALAVANCA/.test(d)) return "Mini alavanca";
+  if (/CHICOTE/.test(d)) return "Chicote";
+  if (/MOTOR.*BOMBA|MOTOBOMBA/.test(d)) return "Motor bomba";
+  if (/MOTOR.*DIRE/.test(d)) return "Motor de direção";
+  if (/MOTOR.*TRA[CÇ]/.test(d)) return "Motor de tração";
+  if (/CONVERSOR|DC ?\/? ?DC/.test(d)) return "Conversor DC/DC";
+  return "Outra peça";
+}
+let DST = null;   // { id, linhas: [{ x, codigo, descricao, ent, so_desc, nao_usada, ret: [{destino, tipo, motivo, outro, serie}] }] }
+function abrirDestino(id) {
+  const p = PEDS[id]; if (!p) return;
+  const ant = p.destinos || {};
+  const linhas = [];
+  (p.itens || []).forEach((i, x) => {
+    const ent = Number(i.qtd_entregue) || 0; if (ent <= 0) return;
+    const a = ant[x] || {}, so = SO_DESCARTE.test(norm(i.descricao));
+    const nao = Math.min(ent, Math.max(0, Number(a.nao_usada) || 0));
+    const ret = Array.from({ length: ent - nao }, (_, k) => ({ destino: so ? "descarte" : "", tipo: tipoDaPeca(i.descricao), motivo: "", outro: "", serie: "", ...((a.retiradas || [])[k] || {}) }));
+    linhas.push({ x, codigo: i.codigo, descricao: i.descricao, ent, so_desc: so, nao_usada: nao, ret });
+  });
+  DST = { id, linhas };
+  $("dstTit").textContent = `Aplicar peças · SS ${fmtSS(p.ss)}`;
+  $("dstErro").textContent = ""; $("dst").hidden = false; document.body.style.overflow = "hidden"; $("dst").scrollTop = 0;
+  renderDestino();
+}
+function ajustarRet(l) {
+  const n = l.ent - l.nao_usada;
+  while (l.ret.length < n) l.ret.push({ destino: l.so_desc ? "descarte" : "", tipo: tipoDaPeca(l.descricao), motivo: "", outro: "", serie: "" });
+  l.ret.length = n;
+}
+function renderDestino() {
+  $("dstLista").innerHTML = DST.linhas.map((l, li) => `<div class="dit">
+    <div><span class="c">${esc(l.codigo)}</span> · ${esc(l.descricao)}</div>
+    <div class="mut">Recebidas: <b>${l.ent}</b> · aplicadas na máquina: <b>${l.ent - l.nao_usada}</b></div>
+    <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-weight:600">Não usadas (voltam ao estoque):</span>
+      <span class="qt"><button class="bt x" data-dn="${li}|-1">−</button><b class="mono" style="min-width:26px;text-align:center">${l.nao_usada}</b><button class="bt x" data-dn="${li}|1">+</button></span></div>
+    ${l.ret.map((r, ri) => `<div class="dun">
+      <label>Peça retirada da máquina ${l.ret.length > 1 ? "nº " + (ri + 1) : ""}${l.so_desc ? " · só descarte (óleo, mangueira, rolamento)" : ""}</label>
+      <div class="dop"><button class="desc ${r.destino === "descarte" ? "on" : ""}" data-dd="${li}|${ri}|descarte">🗑 Descarte</button>${l.so_desc ? "" : `<button class="rep ${r.destino === "reparo" ? "on" : ""}" data-dd="${li}|${ri}|reparo">🔧 Reparo</button>`}</div>
+      ${r.destino === "reparo" ? `
+        <label>Tipo da peça</label>
+        <select data-dt="${li}|${ri}">${TIPOS.map(t => `<option ${t === r.tipo ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+        <label>Diagnóstico (motivo do reparo)</label>
+        <select data-dm="${li}|${ri}"><option value="">– escolha o diagnóstico –</option>${[...MOTIVOS[r.tipo] || [], "Outro"].map(m => `<option ${m === r.motivo ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>
+        ${r.motivo === "Outro" ? `<input data-do="${li}|${ri}" placeholder="Descreva o motivo (obrigatório)" value="${esc(r.outro)}">` : ""}
+        <input data-ds="${li}|${ri}" placeholder="Nº de série da peça retirada (se tiver)" value="${esc(r.serie)}">` : ""}
+    </div>`).join("")}
+  </div>`).join("") || `<div class="mut">Nenhuma peça entregue neste pedido.</div>`;
+}
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-dest]"); if (a) { abrirDestino(a.dataset.dest); return; }
+  if (!DST) return;
+  const n = ev.target.closest("[data-dn]");
+  if (n) { const [li, d] = n.dataset.dn.split("|").map(Number), l = DST.linhas[li]; l.nao_usada = Math.max(0, Math.min(l.ent, l.nao_usada + d)); ajustarRet(l); renderDestino(); return; }
+  const b = ev.target.closest("[data-dd]");
+  if (b) { const [li, ri, v] = b.dataset.dd.split("|"); const r = DST.linhas[+li].ret[+ri]; r.destino = v; renderDestino(); return; }
+});
+document.addEventListener("change", ev => {
+  if (!DST) return;
+  const t = ev.target, k = t.dataset.dt || t.dataset.dm; if (!k) return;
+  const [li, ri] = k.split("|").map(Number), r = DST.linhas[li].ret[ri];
+  if (t.dataset.dt) { r.tipo = t.value; r.motivo = ""; r.outro = ""; } else r.motivo = t.value;
+  renderDestino();
+});
+document.addEventListener("input", ev => {
+  if (!DST) return;
+  const t = ev.target, k = t.dataset.do || t.dataset.ds; if (!k) return;
+  const [li, ri] = k.split("|").map(Number), r = DST.linhas[li].ret[ri];
+  if (t.dataset.do) r.outro = t.value; else r.serie = t.value;
+});
+$("dstFechar").onclick = () => { $("dst").hidden = true; document.body.style.overflow = ""; DST = null; };
+$("dstSalvar").onclick = async () => {
+  const falta = [];
+  DST.linhas.forEach(l => l.ret.forEach((r, ri) => {
+    const nome = `${l.codigo}${l.ret.length > 1 ? " (peça " + (ri + 1) + ")" : ""}`;
+    if (!r.destino) falta.push(`${nome}: escolha Descarte ou Reparo`);
+    else if (r.destino === "reparo" && !r.motivo) falta.push(`${nome}: escolha o diagnóstico do reparo`);
+    else if (r.destino === "reparo" && r.motivo === "Outro" && r.outro.trim().length < 3) falta.push(`${nome}: descreva o motivo`);
+  }));
+  if (falta.length) { $("dstErro").innerHTML = falta.map(esc).join("<br>"); return; }
+  const destinos = {};
+  DST.linhas.forEach(l => {
+    destinos[l.x] = { nao_usada: l.nao_usada, aplicada: l.ent - l.nao_usada,
+      retiradas: l.ret.map(r => r.destino === "reparo" ? { destino: "reparo", tipo: r.tipo, motivo: r.motivo === "Outro" ? "Outro: " + r.outro.trim() : r.motivo, serie: r.serie.trim() } : { destino: "descarte" }) };
+  });
+  $("dstSalvar").disabled = true;
+  try {
+    await updateDoc(doc(db, "pedidos_pecas", DST.id), { destinos, destino_em: serverTimestamp(), destino_chave: K });
+    $("dst").hidden = true; document.body.style.overflow = ""; DST = null; aviso("Peças aplicadas na SS ✔ – o almoxarife confere na prestação de contas");
+  } catch (e) { $("dstErro").textContent = "Não salvou: " + (e.code || e.message) + (e.code === "permission-denied" ? " – as regras do banco precisam ser atualizadas (v9.1)." : ""); }
+  $("dstSalvar").disabled = false;
+};
+function resumoDestino(p) {
+  const d = p.destinos || {}; let est = 0, des = 0, rep = [];
+  Object.entries(d).forEach(([x, v]) => { est += Number(v.nao_usada) || 0; (v.retiradas || []).forEach(r => { if (r.destino === "reparo") rep.push(`${(p.itens[x] || {}).codigo} – ${r.motivo}`); else des++; }); });
+  return `<div class="mut" style="margin-top:6px">Aplicação: <b>${est}</b> retorno ao estoque · <b>${des}</b> descarte · <b>${rep.length}</b> reparo${rep.length ? " (" + rep.map(esc).join("; ") + ")" : ""}</div>`;
+}
+
+// ---------------------------------------------------------------- catálogos (no teste abrem do computador: pasta Atendimentos\catalogos)
+const BASE_CAT = RAIZ + "catalogos/";
+const CATALOGOS = [
+  ["Still", "Still/Catalogo_FF_Still_FMX_FMX_1930_NG.pdf", "Still FMX NG (1930)", ["FMXNG", "1930"]],
+  ["Still", "Still/Catalogo_FF_Still_FMX_FMX_2012_Rev_11.pdf", "Still FMX 2012", ["FMX"]],
+  ["Still", "Still/Catalogo_FF_Still_FMX_FMX_1834_2011_Rev_40.pdf", "Still FMX 1834 (2011) Rev 40", ["FMX", "1834"]],
+  ["Still", "Still/Catalogo_FF_Still_FMX_FMX_1834_2011_Rev_32.pdf", "Still FMX 1834 (2011) Rev 32", ["FMX", "1834"]],
+  ["Still", "Still/Catalogo_FF_Still_FME.pdf", "Still FME", ["FME"]],
+  ["Still", "Still/Catalogo_FF_Still_EGV.pdf", "Still EGV", ["EGV", "EJC"]],
+  ["Still", "Still/Catalogo_FF_Still_EGU.pdf", "Still EGU", ["EGU"]],
+  ["Still", "Still/Catalogo_FF_Still_ERX.pdf", "Still ERX", ["ERX"]],
+  ["Still", "Still/Catalogo_FF_Still_EXV.pdf", "Still EXV", ["EXV"]],
+  ["Still", "Still/Catalogo_FF_Still_KMSX.pdf", "Still KMSX", ["KMSX"]],
+  ["Still", "Still/Catalogo_FF_Still_CLX_CLX25_nacional_BR_Rev_04.pdf", "Still CLX25 nacional", ["CLX"]],
+  ["Still", "Still/Catalogo_FF_Still_CLX_CLX_importada_Rev_06.pdf", "Still CLX importada", ["CLX"]],
+  ["Still", "Still/Catalogo_FF_Still_RX20.pdf", "Still RX20", ["RX20"]],
+  ["Linde", "Linde/Catalogo_FF_Linde_H25.pdf", "Linde H25 / H20", ["H25", "H20"]],
+  ["Linde", "Linde/Catalogo_FF_Linde_R17.pdf", "Linde R17", ["R17"]],
+  ["Linde", "Linde/Catalogo_FF_Linde_T18.pdf", "Linde T18", ["T18"]],
+  ["SAS", "SAS/Catalogo_FF_SAS_EPL.pdf", "SAS EPL", ["EPL"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PR_PR20i.pdf", "Paletrans PR20i", ["PR20I"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PR_PR17.pdf", "Paletrans PR17", ["PR17"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PR_PR16_PR20.pdf", "Paletrans PR16 / PR20", ["PR16", "PR20"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PTL16.pdf", "Paletrans PTL16", ["PTL16"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PT16_PT_2025-2026.pdf", "Paletrans PT16 (2025–2026)", ["PT16"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PT16_PT_2015-03-2025.pdf", "Paletrans PT16 (2015–03/2025)", ["PT16"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_PT16_PT_Fast.pdf", "Paletrans PT16 Fast", ["PTFAST", "PT16FAST"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_TE25.pdf", "Paletrans TE25", ["TE25"]],
+  ["Paletrans", "Paletrans/VersaoFFComCodigosGestaoClick/Catalogo_FF_Paletrans_TME.pdf", "Paletrans TME", ["TME"]]
+];
+let EQUIPS = [];
+const compacto = t => norm(t).replace(/[^A-Z0-9]/g, "");
+function catalogosDoModelo(marca, modelo) {
+  const m = compacto(modelo), mc = compacto(marca);
+  if (!m) return [];
+  let L = CATALOGOS.filter(c => c[3].some(k => m.includes(k)) && (!mc || mc.includes(compacto(c[0])) || compacto(c[0]).includes(mc) || true));
+  if (L.some(c => c[3].includes("FMXNG")) && m.includes("FMXNG")) L = L.filter(c => c[3].includes("FMXNG"));
+  if (mc) { const daMarca = L.filter(c => mc.includes(compacto(c[0]))); if (daMarca.length) L = daMarca; }
+  return L;
+}
+function htmlCats(L, titulo) {
+  return (titulo ? `<div class="mut" style="margin-top:6px">${titulo}</div>` : "") + (L.length ? L.map(c => {
+    const nv = FAB.filter(v => v.pdf === c[1]).reduce((t, v) => t + v.n, 0);
+    return `<div class="cat"><div>📘 ${esc(c[2])}</div><small>${esc(c[0])}${nv ? ` · ${nv} peças no catálogo` : ""}</small>
+      <div class="catbt">${nv ? `<button class="bt pri sm" data-vercat="${esc(c[1])}" data-nomecat="${esc(c[2])}">🔎 Ver peças e pedir</button>` : ""}<a class="bt x" href="${BASE_CAT + c[1]}" target="_blank">📄 Abrir PDF</a></div></div>`;
+  }).join("") : `<div class="mut" style="margin-top:6px">Nenhum catálogo para este modelo ainda.</div>`);
+}
+async function carregarEquips() {
+  try { const d = await getDoc(doc(db, "catalogo_pecas", "equipamentos")); if (d.exists()) EQUIPS = (d.data().itens || []).map(s => { const [tag, marca, modelo, serie] = s.split("\u001f"); return { tag, marca, modelo, serie }; }); } catch (e) { }
+}
+carregarEquips();
+function sugerirCatalogo(ss) {
+  if (!ss) return;
+  const eq = EQUIPS.find(e => ss.tag && compacto(e.tag) === compacto(ss.tag)) || {};
+  const marca = ss.marca || eq.marca || "", modelo = ss.modelo || eq.modelo || "", serie = ss.serie || eq.serie || "";
+  const L = catalogosDoModelo(marca, modelo);
+  $("catSug").innerHTML = `<b>SS ${fmtSS(ss.numero)} · ${esc(ss.tag)}</b> ${esc([marca, modelo].filter(Boolean).join(" ")) || "(modelo não cadastrado)"}${serie ? ` · série ${esc(serie)}` : ""}` + htmlCats(L);
+}
+$("catBusca").oninput = () => {
+  const q = $("catBusca").value.trim(), qc = compacto(q);
+  if (qc.length < 2) { $("catRes").innerHTML = ""; return; }
+  const eq = EQUIPS.find(e => compacto(e.serie) === qc || compacto(e.tag) === qc);
+  if (eq) { $("catRes").innerHTML = htmlCats(catalogosDoModelo(eq.marca, eq.modelo), `${esc(eq.tag)} · ${esc([eq.marca, eq.modelo].join(" "))}${eq.serie ? " · série " + esc(eq.serie) : ""}`); return; }
+  const parc = EQUIPS.filter(e => qc.length >= 4 && compacto(e.serie).includes(qc)).slice(0, 5);
+  const L = catalogosDoModelo("", q);
+  $("catRes").innerHTML = htmlCats(L, L.length ? "Catálogos para o modelo digitado:" : "")
+    + (parc.length ? `<div class="mut" style="margin-top:8px">Séries parecidas: ${parc.map(e => `${esc(e.serie)} (${esc(e.tag)} ${esc(e.modelo)})`).join(" · ")}</div>` : "");
+};
+
+
+// ---------------------------------------------------------------- v2 (03/11/2026): catálogo clicável – peça do catálogo do fabricante entra no pedido
+let FAB = [], FABITENS = {}, MAPV = {}, VW = null, CATM = null, CATM_N = -1;
+const US = "\u001f";
+const catm = c => { if (CATM_N !== CAT.length) { CATM = {}; CAT.forEach(p => { CATM[p.c] = p; }); CATM_N = CAT.length; } return CATM[c]; };
+async function carregarFab() {
+  try {
+    const m = await getDoc(doc(db, "catalogo_fab", "meta")); if (!m.exists()) return;
+    FAB = (m.data().versoes || []).map(s => { const [id, marca, modelo, versao, pdf, ok, n, partes] = s.split(US); return { id, marca, modelo, versao, pdf, ok: ok === "1", n: +n || 0, partes: +partes || 1 }; });
+    if (SEL) sugerirCatalogo(SEL);
+  } catch (e) { }
+}
+carregarFab();
+async function carregarVinculos(marca) {
+  if (MAPV[marca]) return;
+  try { const d = await getDoc(doc(db, "vinculos_pecas", norm(marca))); MAPV[marca] = d.exists() ? (d.data().map || {}) : {}; } catch (e) { MAPV[marca] = {}; }
+}
+const efLink = it => { const g = (MAPV[VW.vs[0].marca] || {})[it.cod]; return g ? { gc: g, vinc: "gc" } : { gc: it.gc, vinc: it.vinc }; };
+async function abrirViewer(pdf, nome) {
+  const vs = FAB.filter(v => v.pdf === pdf); if (!vs.length) return;
+  VW = { pdf, nome, vs, itens: [], ver: "", conj: "", q: "", lim: 60 };
+  $("vw").hidden = false; document.body.style.overflow = "hidden"; $("vw").scrollTop = 0;
+  $("vwTit").textContent = nome; $("vwBusca").value = ""; $("vwMais").hidden = true;
+  $("vwLista").innerHTML = `<div class="mut" style="padding:14px">Carregando peças…</div>`;
+  try {
+    await Promise.all(vs.filter(v => !FABITENS[v.id]).map(async v => {
+      const L = [];
+      for (let i = 0; i < v.partes; i++) {
+        const d = await getDoc(doc(db, "catalogo_fab", `${v.id}_${i}`)); if (!d.exists()) continue;
+        const conjs = d.data().conjs || [];
+        (d.data().itens || []).forEach(s => { const [ci, pos, cod, des, qtd, pag, gc, vinc] = s.split(US); const conj = conjs[+ci] || ""; L.push({ ver: v.versao, conj, pos, cod, des, qtd, pag: +pag || 0, gc, vinc, k: norm(cod + " " + des + " " + conj) }); });
+      }
+      FABITENS[v.id] = L;
+    }));
+    await carregarVinculos(vs[0].marca);
+  } catch (e) { $("vwLista").innerHTML = `<div class="erro" style="padding:14px">Não carreguei as peças: ${esc(e.code || e.message)}</div>`; return; }
+  VW.itens = vs.flatMap(v => FABITENS[v.id]); VW.itens.forEach((it, n) => { it._i = n; });
+  $("vwVer").hidden = vs.length < 2;
+  $("vwVer").innerHTML = `<option value="">Todas as versões do catálogo</option>` + vs.map(v => `<option value="${esc(v.versao)}">${esc(v.versao)} (${v.n} peças)</option>`).join("");
+  montarConjuntos(); renderViewer();
+}
+function montarConjuntos() {
+  const base = VW.itens.filter(it => !VW.ver || it.ver === VW.ver), cj = [...new Set(base.map(it => it.conj))];
+  $("vwConj").innerHTML = `<option value="">Todos os conjuntos (${cj.length})</option>` + cj.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  VW.conj = "";
+}
+function linhaCat(it) {
+  const e = efLink(it), c = e.gc ? catm(e.gc) : null;
+  const badge = e.vinc === "gc" ? `<span class="bdg ok">Cód. FF ${esc(e.gc)}${c ? (dispo(c) > 0 ? " · disponível " + dispo(c) : " · sem disponível") : ""}</span>`
+    : e.vinc === "sug" ? `<span class="bdg wr">Sugestão FF ${esc(e.gc)} · o almoxarifado confirma</span>`
+    : `<span class="bdg cr">Sem código FF · o almoxarifado vincula</span>`;
+  return `<div class="pc"><div><span class="c">${esc(it.cod)}</span> <span class="mut">· pos. ${esc(it.pos)} · qtd ${esc(it.qtd)} no conjunto</span></div>
+    <div>${esc(it.des)}</div>${c && e.vinc === "gc" ? `<div class="mut">Gestão Click: ${esc(c.d)}</div>` : ""}
+    <div class="mut">${esc(it.conj)}${VW.vs.length > 1 ? " · " + esc(it.ver) : ""}</div><div>${badge}</div>
+    <div class="catbt"><button class="bt pri sm" data-pedcat="${it._i}">+ Pedir</button>${it.pag ? `<a class="bt x" href="${BASE_CAT + VW.pdf}#page=${it.pag}" target="_blank">📄 Ver desenho (pág. ${it.pag})</a>` : ""}</div></div>`;
+}
+function renderViewer() {
+  if (!VW) return;
+  const termos = norm(VW.q).split(/\s+/).filter(Boolean);
+  const L = VW.itens.filter(it => (!VW.ver || it.ver === VW.ver) && (!VW.conj || it.conj === VW.conj) && termos.every(t => it.k.includes(t)));
+  $("vwInfo").textContent = `${L.length} peça(s)${L.length > VW.lim ? ` · mostrando ${VW.lim}` : ""}`;
+  $("vwLista").innerHTML = L.length ? L.slice(0, VW.lim).map(linhaCat).join("") : `<div class="mut" style="padding:14px">Nenhuma peça encontrada. Tente outra palavra ou escolha "Todos os conjuntos".</div>`;
+  $("vwMais").hidden = L.length <= VW.lim;
+  $("vwSemSS").hidden = !!SEL;
+  $("vwQtd").textContent = SEL ? `${CAR.length} item(ns) no pedido · SS ${fmtSS(SEL.numero)}` : "Nenhuma SS escolhida";
+}
+function pedirCat(i) {
+  if (!SEL) { aviso("Feche esta tela e toque primeiro numa SS"); return; }
+  const it = VW.itens[i], e = efLink(it), c = e.gc ? catm(e.gc) : null, marca = VW.vs[0].marca;
+  const vinculo = e.vinc === "gc" ? "gc" : e.vinc === "sug" ? "sugerido" : "fabricante";
+  const codigo = vinculo === "gc" ? e.gc : it.cod;
+  const j = CAR.find(x => x.codigo === codigo);
+  if (j) { j.qtd += 1; aviso(`${codigo}: quantidade agora ${j.qtd}`); }
+  else { CAR.push({ codigo, descricao: vinculo === "gc" && c ? c.d : it.des, qtd: 1, extra: { origem: "catalogo", cod_fab: it.cod, marca, vinculo, sugestao_gc: vinculo === "sugerido" ? e.gc : "", catalogo: it.ver, conj: it.conj, pagina: it.pag || 0 } }); aviso(`${codigo} adicionado (${CAR.length} item(ns) no pedido)`); }
+  renderCar(); renderViewer();
+}
+function fecharViewer() { $("vw").hidden = true; document.body.style.overflow = ""; VW = null; }
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-vercat]"); if (a) { abrirViewer(a.dataset.vercat, a.dataset.nomecat); return; }
+  const p = ev.target.closest("[data-pedcat]"); if (p) { pedirCat(+p.dataset.pedcat); return; }
+});
+$("vwFechar").onclick = fecharViewer;
+$("vwVerPed").onclick = () => { fecharViewer(); const c = $("cPed"); if (!c.hidden) c.scrollIntoView({ behavior: "smooth" }); };
+$("vwMais").onclick = () => { VW.lim += 60; renderViewer(); };
+$("vwVer").onchange = () => { VW.ver = $("vwVer").value; VW.lim = 60; montarConjuntos(); renderViewer(); };
+$("vwConj").onchange = () => { VW.conj = $("vwConj").value; VW.lim = 60; renderViewer(); };
+let tVW = null;
+$("vwBusca").oninput = () => { clearTimeout(tVW); tVW = setTimeout(() => { VW.q = $("vwBusca").value; VW.lim = 60; renderViewer(); }, 250); };
+
+// ---------------------------------------------------------------- almoço: bloqueio até a ciência (automático 13:30; 70 min; extensão ext_min) e tela de almoço em andamento
+const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const hm = d => d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+let ALM = null, ALM_DIA = hojeISO(), ALM_UNSUB = null, AUDA = null, SOM_T = null;
+function ouvirAlmoco() {
+  if (ALM_UNSUB) ALM_UNSUB();
+  ALM_UNSUB = onSnapshot(doc(db, "almocos", `${TID}_${ALM_DIA}`), s => { ALM = s.exists() ? s.data() : null; telaAlmoco(); }, () => { });
+}
+// o navegador só libera som depois do 1º toque na tela: qualquer toque já destrava o áudio (e o alarme, se estiver ativo)
+function destravarSom() {
+  try { AUDA ||= new (window.AudioContext || window.webkitAudioContext)(); AUDA.resume && AUDA.resume(); } catch (e) { }
+  if (SOM_T) tocarAlarme();
+  $("somAviso") && ($("somAviso").hidden = !!(AUDA && AUDA.state === "running"));
+}
+["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, destravarSom, { passive: true }));
+function tocarAlarme() {
+  try { navigator.vibrate && navigator.vibrate([800, 300, 800, 300, 800]); } catch (e) { }
+  try {
+    AUDA ||= new (window.AudioContext || window.webkitAudioContext)(); AUDA.resume && AUDA.resume();
+    // sirene: sobe e desce 2 vezes, alta
+    const o = AUDA.createOscillator(), g = AUDA.createGain(), t = AUDA.currentTime;
+    o.type = "square"; o.frequency.setValueAtTime(700, t);
+    o.frequency.linearRampToValueAtTime(1300, t + .45); o.frequency.linearRampToValueAtTime(700, t + .9);
+    o.frequency.linearRampToValueAtTime(1300, t + 1.35); o.frequency.linearRampToValueAtTime(700, t + 1.8);
+    g.gain.setValueAtTime(.35, t); g.gain.setValueAtTime(.35, t + 1.75); g.gain.exponentialRampToValueAtTime(.001, t + 1.85);
+    o.connect(g).connect(AUDA.destination); o.start(t); o.stop(t + 1.9);
+  } catch (e) { }
+  $("somAviso") && ($("somAviso").hidden = !!(AUDA && AUDA.state === "running"));
+}
+function alarme(on) {
+  clearInterval(SOM_T); SOM_T = null;
+  if (!on) { try { navigator.vibrate && navigator.vibrate(0); } catch (e) { } return; }
+  tocarAlarme(); SOM_T = setInterval(tocarAlarme, 2500);
+}
+function telaAlmoco() {
+  if (hojeISO() !== ALM_DIA) { ALM_DIA = hojeISO(); ouvirAlmoco(); return; }
+  const n = new Date();
+  if (!ALM || !ALM.inicio) { $("bloqAlm").hidden = true; $("emAlm").hidden = true; if (!$("almOv")) alarme(false); return; }   // v20: não cala o alarme das 13:00
+  const ped = ALM.inicio.toDate ? ALM.inicio.toDate() : new Date(ALM.inicio), ini = new Date(ped.getTime() + (ALM.ext_min || 0) * 60000), fim = new Date(ini.getTime() + 70 * 60000);
+  const precisaCiente = ALM.tipo === "automatico" && !ALM.ciente_em;
+  try { if (precisaCiente) localStorage.setItem("ff_alm_pend_" + TID, JSON.stringify({ dia: ALM_DIA, ini: ini.toISOString() })); else localStorage.removeItem("ff_alm_pend_" + TID); } catch (e) { }
+  if (precisaCiente) {
+    $("bloqTx").innerHTML = `Você não iniciou o almoço até as 13:30. O <b>intervalo automático</b> foi registrado de <b>${hm(ini)} às ${hm(fim)}</b>.`;
+    $("bloqAlm").hidden = false; $("emAlm").hidden = true; alarme(true); return;
+  }
+  $("bloqAlm").hidden = true; alarme(false);
+  if (n >= ini && n < fim) { $("emTx").textContent = `De ${hm(ini)} às ${hm(fim)} · faltam ${Math.max(1, Math.ceil((fim - n) / 60000))} min`; $("emAlm").hidden = false; }
+  else $("emAlm").hidden = true;
+}
+$("btCiente").onclick = async () => {
+  $("btCiente").disabled = true;
+  try { await updateDoc(doc(db, "almocos", `${TID}_${ALM_DIA}`), { ciente_em: serverTimestamp(), ciente_chave: K }); }
+  catch (e) { $("bloqTx").textContent = "Não registrou a ciência (" + (e.code || e.message) + "). Verifique a internet e toque de novo."; $("btCiente").disabled = false; }
+};
+// mesmo sem internet ao reabrir o app/reiniciar o celular, o bloqueio volta até a ciência ser gravada
+try { const pend = JSON.parse(localStorage.getItem("ff_alm_pend_" + TID) || "null");
+  if (pend && pend.dia === hojeISO()) { const i = new Date(pend.ini), f = new Date(i.getTime() + 70 * 60000); $("bloqTx").innerHTML = `O <b>intervalo automático</b> foi registrado de <b>${hm(i)} às ${hm(f)}</b>.`; $("bloqAlm").hidden = false; alarme(true); } } catch (e) { }
+if (TID && K) { ouvirAlmoco(); setInterval(telaAlmoco, 30000); }
+// ---- v20 (item 35, Lobo 21/12/2026): almoço pelo app do técnico ----
+// (1) na assinatura, entre 11:30 e 13:30, sem almoço no dia: "Almoçar agora ou depois do próximo atendimento?"
+// (2) às 13:00, sem almoço no dia: alarme "seu almoço automático começa às 13:30" – Almoçar agora / Estender (13:35 a 14:00, motivo) / Ok, ciente
+const minDiaA = d => d.getHours() * 60 + d.getMinutes();
+async function gravarAlmoco(ext, mot) {
+  const d = { tecnico_id: TID, tecnico_nome: FILA && FILA.nome || NOME || "", data: ALM_DIA, inicio: serverTimestamp(), tipo: "manual", chave: K, origem: "app_tecnico", ext_min: ext };
+  if (ext > 0) d.ext_motivo = mot;
+  await setDoc(doc(db, "almocos", `${TID}_${ALM_DIA}`), d);
+}
+function caixaAlmoco(html) { const o = document.createElement("div"); o.id = "almOv"; o.innerHTML = `<div class="bx">${html}<div class="erro" id="almErr"></div></div>`; document.body.appendChild(o); return o; }
+function perguntaAlmocoAssinatura() {
+  const m = minDiaA(new Date());
+  if (ALM || $("almOv") || m < 11 * 60 + 30 || m >= 13 * 60 + 30) return;
+  const o = caixaAlmoco(`<h2 style="margin:0 0 8px">🍽 Almoço</h2><div>Atendimento encerrado. Quer almoçar agora ou depois do próximo atendimento?</div>
+    <div class="mut" style="margin-top:6px">Se não almoçar até as 13:30, o almoço automático começa às 13:30.</div>
+    <div class="dupla"><button class="bt ok" id="almAgora">Almoçar agora (70 min)</button><button class="bt x" id="almDepois">Depois do próximo</button></div>`);
+  $("almDepois").onclick = () => o.remove();
+  $("almAgora").onclick = async ev => { ev.target.disabled = true; try { await gravarAlmoco(0); o.remove(); } catch (e) { ev.target.disabled = false; $("almErr").textContent = "Não registrou: " + (e.code || e.message); } };
+}
+function alarme13() {
+  if (!TID || !K || ALM || $("almOv")) return;
+  const n = new Date(), m = minDiaA(n);
+  if (m < 13 * 60 || m >= 13 * 60 + 30) return;
+  try { if (localStorage.getItem("ffAlm13_" + TID) === ALM_DIA) return; } catch (e) { }
+  alarme(true);
+  const ops = [5, 10, 15, 20, 25, 30].map(x => { const a = new Date(n); a.setHours(13, 30 + x, 0, 0); return `<option value="${x}">${hm(a)} (+${x} min)</option>`; }).join("");
+  const o = caixaAlmoco(`<h2 style="margin:0 0 8px">⏰ Seu almoço automático começa às 13:30</h2>
+    <div class="dupla"><button class="bt ok" id="a13Agora">Almoçar agora (70 min)</button><button class="bt x" id="a13Ok">Ok, ciente</button></div>
+    <button class="bt x" id="a13Ext" style="margin-top:8px">⏳ Estou numa operação que não posso interromper – estender</button>
+    <div id="a13Box" hidden><label class="mut">Almoço começa às<select id="a13Min" style="width:100%;margin-top:4px">${ops}</select></label>
+      <textarea id="a13Mot" rows="3" maxlength="200" placeholder="Motivo (obrigatório) – ex.: troca de bateria em andamento" style="width:100%;margin-top:8px"></textarea>
+      <button class="bt pri" id="a13Grava">Gravar extensão</button></div>`);
+  const fecha = () => { alarme(false); try { localStorage.setItem("ffAlm13_" + TID, ALM_DIA); } catch (e) { } o.remove(); };
+  $("a13Ok").onclick = fecha;
+  $("a13Ext").onclick = () => { $("a13Box").hidden = false; };
+  $("a13Agora").onclick = async ev => { ev.target.disabled = true; try { await gravarAlmoco(0); fecha(); } catch (e) { ev.target.disabled = false; $("almErr").textContent = "Não registrou: " + (e.code || e.message); } };
+  $("a13Grava").onclick = async ev => {
+    const mot = $("a13Mot").value.trim(); if (mot.length < 5) { $("almErr").textContent = "Escreva o motivo da extensão."; return; }
+    const alvo = new Date(); alvo.setHours(13, 30 + Number($("a13Min").value), 0, 0);
+    const ext = Math.max(0, Math.ceil((alvo - new Date()) / 60000));
+    ev.target.disabled = true;
+    try { await gravarAlmoco(ext, mot); fecha(); aviso(`Extensão gravada: o almoço começa às ${hm(alvo)}.`); }
+    catch (e) { ev.target.disabled = false; $("almErr").textContent = "Não registrou: " + (e.code || e.message) + " – o ADM precisa publicar as regras v19."; }
+  };
+}
+setInterval(alarme13, 20000); setTimeout(alarme13, 3000);
+
+// ---- v4 (27/11/2026): manutenção – início, fim (horímetro, pendência, assinatura) ----
+const EX = {}, EXU = {}, ACK = {}, ESP = {}, AUTOIDS = new Set();
+const AUTO_MIN = 5;   // v6 (08/12/2026): "Chegou" = 5 min após desligar a chave; início automático = mais 5 min (10 min após desligar), se não apertar nada nem estiver Aguardando
+const MOTIVOS_ESP = ["Aguardando portaria", "Integração / treinamento", "EPI", "Aguardando autorização", "Aguardando responsável do cliente", "Outro"];
+const espAtiva = n => (ESP[n] || []).find(w => !w.fim_em);
+function ouvirExec() {
+  (FILA.ss || []).forEach(x => {
+    const n = String(x.numero); if (EXU[n]) return;
+    if (ehProv(n)) { exJuntar(n); return; }
+    EXU[n] = onSnapshot(doc(db, "execucao_ss", n), d => { if (semResp(d)) return; exServidor(n, d.exists() ? d.data() : null); renderSS(); if (MN && String(MN.numero) === n) telaMnt(); rascRetomar(); checarInicio(); }, () => { EX[n] = EX[n] || null; });
+    onSnapshot(query(collection(db, "esperas_ss"), where("ss", "==", Number(n))), q => { ESP[n] = q.docs.map(d => Object.assign({ _id: d.id }, d.data())).sort((a, b) => (a.seq || 0) - (b.seq || 0)); renderSS(); checarInicio(); }, () => { ESP[n] = ESP[n] || []; });
+  });
+}
+function btMnt(s) {
+  const e = EX[String(s.numero)];
+  if (e && e.fim_em) return `<div class="aguard fechada">✔ Encerrada e assinada</div><button class="bt x btMnt" data-mnt="${s.numero}">Ver</button>`;
+  if (e && e.fechada_em) return `<div class="aguard fechada">✔ SS fechada – aguardando encerrar o cliente</div><button class="bt x btMnt" data-mnt="${s.numero}">Ver / corrigir</button>`;
+  const t = e && e.inicio ? "Continuar manutenção" : "▶ Iniciar manutenção";
+  return `<button class="bt pri btMnt" data-mnt="${s.numero}">${t}</button>`;
+}
+function btChegada(s) {
+  const n = String(s.numero), e = EX[n];
+  const w = espAtiva(n);
+  if (e && w) return `<div class="aguard espera">⏸ Aguardando: <b>${esc(w.motivo)}</b> desde ${hBR(w.inicio)}</div><button class="bt ok btMnt" data-libesp="${n}">✔ Liberado – começar o serviço</button>`;   // v19: não começou após o início automático
+  if (e) return btMnt(s);
+  if (w) return `<div class="aguard espera">⏸ Aguardando: <b>${esc(w.motivo)}</b> desde ${hBR(w.inicio)}</div><button class="bt ok btMnt" data-libesp="${n}">✔ Liberado – iniciar manutenção</button>`;
+  if (s.status === "chegou" && s.chegou_em) {
+    const aut = new Date(new Date(s.chegou_em).getTime() + AUTO_MIN * 60000);
+    return `<div class="aguard">📍 Chegou às ${hm(new Date(s.chegou_em))}. Se não apertar nada, a manutenção inicia sozinha às <b>${hm(aut)}</b>.</div><div class="dupla"><button class="bt x btMnt" data-esp="${n}">⏸ Aguardando</button><button class="bt pri btMnt" data-mnt="${n}">▶ Iniciar manutenção</button></div>`;
+  }
+  return btMnt(s);
+}
+// início automático: chegou + AUTO_MIN, sem início registrado e sem espera aberta
+function checarInicio() {
+  if (!FILA) return; $("alMnt").hidden = true;
+  (FILA.ss || []).forEach(s => {
+    const n = String(s.numero);
+    if (s.status !== "chegou" || !s.chegou_em || EX[n] !== null || ESP[n] === undefined || espAtiva(n) || AUTOIDS.has(n)) return;
+    const ref = new Date(s.chegou_em).getTime() + AUTO_MIN * 60000; if (Date.now() < ref) return;
+    AUTOIDS.add(n);
+    setDoc(doc(db, "execucao_ss", n), { ss: Number(n), tecnico_id: TID, tecnico_nome: FILA.nome || NOME || "", cliente: s.cliente || "", tag: s.tag || "", chave: K, inicio: serverTimestamp(), auto: true, ref_em: new Date(ref).toISOString() })
+      .then(() => aviso("Manutenção iniciada automaticamente – SS " + fmtSS(s.numero))).catch(() => AUTOIDS.delete(n));
+  });
+}
+setInterval(checarInicio, 30000);
+// v19 (Lobo 21/12): início AUTOMÁTICO (app ou ponte) → o técnico confirma se começou; se não, explica o motivo
+const autoOk = n => { try { return localStorage.getItem("ffAutoOk_" + n) === "1"; } catch (e) { return false; } };
+const marcarAutoOk = l => l.forEach(x => { try { localStorage.setItem("ffAutoOk_" + x.numero, "1"); } catch (e) { } });
+function perguntarAuto() {
+  if (!FILA || $("autoOv") || $("espOv")) return;
+  const s = (FILA.ss || []).find(x => { const n = String(x.numero), e = EX[n]; return e && e.auto && !e.fechada_em && !e.fim_em && !espAtiva(n) && !autoOk(n); });
+  if (!s) return;
+  const n = String(s.numero), e = EX[n], l = chamadoDe(n).filter(x => { const k = String(x.numero); return EX[k] && EX[k].auto && !autoOk(k); });
+  const ini = e.inicio && e.inicio.toDate ? e.inicio.toDate() : new Date();
+  const o = document.createElement("div"); o.id = "autoOv";
+  o.innerHTML = `<div class="bx"><h2 style="margin:0 0 8px">▶ Manutenção iniciada automaticamente</h2>
+    <div>SS ${l.map(x => fmtSS(x.numero)).join(", ")} · ${esc(s.cliente)} – iniciada às <b>${hm(ini)}</b> (5 min após a chegada).</div>
+    <div style="margin-top:10px;font-weight:700">Você já começou o serviço?</div>
+    <div class="dupla"><button class="bt ok" id="autoSim">Sim, já comecei</button><button class="bt x" id="autoNao">Não – informar o motivo</button></div>
+    <div id="autoMotBox" hidden><select id="autoMot" style="margin-top:10px;width:100%">${MOTIVOS_ESP.map(m => `<option>${esc(m)}</option>`).join("")}</select>
+      <input id="autoOut" placeholder="Descreva o motivo (obrigatório)" hidden style="margin-top:8px;width:100%">
+      <button class="bt pri" id="autoOk">Registrar o motivo</button></div>
+    <div class="erro" id="autoErr"></div></div>`;
+  document.body.appendChild(o);
+  $("autoSim").onclick = () => { marcarAutoOk(l); o.remove(); };
+  $("autoNao").onclick = () => { $("autoMotBox").hidden = false; };
+  $("autoMot").onchange = () => { $("autoOut").hidden = $("autoMot").value !== "Outro"; };
+  $("autoOk").onclick = async ev => {
+    let m = $("autoMot").value; if (m === "Outro") { m = $("autoOut").value.trim(); if (m.length < 3) { $("autoErr").textContent = "Descreva o motivo."; return; } }
+    ev.target.disabled = true;
+    try {
+      for (const x of l) { const k = String(x.numero), seq = (ESP[k] || []).length + 1;
+        await setDoc(doc(db, "esperas_ss", k + "_" + seq), { ss: Number(k), seq, tecnico_id: TID, tecnico_nome: FILA.nome || NOME || "", cliente: x.cliente || "", motivo: ("Não começou após o início automático: " + m).slice(0, 120), chave: K, inicio: serverTimestamp() }); }
+      marcarAutoOk(l); o.remove(); aviso("Motivo registrado. Quando puder começar, toque em \"Liberado – começar o serviço\".");
+    } catch (e2) { ev.target.disabled = false; $("autoErr").textContent = "Não gravou: " + (e2.code || e2.message); }
+  };
+}
+setInterval(perguntarAuto, 15000);
+function abrirEspera(n) {
+  const s = (FILA.ss || []).find(x => String(x.numero) === String(n)); if (!s || $("espOv")) return;
+  const o = document.createElement("div"); o.id = "espOv";
+  o.innerHTML = `<div class="bx"><h2 style="margin:0 0 8px">⏸ Aguardando – motivo</h2><div class="mut">SS ${fmtSS(s.numero)} · ${esc(s.cliente)}</div>
+    <select id="espMot" style="margin-top:10px;width:100%">${MOTIVOS_ESP.map(m => `<option>${esc(m)}</option>`).join("")}</select>
+    <input id="espOut" placeholder="Descreva o motivo (obrigatório)" hidden style="margin-top:8px;width:100%">
+    <div class="erro" id="espErr"></div>
+    <div class="dupla"><button class="bt x" id="espCan">Cancelar</button><button class="bt pri" id="espOk">Registrar espera</button></div></div>`;
+  document.body.appendChild(o);
+  $("espMot").onchange = () => { $("espOut").hidden = $("espMot").value !== "Outro"; };
+  $("espCan").onclick = () => o.remove();
+  $("espOk").onclick = async ev => {
+    let m = $("espMot").value; if (m === "Outro") { m = $("espOut").value.trim(); if (m.length < 3) { $("espErr").textContent = "Descreva o motivo."; return; } }
+    ev.target.disabled = true; const seq = (ESP[String(n)] || []).length + 1;
+    try { await setDoc(doc(db, "esperas_ss", n + "_" + seq), { ss: Number(n), seq, tecnico_id: TID, tecnico_nome: FILA.nome || NOME || "", cliente: s.cliente || "", motivo: m, chave: K, inicio: serverTimestamp() }); o.remove(); }
+    catch (e) { ev.target.disabled = false; $("espErr").textContent = "Não gravou: " + (e.code || e.message) + " – o ADM precisa publicar as regras v15"; }
+  };
+}
+async function liberarEspera(n) {
+  const w = espAtiva(n), s = (FILA.ss || []).find(x => String(x.numero) === String(n)); if (!w || !s) return;
+  const ini = w.inicio && w.inicio.toDate ? w.inicio.toDate() : new Date();
+  try {
+    await updateDoc(doc(db, "esperas_ss", w._id), { fim_em: serverTimestamp(), fim_chave: K, espera_min: Math.max(0, Math.round((Date.now() - ini.getTime()) / 60000)) });
+    // v10: o espera vale para o chamado; ao liberar, inicia todas as SS do chamado
+    for (const x of chamadoDe(n)) { const k = String(x.numero), w2 = espAtiva(k);
+      if (w2 && k !== String(n)) { const i2 = w2.inicio && w2.inicio.toDate ? w2.inicio.toDate() : new Date(); await updateDoc(doc(db, "esperas_ss", w2._id), { fim_em: serverTimestamp(), fim_chave: K, espera_min: Math.max(0, Math.round((Date.now() - i2.getTime()) / 60000)) }); } }
+    await iniciarChamado(n);
+  } catch (e) { aviso("Não gravou: " + (e.code || e.message)); }
+}
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-esp]"), l = ev.target.closest("[data-libesp]");
+  if (a) abrirEspera(a.dataset.esp); if (l) liberarEspera(l.dataset.libesp);
+});
+const titulo = t => String(t || "").toLowerCase().replace(/(^|[\s\-'])([a-zà-ÿ])/g, (m, p, c) => p + c.toUpperCase()).replace(/\s(De|Da|Do|Das|Dos|E)(?=\s)/g, x => x.toLowerCase());
+let MN = null, HLN = 0, PEND = null, PARA = null, LIB = null, DRAFT = null, AVAL = null;   // v9: AVAL = avaliação/diagnóstico (true = de acordo com o motivo do chamado)
+// v13 (item 21): SS de AVALIAÇÃO TÉCNICA (aberta pelo ADM): técnico só avalia – texto do que encontrou, peças/serviços necessários (p/ orçamento), fotos e assinatura; sem pedido de peças, sem check list, sem pendência
+const ehAval = x => /avalia/i.test(String((x && x.tipo) || ""));
+// v29 (Lobo 22/12): CORRETIVA da OPERAÇÃO RESIDENTE (Abbott) – sem "Avaliação/diagnóstico"; Serviços realizados antes das fotos; foto LIVRE e opcional (só câmera, na hora); horímetro opcional
+const abCorr = x => /abbott/i.test(String((x && x.cliente) || "")) && !/preventiv|avalia/i.test(String((x && x.tipo) || ""));
+const API_NUVEM = "https://script.google.com/macros/s/AKfycby-4TprXJgw1HpQZ0F5Qvgy7kdT0G9QqZ2wJRATFL3vZsctJomjxKTZNK6Zoy3O2Fmu/exec";
+const fotK = n => "ff_flivre_" + TID + "_" + n;
+const fotLer = n => { if (FOT[n]) return; let q = 0; try { q = Number(localStorage.getItem(fotK(n))) || 0; } catch (e) { } FOT[n] = { ok: q, env: 0 }; };   // v33
+const FOT = {};   // nº da SS -> { ok, env }
+function fotoTxt(n) { const f = FOT[n] || { ok: 0, env: 0 }; return f.ok + (f.ok === 1 ? " foto tirada" : " fotos tiradas") + (f.env ? ` · enviando ${f.env}…` : ""); }
+async function reduzirFoto(file) {
+  const img = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
+}
+async function enviarFotoAval(n, file, pref) {   // v29: pref = "corretiva" (foto livre da residente) ou avaliação
+  fotLer(n); const f = FOT[n]; f.env++; if ($("fotoSt")) $("fotoSt").textContent = fotoTxt(n);
+  try {
+    const blob = await reduzirFoto(file), mid = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, "0")).join("");
+    const card = (FILA.ss || []).find(x => String(x.numero) === n);
+    if (semPecas(card)) { await fotoGuardar({ id: mid, ss: n, pref: pref || "avaliacao", blob }); f.ok++; try { localStorage.setItem(fotK(n), f.ok); } catch (e) { } f.env--; if ($("fotoSt")) $("fotoSt").textContent = fotoTxt(n); progresso(); return; }
+    const b64 = await new Promise((r, j) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.onerror = j; fr.readAsDataURL(blob); });
+    const resp = await fetch(API_NUVEM, { method: "POST", body: JSON.stringify({ acao: "midia_parte", mid, parte: 0, total: 1, nome: (pref || "avaliacao") + "_" + n + ".jpg", mime: "image/jpeg", tipo: "foto", bytes: blob.size, b64 }) }).then(r => r.json());
+    if (!resp.ok) throw new Error(resp.erro || "nuvem");
+    await setDoc(doc(db, "midias_ss", n + "_" + mid), { ss: Number(n), mid, tipo: "foto", nome: (pref || "avaliacao") + "_" + n + ".jpg", seg: null, bytes: blob.size, criado_em: serverTimestamp() });
+    f.ok++; try { localStorage.setItem(fotK(n), f.ok); } catch (e) { }
+  } catch (e) { aviso("Foto não enviada: " + (e.code || e.message) + " – tente de novo"); }
+  f.env--; if ($("fotoSt")) $("fotoSt").textContent = fotoTxt(n);
+}
+// v29: foto livre da corretiva residente – abre direto a câmera (sem galeria); uma por vez, quantas quiser
+const flIn = document.createElement("input"); flIn.type = "file"; flIn.accept = "image/*"; flIn.setAttribute("capture", "environment"); flIn.hidden = true; document.body.appendChild(flIn);
+document.addEventListener("click", ev => { if (ev.target.closest("#fotoLivreBt") && MN) { flIn.value = ""; flIn.click(); } });
+flIn.addEventListener("change", () => { const fl = flIn.files[0]; if (fl && MN) enviarFotoAval(String(MN.numero), fl, "corretiva"); });
+document.addEventListener("change", ev => { if (ev.target.id === "fotoAv" && MN) { [...ev.target.files].forEach(fl => enviarFotoAval(String(MN.numero), fl)); ev.target.value = ""; } });
+// ---- v22 (Lobo 21/12/2026): FOTOS GUIADAS – obrigatórias em toda visita; a SS só fecha (e só então é assinada) com todas enviadas ----
+// [código, nome, pode marcar "não tem"]
+const GF_SETS = {
+  emp: [["dd", "Diagonal dianteira direita"], ["de", "Diagonal dianteira esquerda"], ["td", "Diagonal traseira direita"], ["te", "Diagonal traseira esquerda"], ["hor", "Horímetro", 1], ["torre", "Torre e garfos (de frente)", 1], ["plaq", "Plaqueta", 1], ["painel", "Painel", 1], ["banco", "Banco", 1]],
+  pal: [["geral", "Vista geral"], ["timao", "Timão e comandos"], ["ident", "Identificação (plaqueta ou TAG)"]],
+  bat: [["cima", "Parte de cima (cabos e elementos)"], ["ident", "Identificação (plaqueta ou TAG)"]],
+  car: [["frente", "Frente (display, cabo e tomada)"], ["cima", "De cima (ver amassados)"]],
+  crb: [["frente", "Frente, pegando as rodas"], ["diag", "Diagonal / lateral (ver a haste)"]]
+};
+function gfTipo(x) { const t = String((x && x.equipamento) || "").toLowerCase(); return /paleteira/.test(t) ? "pal" : /carrinho/.test(t) ? "crb" : /carregador/.test(t) ? "car" : /bateria/.test(t) ? "bat" : /empilhadeira/.test(t) ? "emp" : ""; }
+const gfLista = x => ehAval(x) || abCorr(x) ? [] : (GF_SETS[gfTipo(x)] || []);   // v29: corretiva residente = foto livre
+const GF_ENV = {};   // "nº_código" -> enviando
+const GF_MINI = {};  // "nº_código" -> miniatura (só nesta abertura do app)
+const gfKey = n => "ff_fotos_" + TID + "_" + n;
+function gfLer(n) { try { return JSON.parse(localStorage.getItem(gfKey(n)) || "{}"); } catch (e) { return {}; } }
+const GF_MEM = {};
+function gfEstado(n) { return GF_MEM[n] || (GF_MEM[n] = gfLer(n)); }
+function gfGravar(n, k, v) { const e = gfEstado(n); if (v) e[k] = v; else delete e[k]; try { localStorage.setItem(gfKey(n), JSON.stringify(e)); } catch (x) { } gfRender(); }
+const CAM = '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h7l3-5h8l3 5h7v19H4z"/><circle cx="18" cy="20" r="6"/></svg>';
+function gfHtml() {
+  const L = gfLista(MN); if (!L.length) return "";
+  const n = String(MN.numero), e = gfEstado(n), feitas = L.filter(f => e[f[0]]).length;
+  return `<div id="gfBox" style="margin-top:14px"><div class="stt"><b>Fotos do equipamento</b> <span class="mut">${feitas} de ${L.length}</span></div><div class="gfg">` + L.map(f => {
+    const k = f[0], env = GF_ENV[n + "_" + k], v = e[k], mini = GF_MINI[n + "_" + k];
+    return `<div class="gf ${v ? "ok" : ""}"><div class="gfi">${mini ? `<img src="${mini}" alt="">` : v === "nt" ? "–" : v ? "✔" : env ? "…" : CAM}</div><div class="gft">${esc(f[1])}<div class="mut">${env ? "enviando…" : v === "nt" ? "marcado: não tem" : v ? "enviada" : "falta"}</div></div>`
+      + (env ? "" : `<button type="button" class="gfb" data-gf="${k}">${v && v !== "nt" ? "Refazer" : "Tirar"}</button>` + (f[2] && v !== "ok" ? `<button type="button" class="gfn" data-gfnt="${k}">${v === "nt" ? "Desfazer" : "Não tem"}</button>` : "")) + `</div>`;
+  }).join("") + `</div></div>`;
+}
+function gfRender() { const b = $("gfBox"); if (b && MN) { b.outerHTML = gfHtml(); progresso(); } }
+function gfFalta(x) { const n = String(x.numero), e = gfEstado(n); return gfLista(x).filter(f => !e[f[0]] || GF_ENV[n + "_" + f[0]]); }
+const gfSemItem = x => { const e = gfEstado(String(x.numero)); return gfLista(x).filter(f => e[f[0]] === "nt").map(f => f[1]); };
+// um único campo de câmera fora da tela: a tela pode se redesenhar enquanto a câmera está aberta
+const gfIn = document.createElement("input"); gfIn.type = "file"; gfIn.accept = "image/*"; gfIn.setAttribute("capture", "environment"); gfIn.id = "gfIn"; gfIn.hidden = true; document.body.appendChild(gfIn);
+let GF_ALVO = null;
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-gf]"), nt = ev.target.closest("[data-gfnt]");
+  if (t && MN) { GF_ALVO = { n: String(MN.numero), k: t.dataset.gf }; gfIn.value = ""; gfIn.click(); }
+  if (nt && MN) { const n = String(MN.numero), k = nt.dataset.gfnt; gfGravar(n, k, gfEstado(n)[k] === "nt" ? "" : "nt"); }
+});
+gfIn.addEventListener("change", () => { const fl = gfIn.files[0], a = GF_ALVO; if (fl && a) gfEnviar(a.n, a.k, fl); });
+async function gfEnviar(n, k, file) {
+  const id = n + "_" + k; GF_ENV[id] = true; gfRender();
+  try {
+    const blob = await reduzirFoto(file), mid = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, "0")).join(""), nome = "foto_" + k + "_" + n + ".jpg";
+    if (semPecas((FILA.ss || []).find(x => String(x.numero) === n))) { await fotoGuardar({ id: mid, ss: n, pref: "foto_" + k, blob }); GF_MINI[id] = URL.createObjectURL(blob); delete GF_ENV[id]; gfGravar(n, k, "ok"); return; }
+    const b64 = await new Promise((r, j) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.onerror = j; fr.readAsDataURL(blob); });
+    const resp = await fetch(API_NUVEM, { method: "POST", body: JSON.stringify({ acao: "midia_parte", mid, parte: 0, total: 1, nome, mime: "image/jpeg", tipo: "foto", bytes: blob.size, b64 }) }).then(r => r.json());
+    if (!resp.ok) throw new Error(resp.erro || "nuvem");
+    await setDoc(doc(db, "midias_ss", n + "_" + mid), { ss: Number(n), mid, tipo: "foto", nome, seg: null, bytes: blob.size, criado_em: serverTimestamp() });
+    GF_MINI[id] = URL.createObjectURL(blob); delete GF_ENV[id]; gfGravar(n, k, "ok");
+  } catch (e) { delete GF_ENV[id]; gfRender(); aviso("Foto não enviada: " + (e.code || e.message) + " – tente de novo"); }
+}
+const ehPrev = x => /preventiv/i.test(String((x && x.tipo) || ""));   // v9: preventiva não tem motivo do chamado nem avaliação
+// v8: rascunho do fechamento (horímetros, pendência, parado, liberado) e tela aberta guardados no aparelho; voltam iguais se o app recarregar
+const RK = () => "ff_rasc_" + TID;
+function rascLer(n) { try { const r = JSON.parse(localStorage.getItem(RK() + (n ? "_" + n : "")) || "null"); return r && r.dia === hojeISO() ? r : null; } catch (x) { return null; } }
+function rascGravar(r) { try { localStorage.setItem(RK(), JSON.stringify(r)); localStorage.setItem(RK() + "_" + r.ss, JSON.stringify(r)); } catch (x) { } }
+function rascLimpar(n) { try { localStorage.removeItem(RK()); n = n || (MN && MN.numero); if (n) localStorage.removeItem(RK() + "_" + n); } catch (x) { } }
+try { Object.keys(localStorage).filter(k => k.startsWith("ff_rasc_" + TID + "_")).forEach(k => { const v = JSON.parse(localStorage.getItem(k) || "{}"); if (v.dia !== hojeISO()) localStorage.removeItem(k); }); } catch (x) { }
+function rascSalvar() {
+  if (!MN || !$("mnt") || !$("mnFim")) return;
+  const t = $("pTxt");
+  rascGravar({ ss: String(MN.numero), dia: hojeISO(), aberta: !$("mnt").hidden, hl: $("hls") ? salvarHl() : null, pend: PEND, ptx: t ? t.value : "", para: PARA, lib: LIB, aval: AVAL, cl: CLS, clg: CLG, atx: ($("aTxt") || {}).value || "", srv: ($("sTxt") || {}).value || "" });
+}
+let RETOMOU = false;
+function rascRetomar() {
+  if (RETOMOU || MN || !FILA) return;
+  const r = rascLer(); if (!r || !r.aberta) return;
+  const n = r.ss, e = EX[n];
+  if (!(FILA.ss || []).some(x => String(x.numero) === n) || e === undefined) return;
+  RETOMOU = true;
+  if (e && e.inicio && !e.fechada_em && !e.fim_em) abrirMnt(n);
+}
+document.addEventListener("input", ev => { if (ev.target.closest("#mnt")) rascSalvar(); });
+document.addEventListener("change", ev => { if (ev.target.closest("#mnt")) rascSalvar(); });
+const REAB = new Set();   // v7: SS fechadas que o técnico reabriu para corrigir
+const ehBaseFF = s => /\bFF\b|BASE|OFICINA/i.test(String((s && s.cliente) || ""));   // v5: equipamento na base FF = manutenção interna
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-mnt]"); if (!b) return;
+  if (b.dataset.alm) { ACK[b.dataset.mnt] = true; }
+  abrirMnt(b.dataset.mnt);
+});
+function abrirMnt(n) {
+  MN = (FILA.ss || []).find(x => String(x.numero) === String(n)); if (!MN) return;
+  PEND = null; PARA = null; LIB = null; AVAL = null; CLS = { tipo: null, r: {} }; CLG = ""; HLN = 0; DRAFT = null;
+  const r0 = rascLer(n); if (r0 && r0.ss === String(n)) { DRAFT = r0; PEND = r0.pend; PARA = r0.para; LIB = r0.lib; AVAL = r0.aval === undefined ? null : r0.aval; if (r0.cl) CLS = r0.cl; CLG = r0.clg || ""; }
+  let m = $("mnt"); if (!m) { m = document.createElement("div"); m.id = "mnt"; document.body.appendChild(m); }
+  m.innerHTML = ""; m.hidden = false; document.body.style.overflow = "hidden"; telaMnt();
+}
+function fecharMnt() { $("mnt").hidden = true; document.body.style.overflow = ""; const r = rascLer(); if (r && MN && r.ss === String(MN.numero)) { r.aberta = false; rascGravar(r); } MN = null; }
+// v10 (Lobo 18/12): "Iniciar manutenção" inicia TODAS as SS do chamado (mesmo pedido e cliente); fechar continua uma a uma
+function chamadoDe(n) {
+  const s = (FILA.ss || []).find(x => String(x.numero) === String(n)); if (!s) return [];
+  if (semPecas(s)) return [s];   // v30 (Lobo 22/12): Operação Residente – cada SS começa sozinha (não pelo chamado)
+  return s.pedido ? (FILA.ss || []).filter(x => x.pedido === s.pedido && x.cliente === s.cliente) : [s];
+}
+async function iniciarChamado(n) {
+  const l = chamadoDe(n).filter(x => !EX[String(x.numero)] && !espAtiva(String(x.numero)) || String(x.numero) === String(n));
+  for (const x of l) {
+    if (EX[String(x.numero)]) continue;
+    if (semPecas(x)) { await guardar({ t: "inicio", ss: String(x.numero), x: { cliente: x.cliente || "", tag: x.tag || "" } }, { inicio: new Date().toISOString() }); continue; }
+    await setDoc(doc(db, "execucao_ss", String(x.numero)), { ss: Number(x.numero), tecnico_id: TID, tecnico_nome: FILA.nome || NOME || "", cliente: x.cliente || "", tag: x.tag || "", chave: K, inicio: serverTimestamp() });
+  }
+  if (l.length > 1) aviso(`Manutenção iniciada em ${l.length} SS do chamado (${l.map(x => fmtSS(x.numero)).join(", ")}).`);
+}
+async function iniciarMnt(b) {
+  b.disabled = true;
+  try { await iniciarChamado(MN.numero); }
+  catch (e) { b.disabled = false; aviso("Não gravou: " + (e.code || e.message) + " – o ADM precisa publicar as regras v9.2"); }
+}
+// v28: quanto falta para fechar a SS (só mostra; quem valida continua sendo fecharSS)
+function progresso() {
+  const p = $("prg"); if (!p || !MN) return;
+  let t = 0, f = 0; const falta = [], soma = (n, d, nome) => { t += n; f += d; if (d < n) falta.push(nome + (n > 1 ? ` (${n - d})` : "")); };
+  const hs = [...document.querySelectorAll("#hls .hl")]; if (hs.length && !abCorr(MN)) soma(hs.length, hs.filter(r => r.querySelector("[data-hn]").checked ? r.querySelector("[data-hm]").value.trim().length > 2 : r.querySelector("[data-hh]").value.trim()).length, "horímetro");
+  const g = gfLista(MN).length; if (g) soma(g, g - gfFalta(MN).length, "fotos");
+  if (ckAtivo()) { const L = ckLinhas(); if (L.length) soma(L.length, L.filter(l => { const x = CLS.r[l.k] || {}; return x.s && (x.s !== "nok" || (x.o || "").trim().length > 2); }).length, "check list"); else soma(1, 0, "tipo do equipamento"); }
+  if (abCorr(MN) || ehAval(MN)) soma(1, (FOT[String(MN.numero)] || {}).ok > 0 ? 1 : 0, "foto");
+  if (!ehPrev(MN) && !ehAval(MN) && !abCorr(MN)) soma(1, AVAL === null ? 0 : 1, "avaliação");
+  if (!(ehAbbott() && ckAtivo())) soma(1, $("sTxt") && $("sTxt").value.trim().length > 2 ? 1 : 0, "serviços realizados");
+  soma(ehAval(MN) ? 1 : 2, (ehAval(MN) || PEND === null ? 0 : 1) + (PARA === null ? 0 : 1), "perguntas finais");
+  if (ehBaseFF(MN)) soma(1, LIB === null ? 0 : 1, "liberação");
+  p.classList.toggle("tudo", !falta.length); p.querySelector("i").style.width = (t ? Math.round(100 * f / t) : 0) + "%";
+  p.querySelector("span").textContent = falta.length ? "Falta: " + falta.join(", ") : "Tudo preenchido. Pode fechar a SS.";
+}
+["click", "input", "change"].forEach(k => document.addEventListener(k, () => setTimeout(progresso, 0)));
+function telaMnt() {
+  const m = $("mnt"); if (!m || !MN) return;
+  const e = EX[String(MN.numero)]; fotLer(String(MN.numero));
+  const idM = ehAbbott() ? [MN.local_setor, MN.serie ? "Série " + MN.serie : ""].filter(Boolean).join(" · ") || MN.equipamento : MN.tag && MN.tag !== "NI00" ? MN.tag : MN.serie ? "Série " + MN.serie : MN.equipamento;   // v29: Abbott sem o código ABT
+  const cab = `<div class="fixo"><div class="top">${icoEq(MN.equipamento)}<div class="ti"><b>${esc(idM)}</b><div>${esc([cliTx(MN), "SS " + fmtSS(MN.numero)].filter(Boolean).join(", "))}</div></div><button class="bt x" id="mnFecha">Voltar</button></div><div id="rede2">${esc(redeTx)}</div>${e && !e.fim_em && (!e.fechada_em || REAB.has(String(MN.numero))) ? '<div id="prg"><div class="tr"><i style="width:0"></i></div><span></span></div>' : ""}</div>`;
+  let h;
+  const resumo = x => { const hs = (x.horimetros || []).map(h => `<div>${esc(h.tag)}: <b>${h.nao_lido ? "não lido (" + esc(h.motivo) + ")" : esc(h.horas) + " h"}</b></div>`).join(""); return hs + (x.avaliacao_ok === undefined ? "" : `<div>Avaliação de acordo com o motivo: <b>${x.avaliacao_ok ? "Sim" : "Não – " + esc(x.avaliacao_texto)}</b></div>`) + (x.servico_realizado ? `<div>Serviços realizados: <b>${esc(x.servico_realizado)}</b></div>` : "") + `<div>Pendência: <b>${x.pendencia ? "Sim – " + esc(x.pendencia_texto) : "Não"}</b></div><div>Equipamento ficou parado: <b>${x.parado ? "Sim" : "Não"}</b></div>`; };
+  const emp = /empilhadeira/i.test(MN.equipamento || "");
+  const formAberto = !!(e && !e.fim_em && (!e.fechada_em || REAB.has(String(MN.numero))));
+  if (e && e.nao_encerrada_em) {
+    h = `<div class="card"><h2>Não encerrada na data de abertura</h2><div>${e.inicio ? "Início " + hBR(e.inicio) + " · " : ""}Registrado ${hBR(e.nao_encerrada_em)}</div><div>Motivo: <b>${esc(e.nao_motivo)}</b></div>${e.filha_ss ? `<div>Continua na SS filha <b>${fmtSS(e.filha_ss)}</b>.</div>` : ""}</div>`;
+  } else if (e && e.fim_em) {
+    h = `<div class="card"><h2>Manutenção finalizada</h2><div>Início ${hBR(e.inicio)} · Fim ${hBR(e.fim_em)}</div>${resumo(e)}<div>Assinou: <b>${esc(e.resp_nome)}</b> <span class="mut">(${esc(e.resp_papel || "Responsável do cliente")}${e.resp_funcao ? " – " + esc(e.resp_funcao) : ""})</span></div><img src="${esc(e.assinatura)}" style="max-width:100%;border:1px solid var(--ln);border-radius:8px;margin-top:6px"></div>`;
+  } else if (!e) {
+    h = `<div class="card"><h2>Início da manutenção</h2><div class="mut">Registre o início assim que começar o serviço.</div><button class="bt pri" id="mnIni">▶ Iniciar manutenção</button></div>`;
+  } else if (!formAberto) {
+    h = `<div class="card fechada"><h2>SS fechada</h2><div>Início ${hBR(e.inicio)} · Fechada ${hBR(e.fechada_em)}</div>${resumo(e)}${(e.tags_conferir || []).length ? `<div class="fabav">TAG fora da lista do cliente: ${esc(e.tags_conferir.join(", "))} (a gestão será avisada)</div>` : ""}<div class="mut" style="margin-top:8px">Quando todas as SS deste cliente estiverem fechadas, toque em <b>Encerrar</b> na lista para colher as assinaturas.</div><button class="bt x btMn" id="mnReab">✏ Corrigir</button></div>`;
+  } else {
+    h = `<div class="card secs"><h2>O que foi feito</h2><div class="mut">Iniciada às ${hBR(e.inicio)}.</div>
+      ${ehAval(MN) || semPecas(MN) ? "" : `<div id="pecasFecho" style="margin-top:10px">${pecasFechoHtml()}</div>`}
+      ${ehAval(MN) ? `<div style="margin-top:10px"><b>Equipamento</b><div>${esc([MN.equipamento, MN.marca, MN.modelo, MN.serie ? "série " + MN.serie : "", MN.tag].filter(Boolean).join(" · "))}</div>
+        <b style="display:block;margin-top:8px">Horímetro</b> <span class="mut">(se conseguir ler – não obrigatório)</span><input id="avHor" inputmode="decimal" placeholder="horas" style="margin-top:6px;width:140px"></div>` : ""}
+      ${!ehAval(MN) && temHoro() ? `<div style="margin-top:10px"><b>Horímetro</b>${abCorr(MN) ? ' <span class="mut">(opcional)</span>' : ""}<div class="mut">${emp || ehAbbott() ? "Informe o horímetro deste equipamento" : "Informe o horímetro das empilhadeiras do cliente (todas as locadas)"}; se não conseguir ler, marque e diga o motivo.</div><div id="hls"></div><button class="bt x btMn" id="hlMais" ${ehAbbott() ? "hidden" : ""}>+ ${emp ? "outra empilhadeira" : "empilhadeira"}</button></div>` : ""}
+      ${ehAval(MN) ? `<div style="margin-top:14px"><b>Avaliação técnica – o que foi encontrado</b> <span class="mut">(obrigatório)</span><textarea id="aTxt" rows="3" placeholder="Situação encontrada no equipamento" style="margin-top:6px;width:100%"></textarea></div>
+        <div style="margin-top:14px"><b>Fotos</b> <span class="mut">(pelo menos 1)</span><input type="file" id="fotoAv" accept="image/*" ${semPecas(MN) ? 'capture="environment"' : "multiple"} style="margin-top:6px;width:100%"><div class="mut" id="fotoSt">${fotoTxt(String(MN.numero))}</div></div>` : ""}
+      ${abCorr(MN) ? `<div style="margin-top:14px"><b>Serviços realizados</b> <span class="mut">(obrigatório)</span><textarea id="sTxt" rows="3" placeholder="O que foi feito. Ex.: troca do giroflex" style="margin-top:6px;width:100%"></textarea></div>
+        <div style="margin-top:14px"><b>Fotos</b> <span class="mut">(pelo menos 1 – tiradas agora, pela câmera)</span><button type="button" class="bt x btMn" id="fotoLivreBt" style="margin-top:6px;width:100%">📷 Tirar foto</button><div class="mut" id="fotoSt">${fotoTxt(String(MN.numero))}</div></div>` : ""}
+      ${ehPrev(MN) || ehAval(MN) || abCorr(MN) ? "" : `<div style="margin-top:14px"><b>Avaliação / diagnóstico</b><div class="mut">A situação encontrada no equipamento está de acordo com o motivo do chamado?</div><div class="sn"><button class="sim ${AVAL === true ? "on" : ""}" data-aval="1">Sim</button><button class="nao ${AVAL === false ? "on" : ""}" data-aval="0">Não</button></div>
+        <textarea id="aTxt" rows="3" placeholder="O que você viu/encontrou? (obrigatório)" ${AVAL === false ? "" : "hidden"} style="margin-top:6px;width:100%"></textarea></div>`}
+      ${gfHtml()}
+      ${ckHtml()}
+      ${abCorr(MN) ? "" : `<div style="margin-top:14px"><b>${ehAval(MN) ? "Peças e serviços necessários (para o orçamento)" : (ehAbbott() && ckAtivo()) ? "Serviços realizados – complemento" : "Serviços realizados"}</b> <span class="mut">${ehAbbott() && ckAtivo() ? "(opcional – os itens do check list entram sozinhos)" : "(obrigatório)"}</span><textarea id="sTxt" rows="3" placeholder="${ehAval(MN) ? "Ex.: trocar roda de tração e 2 rolamentos" : ehAbbott() && ckAtivo() ? "Só o que não está na lista. Ex.: troca de roda" : "O que foi feito. Ex.: troca de roda"}" style="margin-top:6px;width:100%"></textarea></div>`}
+      ${ehAval(MN) ? "" : `<div style="margin-top:14px"><b>Existe pendência?</b><div class="sn"><button class="sim ${PEND === true ? "on" : ""}" data-pend="1">Sim</button><button class="nao ${PEND === false ? "on" : ""}" data-pend="0">Não</button></div>
+        <input id="pTxt" placeholder="O que ficou pendente (obrigatório)" ${PEND === true ? "" : "hidden"} style="margin-top:6px"></div>`}
+      <div style="margin-top:14px"><b>${ehAval(MN) ? "Equipamento encontra-se parado?" : "Equipamento ficou parado?"}</b><div class="sn"><button class="sim ${PARA === true ? "on" : ""}" data-para="1">Sim</button><button class="nao ${PARA === false ? "on" : ""}" data-para="0">Não</button></div></div>
+      ${ehBaseFF(MN) ? `<div style="margin-top:14px"><b>Equipamento liberado para operação?</b><div class="sn"><button class="sim ${LIB === false ? "on" : ""}" data-lib="0">Não</button><button class="nao ${LIB === true ? "on" : ""}" data-lib="1">Sim</button></div><div class="mut">Não = abre automaticamente uma nova SS filha.</div></div>` : ""}
+      <div class="erro" id="mnErro"></div>
+      <button class="bt ok" id="mnFim">✔ Fechar SS</button>
+      <div class="mut" style="margin-top:6px">${semPecas(MN) ? "Ao fechar, o aplicativo já abre a assinatura." : "A assinatura do cliente é colhida depois, no <b>Encerrar</b>, com todas as SS do cliente fechadas."}</div></div>`;
+  }
+  const ant = m.querySelector("#hls") ? salvarHl() : (DRAFT && DRAFT.hl ? DRAFT.hl : null);
+  const antTxt = m.querySelector("#pTxt") ? m.querySelector("#pTxt").value : (DRAFT ? DRAFT.ptx : "");
+  const antI = m.querySelector("#impBox") ? { ab: !m.querySelector("#impBox").hidden, mo: (m.querySelector("[name=impM]:checked") || {}).value, ou: m.querySelector("#impOut").value } : null;
+  const antA = m.querySelector("#aTxt") ? m.querySelector("#aTxt").value : (DRAFT ? DRAFT.atx : ""), antS = m.querySelector("#sTxt") ? m.querySelector("#sTxt").value : (DRAFT ? DRAFT.srv : "");
+  if (semPecas(MN) && e !== undefined && !(e && (e.fim_em || (e.fechada_em && !REAB.has(String(MN.numero)))))) h += impossHtml();
+  const motivo = MN.descricao && (!ehPrev(MN) || MN.ss_pai) ? `<div class="card" style="border-left:5px solid #F2B705"><b>Motivo do chamado</b><div style="margin-top:4px">${esc(MN.descricao)}</div></div>` : "";   // v9: no topo
+  m.innerHTML = cab + `<div class="cx">${motivo}${histHtml(null, !(EX[String(MN.numero)] || {}).inicio)}${h}</div>`;   // v17: histórico já aberto antes de iniciar o serviço
+  ligarImposs(antI);
+  $("mnFecha").onclick = fecharMnt;
+  if ($("mnIni")) $("mnIni").onclick = ev => iniciarMnt(ev.target);
+  if ($("mnReab")) $("mnReab").onclick = () => { REAB.add(String(MN.numero)); PEND = null; PARA = null; LIB = null; AVAL = null; telaMnt(); };
+  if (formAberto) { montarFim(emp0(), ant); setTimeout(progresso, 0); if ($("pTxt") && antTxt) $("pTxt").value = antTxt; if ($("aTxt") && antA) $("aTxt").value = antA; if ($("sTxt") && antS) $("sTxt").value = antS; rascSalvar(); }
+}
+let HF = { num: null, val: null }, HSS = null;
+const catK = c => { const n = norm(String(c || "")); return n.startsWith("EL") ? "e" : n.startsWith("HI") ? "h" : n.startsWith("ME") ? "m" : ""; };
+function histHtml(ss, aberto) {
+  const S = ss || MN; HSS = S;
+  const todas = ((S && S.historico) || []).slice().sort((a, b) => Number(b.numero) - Number(a.numero));
+  if (!todas.length) return "";
+  if (HF.num !== S.numero) HF = { num: S.numero, val: catK(S.categoria) || "t" };
+  const f = HF.val, H = f === "t" ? todas : todas.filter(x => catK(x.categoria) === f);
+  const nc = k => todas.filter(x => catK(x.categoria) === k).length;
+  const chip = (k, t, n) => `<button type="button" data-hf="${k}" style="padding:6px 10px;border-radius:99px;border:1px solid var(--ln);font-weight:700;${f === k ? "background:#0B3D7A;color:#fff" : "background:#fff"}">${t} (${n})</button>`;
+  // v18 (Lobo 21/12): cada SS anterior mostra só DATA e MOTIVO; tocando, abre o que foi feito
+  const um = x => `<details style="border-top:1px solid var(--ln);margin-top:8px;padding-top:8px"><summary style="cursor:pointer"><b>${(() => { const d = x.em ? new Date(x.em) : null; return d && !isNaN(d) ? d.toLocaleDateString("pt-BR") : ""; })()}</b> · SS ${fmtSS(x.numero)}${x.categoria ? " · " + esc(x.categoria) : ""}<div>${esc(x.descricao)}</div></summary>
+    <div style="margin-top:6px;padding-left:8px;border-left:3px solid var(--ln)">${x.servico ? `<div><b>O que foi feito:</b> ${esc(x.servico)}</div>` : `<div class="mut">Serviço realizado não informado.</div>`}${x.pecas ? `<div><b>Peças:</b> ${esc(x.pecas)}</div>` : ""}${x.nok ? `<div class="erro">Check list Não OK: ${esc(x.nok)}</div>` : ""}${x.pendencia ? `<div class="erro">Pendência: ${esc(x.pendencia)}</div>` : ""}${x.parado ? `<div class="mut">Equipamento ficou parado.</div>` : ""}<div class="mut">${x.tecnico ? "Técnico: " + esc(x.tecnico) + " · " : ""}${esc(x.tipo || "")}${x.fim ? " · finalizada " + hBR(x.fim) : " · em aberto"}</div>${x.horimetros ? `<div class="mut">Horímetro: ${esc(x.horimetros)}</div>` : ""}</div></details>`;
+  const resto = H.slice(5);   // v17: 5 SS anteriores à vista
+  return `<div class="card" data-hwrap><details${aberto ? " open" : ""}><summary style="font-weight:700;cursor:pointer">📋 Histórico do equipamento (${todas.length} SS anterior${todas.length > 1 ? "es" : ""})</summary>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${chip("e", "Elétrica", nc("e"))}${chip("h", "Hidráulica", nc("h"))}${chip("m", "Mecânica", nc("m"))}${chip("t", "Todas", todas.length)}</div>
+    ${H.length ? H.slice(0, 5).map(um).join("") : `<div class="mut" style="margin-top:8px">Nenhuma SS anterior dessa categoria.</div>`}${resto.length ? `<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Ver mais ${resto.length} anterior${resto.length > 1 ? "es" : ""}</summary>${resto.map(um).join("")}</details>` : ""}</details></div>`;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-hf]"); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation(); HF.val = b.dataset.hf;
+  const w = b.closest("[data-hwrap]"); if (w && HSS) { const t = document.createElement("div"); t.innerHTML = histHtml(HSS, true); w.replaceWith(t.firstElementChild); }
+}, true);
+const emp0 = () => /empilhadeira/i.test(MN.equipamento || "");
+// v9: horímetro só para TAG que começa com M ou MT (empilhadeira/transpaleteira); bateria (B), carregador (C), carrinho (CB) etc. não têm
+const ehMotor = t => /^M/i.test(String(t || "").trim());
+// v23 (Lobo 21/12): Abbott = preventiva mensal pelo cronograma (sem limite de horas/dias); o horímetro é do PRÓPRIO equipamento (elétrico ou a combustão), mesmo sem TAG; paleteira manual, bateria, carregador e carrinho não têm
+const ehAbbott = () => /abbott/i.test(String((MN && MN.cliente) || ""));
+const motorAb = () => !/manual|bateria|carregador|carrinho/i.test(String(MN.equipamento || ""));
+const idAb = () => String(MN.serie || (MN.tag && MN.tag !== "NI00" ? MN.tag : "") || "SEM SÉRIE").toUpperCase();   // v29: Abbott identifica pelo nº de série (sem o código ABT)
+const temHoro = () => { if (ehAbbott()) return motorAb(); const t = String((MN && MN.tag) || "").trim().toUpperCase(); return ehMotor(t) || tagsAuto().length > 0 || ((!t || t === "NI00") && emp0()); };   // SS de bateria/carregador também pede o horímetro das empilhadeiras (M/MT) do cliente
+function hlHtml(i, tag, fixa) {
+  return `<div class="hl" data-hl="${i}"><div style="display:flex;gap:6px"><input data-ht placeholder="TAG" value="${esc(tag)}" ${fixa ? "readonly" : ""} style="text-transform:uppercase;width:42%"><input data-hh inputmode="decimal" placeholder="Horímetro (h)"></div>
+    <label class="mut"><input type="checkbox" data-hn style="width:auto"> Não consegui ler</label><input data-hm placeholder="Motivo (obrigatório)" hidden></div>`;
+}
+function salvarHl() { return [...document.querySelectorAll("#hls .hl")].map(r => ({ tag: r.querySelector("[data-ht]").value, hh: r.querySelector("[data-hh]").value, nl: r.querySelector("[data-hn]").checked, mo: r.querySelector("[data-hm]").value })); }
+function tagsAuto() {
+  if (ehAbbott()) return motorAb() ? [idAb()] : [];
+  const proprio = emp0() && MN.tag && MN.tag !== "NI00" ? [String(MN.tag).toUpperCase()] : [];
+  return [...new Set([...proprio, ...((MN.tags_cliente && MN.tags_cliente.length ? MN.tags_cliente : (MN.tag && MN.tag !== "NI00" ? [MN.tag] : [])).map(t => String(t).toUpperCase()))])].filter(ehMotor).slice(0, 5);   // v6: a TAG da própria SS entra sempre
+}
+function montarFim(emp, ant) {
+  const box = $("hls");
+  if (!box) { if ($("mnFim")) $("mnFim").onclick = ev => fecharSS(ev.target); return; }   // v7: bateria/carregador/carrinho não têm horímetro
+  const auto = tagsAuto();
+  const base = ant && ant.length ? ant : (auto.length ? auto.map(t => ({ tag: t, hh: "", nl: false, mo: "" })) : [{ tag: "", hh: "", nl: false, mo: "" }]);
+  box.innerHTML = base.map((r, i) => hlHtml(i, r.tag, auto.includes(r.tag))).join("");
+  [...box.querySelectorAll(".hl")].forEach((el, i) => { const r = base[i]; el.querySelector("[data-hh]").value = r.hh; el.querySelector("[data-hn]").checked = r.nl; el.querySelector("[data-hm]").value = r.mo; el.querySelector("[data-hm]").hidden = !r.nl; });
+  HLN = base.length;
+  $("hlMais").onclick = () => { if (HLN >= 5) return; box.insertAdjacentHTML("beforeend", hlHtml(HLN, "", false)); HLN++; };
+  box.onchange = ev => { const c = ev.target.closest("[data-hn]"); if (c) { const r = c.closest(".hl"); r.querySelector("[data-hm]").hidden = !c.checked; r.querySelector("[data-hh]").disabled = c.checked; } };
+  $("mnFim").onclick = ev => fecharSS(ev.target);
+}
+document.addEventListener("click", ev => {
+  const p = ev.target.closest("[data-pend]"), q = ev.target.closest("[data-para]"), lb = ev.target.closest("[data-lib]"), av = ev.target.closest("[data-aval]");
+  const refresh = () => { const t = $("pTxt"), v = t ? t.value : "", a = salvarHl(), at = $("aTxt") ? $("aTxt").value : "", sv = $("sTxt") ? $("sTxt").value : ""; telaMnt(); if ($("pTxt")) $("pTxt").value = v; if ($("aTxt")) $("aTxt").value = at; if ($("sTxt")) $("sTxt").value = sv; restaurar(a); };
+  if (lb) { LIB = lb.dataset.lib === "1"; refresh(); }
+  if (av) { AVAL = av.dataset.aval === "1"; refresh(); }
+  if (p) { PEND = p.dataset.pend === "1"; refresh(); }
+  if (q) { PARA = q.dataset.para === "1"; refresh(); }
+});
+function restaurar(a) { montarFim(emp0(), a); }
+
+// ---- v7: peças da SS – para FECHAR, as peças recebidas precisam ter destino (retorna ao estoque / descarte / reparo com pré-diagnóstico) ----
+const pedsDaSS = () => Object.values(PEDS).filter(p => MN && Number(p.ss) === Number(MN.numero)).sort((a, b) => (a.criado_em?.seconds || 0) - (b.criado_em?.seconds || 0));
+function pecasPendentes() {
+  const L = pedsDaSS();
+  return { receber: L.filter(p => ["entregue", "parcial"].includes(p.status)), aplicar: L.filter(p => p.status === "recebido" && !p.destinos && !p.prestacao_em) };
+}
+function pecasFechoHtml() {
+  const L = pedsDaSS(); if (!L.length) return `<div class="mut">Nenhuma peça pedida para esta SS.</div>`;
+  return `<b>Peças desta SS</b>` + L.map(p => {
+    const itens = (p.itens || []).map(i => `${esc(i.codigo)} ${p.status === "pendente" ? "x" + i.qtd : (i.qtd_entregue ?? 0) + "/" + i.qtd}`).join(" · ");
+    let acao;
+    if (["entregue", "parcial"].includes(p.status)) acao = `<div class="erro">Confirme o recebimento para poder fechar.</div><button class="bt ok btMn" data-conf="${p.id}">✔ Confirmo que recebi as peças solicitadas</button>`;
+    else if (p.status === "recebido" && !p.destinos && !p.prestacao_em) acao = `<div class="erro">Falta informar o destino de cada peça: retorna ao estoque, descarte ou reparo (com o pré-diagnóstico).</div><button class="bt pri btMn" data-dest="${p.id}">🔧 Aplicar as peças na SS</button>`;
+    else if (p.status === "recebido") acao = `<div style="color:var(--ok);font-weight:700">✔ Peças aplicadas na SS</div>${p.destinos ? resumoDestino(p) : ""}`;
+    else acao = `<div class="mut">Ainda não entregue pelo almoxarifado (não impede o fechamento).</div>`;
+    return `<div class="rsm"><span class="st ${p.status}">${esc(ROT[p.status] || p.status)}</span> <span class="mut">${itens}</span>${acao}</div>`;
+  }).join("");
+}
+function atualizarPecasFecho() { const el = $("pecasFecho"); if (el && MN) el.innerHTML = pecasFechoHtml(); }
+
+
+// ---- v9 (14/12/2026): CHECK LIST da SS preventiva (modelos Sismetro EGV / FMX / CLX 25 / FORM MAN 52) ----
+const CKL = {
+  patolada: { nome: "Patolada (EGV)", g: [
+    ["OPERACIONAL", ["Funcionamento operacional da máquina", "Verificar placa serial e capacidade residual"]],
+    ["BATERIA", ["Tensão", "Cabos, conectores", "Trava de bateria e roletes"]],
+    ["GERAL", ["Limpeza geral"]],
+    ["MOTORES DE TRAÇÃO E BOMBA", ["Limpeza dos motores", "Escovas de carvão do motor bomba", "Fixação do motor e conexão dos cabos"]],
+    ["MASTRO", ["Limpar e lubrificar pistas do perfil", "Limpar, lubrificar e ajustar correntes", "Folgas entre rolamentos e perfil"]],
+    ["CHASSI", ["Trincas, amassados, painel e pintura"]],
+    ["TRANSMISSÃO", ["Ruídos", "Vazamento de óleo", "Torque de fixação do motor de tração", "Lubrificação do rolamento direcional", "Nível de óleo"]],
+    ["RODAS", ["Torque da roda de tração e desgaste", "Ajuste das rodas de carga e desgaste", "Roda de apoio desgaste", "Suporte roda de apoio altura"]],
+    ["DIREÇÃO", ["Mecanismo da base do timão", "Engraxar partes móveis, limpar e lubrificar"]],
+    ["FREIO", ["Acionamento", "Ajuste da abertura da bobina", "Conexões elétricas", "Desgaste das lonas e discos"]],
+    ["SISTEMA ELÉTRICO", ["Diodos e capacitores", "Fuga de corrente", "Limitador de velocidade e elevação", "Contato da contactora K1", "Interruptores e micro switch", "Dispositivos de advertência", "Sensor limitador de velocidade", "Torque e estado dos cabos de potência", "Funcionamento dispositivo de segurança", "Funcionamento do MDI", "Fusíveis quanto ao valor e estado"]],
+    ["SISTEMA HIDRÁULICO", ["Cilindros quanto a vazamentos", "Conexões hidráulicas", "Óleo quanto ao nível e estado", "Condições do filtro de óleo", "Trocar óleo a cada 2000 horas", "Testes operacional com carga", "Demonstrar para o responsável"]]] },
+  eletrica: { nome: "Elétrica / Retrátil (FMX)", g: [
+    ["OPERACIONAL", ["Funcionamento operacional da máquina", "Verificar placa serial e capacidade residual"]],
+    ["BATERIA", ["Tensão", "Cabos, conectores", "Trava de bateria e roletes"]],
+    ["GERAL", ["Limpeza geral"]],
+    ["MOTORES", ["Limpeza dos motores", "Fixação do motor e conexão dos cabos"]],
+    ["CHASSI (PATOLAS)", ["Estrutura das patolas", "Buchas e eixos", "Lubrificação das partes móveis"]],
+    ["CHASSI", ["Trincas, amassados, painel e pintura"]],
+    ["TRANSMISSÃO", ["Ruídos", "Vazamento de óleo", "Torque de fixação do motor de tração", "Lubrificação do rolamento direcional", "Nível de óleo"]],
+    ["RODAS", ["Torque da roda de tração e desgaste", "Ajuste das rodas de carga e desgaste"]],
+    ["DIREÇÃO", ["Partes mecânicas da árvore de direção", "Engraxar partes móveis, limpar e lubrificar"]],
+    ["FREIO", ["Acionamento", "Ajuste da abertura da bobina", "Conexões elétricas", "Desgaste das lonas e discos"]],
+    ["SISTEMA ELÉTRICO", ["Diodos e capacitores", "Fuga de corrente", "Contato da contactora K1", "Interruptores e micro switch", "Dispositivos de advertência", "Sensor limitador de altura", "Torque e estado dos cabos de potência", "Funcionamento dos ventiladores", "Funcionamento do MDI", "Fusíveis quanto ao valor e estado"]],
+    ["HIDRÁULICA / DIREÇÃO", ["Cilindros quanto a vazamentos", "Conexões hidráulicas", "Óleo quanto ao nível e estado", "Condições do filtro de óleo e ventilação", "Trocar óleo a cada 2000 horas"]],
+    ["PROGRAMAÇÃO", ["Apagar histórico de falhas"]],
+    ["DEMONSTRAÇÃO", ["Testes operacional com carga", "Demonstrar para o responsável"]]] },
+  combustao: { nome: "Combustão (CLX 25)", g: [
+    ["OPERACIONAL", ["Funcionamento operacional da máquina", "Verificar placa serial e capacidade residual", "Funcionamento e ajuste do assento e volante"]],
+    ["GERAL", ["Limpeza geral", "Mastro - limpeza do mastro e lubrificação"]],
+    ["MOTOR", ["Drenar redutor de GLP (rodogás)", "Limpeza dos filtros de ar", "Mangueira de engate do gás", "Vazamento no sistema do gás", "Distribuidor da ignição", "Cabos de velas", "Ajuste das válvulas se necessário", "Correia do ventilador", "Existência de ruídos na corrente de distribuição", "Ponto de ignição", "Regular rotação do motor lenta/máxima", "Limpar e avaliar filtros de GLP"]],
+    ["ARREFECIMENTO", ["Limpar radiador", "Completar líquido de arrefecimento", "Verificar vazamentos nas mangueiras e conexões", "Funcionamento da válvula da tampa do radiador"]],
+    ["HIDRÁULICO", ["Funcionamento das funções hidráulicas", "Mancais da torre", "Vazamento dos cilindros", "Nível de óleo", "Deslocador lateral - lubrificar", "Rolamentos da torre", "Limpar e lubrificar pistas do perfil", "Garfos e suportes", "Trava dos garfos", "Limpar, lubrificar e ajustar correntes"]],
+    ["CHASSI", ["Trincas, amassados, painel e pintura", "Coxins e calço do motor e transmissão"]],
+    ["FREIOS", ["Freio de serviço", "Freio de estacionamento", "Desgaste das lonas e discos", "Nível do óleo de freio"]],
+    ["RODAS", ["Rolamento das rodas", "Torque das porcas das rodas", "Desgaste dos pneus"]],
+    ["TRANSMISSÃO", ["Existência de ruídos", "Vazamento de óleo"]],
+    ["EIXO DIRECIONAL", ["Folgas e ruídos anormais", "Conferir torque do cubo de roda", "Lubrificar eixos e articulações"]],
+    ["ELÉTRICA", ["Funções dos comandos elétricos", "Fusíveis quanto ao valor e estado", "Funcionamento do display", "Sistema de iluminação", "Estado geral dos cabos elétricos"]],
+    ["ITENS DE SEGURANÇA", ["Sonalarme e sinalizador", "Retrovisor e cinto de segurança"]]] },
+  transpaleteira: { nome: "Transpaleteira (FORM MAN 52)", g: [
+    ["ASPECTO GERAL", ["Limpeza", "Condição geral da pintura", "Condição geral de carenagens", "Condição geral de pneus e rodas", "Condição geral de garfos", "Outros"]],
+    ["CONDIÇÕES OPERACIONAIS", ["Deslocamento frente e ré", "Ajuste das correntes", "Condições do horímetro", "Elevação e descida dos garfos", "Funcionamento de buzina", "Outros"]],
+    ["ACESSÓRIOS", ["Bateria – estado geral", "Bateria 1 – nível de eletrólito", "Bateria 1 – conector"]]] },
+  // v27 (22/12/2026): check lists da operação ABBOTT – itens enviados pelo técnico residente (Ronaldo, 22/12 08:08–08:15). Só aparecem em SS da Abbott; os 4 acima só nos demais clientes
+  ab_paleteira: { nome: "Abbott – Paleteira manual", ab: true, g: [
+    ["PALETEIRA MANUAL", ["Limpeza da paleteira", "Óleo hidráulico", "Sem vazamentos", "Rodas"]]] },
+  ab_eletrica: { nome: "Abbott – Empilhadeira elétrica", ab: true, g: [
+    ["EMPILHADEIRA ELÉTRICA", ["Água da bateria", "Pintura", "Funções elétricas", "Rodas", "Teste operacional", "Óleo hidráulico", "Correntes", "Mangueiras", "Sem vazamentos", "Cabos elétricos", "Limpeza da máquina", "Lubrificação da máquina"]]] },
+  ab_combustao: { nome: "Abbott – Empilhadeira a combustão", ab: true, g: [
+    ["EMPILHADEIRA A COMBUSTÃO", ["Água do radiador", "Pintura", "Painel", "Rodas", "Teste operacional", "Óleo de motor", "Óleo da caixa", "Óleo da transmissão", "Sistema de gás", "Correntes", "Sem vazamentos", "Cabos elétricos", "Limpeza da máquina", "Lubrificação da máquina"]]] }
+};
+const ckOpcoes = () => Object.keys(CKL).filter(k => !!CKL[k].ab === ehAbbott());
+function ckAutoAb() {   // v27: Abbott – tipo pelo cadastro; se vazio, pelos modelos da programação; senão o técnico escolhe entre os 3
+  const eq = String(MN.equipamento || ""), c = String(MN.checklist_tipo || "");
+  if (/manual/i.test([eq, MN.modelo, MN.tipo_eq].join(" "))) return "ab_paleteira";
+  if (/bateria|carregador|carrinho/i.test(eq)) return "nenhum";
+  if (CKL[c] && CKL[c].ab) return c;
+  if (c === "nenhum") return "ab_paleteira";
+  if (c === "combustao") return "ab_combustao";
+  if (c) return "ab_eletrica";   // eletrica, patolada e transpaleteira elétrica
+  const t = norm([MN.modelo, MN.tipo_eq].join(" "));
+  if (/COMBUST|CLX|H55XM|GP25|TFG/.test(t)) return "ab_combustao";
+  if (/ELETRIC|EJE|EJC|ETV|ERC|ERD|ERE|EGU|L16|T16/.test(t)) return "ab_eletrica";
+  return "";
+}
+// v27: na Abbott o texto "Serviços realizados" sai da lista marcada; o que o técnico digitar entra como complemento
+function ckTextoAb(L, extra) {
+  const f = (s, t) => { const x = L.filter(i => i.r === s); return x.length ? t + x.map(i => i.i + (i.o ? " (" + i.o + ")" : "")).join(", ") + "." : ""; };
+  return ["Preventiva realizada.", f("ok", "OK: "), f("nok", "Não OK: "), f("na", "Não se aplica: "), extra ? "Complemento: " + extra : ""].filter(Boolean).join(" ").slice(0, 2000);
+}
+let CLS = { tipo: null, r: {} }, CLG = "";   // CLS.r["g.i"] = { s: "ok"|"nok"|"na", o: observação }
+function ckAuto() {   // 1º o campo do cadastro (checklist_tipo); só se vazio, deduz o que é CERTO pelo modelo/tipo; senão o técnico escolhe
+  if (ehAbbott()) return ckAutoAb();
+  if (MN.checklist_tipo && (CKL[MN.checklist_tipo] || MN.checklist_tipo === "nenhum")) return MN.checklist_tipo;
+  const t = norm([MN.modelo, MN.tipo_eq].join(" "));
+  if (/MANUAL/.test(t)) return "nenhum";
+  if (/EGU|TRANSPALET/.test(t)) return "transpaleteira";
+  if (/CLX|COMBUST/.test(t)) return "combustao";
+  if (/EGV/.test(t)) return "patolada";
+  if (/FMX/.test(t)) return "eletrica";
+  return "";
+}
+const ckAtivo = () => ehPrev(MN) && ckTipo() !== "nenhum";
+const ckTipo = () => ckAuto() || CLS.tipo;   // v31 (Lobo 22/12): tipo vindo do cadastro/modelo é FIXO; o técnico só escolhe quando o sistema não identifica
+function ckLinhas() { const k = CKL[ckTipo()]; if (!k) return []; const L = []; k.g.forEach((G, gi) => G[1].forEach((it, ii) => L.push({ k: (k.ab ? ckTipo() + "." : "") + gi + "." + ii, g: G[0], i: it }))); return L; }
+function ckItemHtml(l) {
+  const r = CLS.r[l.k] || {};
+  const b = (v, t) => `<button type="button" class="${v}${r.s === v ? " on" : ""}" data-cks="${l.k}|${v}">${t}</button>`;
+  const obs = r.s === "nok" ? `<input data-cko="${l.k}" placeholder="Motivo (obrigatório)" value="${esc(r.o || "")}">` : r.s === "na" ? `<input data-cko="${l.k}" placeholder="Observação (opcional)" value="${esc(r.o || "")}">` : "";
+  return `<div class="ckit ${r.s || ""}" data-ckit="${l.k}"><div>${esc(l.i)}</div><div class="ckb">${b("ok", "OK")}${b("nok", "Não OK")}${b("na", "Não se aplica")}</div>${obs}</div>`;
+}
+function ckHtml() {
+  if (!ckAtivo()) return ehPrev(MN) ? `<div class="mut" style="margin-top:14px">${ehAbbott() ? "Este equipamento não tem check list." : "Este equipamento (paleteira manual) não tem check list."}</div>` : "";
+  const t = ckTipo(), L = ckLinhas(), feitos = L.filter(l => (CLS.r[l.k] || {}).s).length;
+  const fixo = ckAuto();
+  const sel = fixo ? `<div class="ckfixo" style="font-weight:700;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:#F4F6F9">${esc(CKL[fixo] ? CKL[fixo].nome : fixo)} <span class="mut" style="font-weight:400">(pelo cadastro)</span></div>` : `<select id="ckTipo"><option value="" ${t ? "" : "selected"}>– escolha o tipo do equipamento –</option>${ckOpcoes().map(k => `<option value="${k}" ${k === t ? "selected" : ""}>${esc(CKL[k].nome)}</option>`).join("")}</select>`;
+  let corpo = "", gAnt = null;
+  if (t) L.forEach(l => { if (l.g !== gAnt) { corpo += `<div class="ckg">${esc(l.g)}</div>`; gAnt = l.g; } corpo += ckItemHtml(l); });
+  return `<div style="margin-top:14px"><b>Check list da preventiva</b><div class="mut">Marque todos os itens. ${ehAbbott() ? "Não OK exige o motivo, fica como pendência e abre uma SS filha." : "Não OK exige observação e gera SS filha."}</div><div style="margin-top:6px">${sel}</div>
+    ${t ? `<div class="mut" id="ckProg" style="margin-top:6px">${feitos} de ${L.length} itens marcados</div>${corpo}
+    <textarea id="ckG" rows="2" placeholder="Comentários gerais (opcional)" style="margin-top:8px;width:100%">${esc(CLG)}</textarea>` : ""}</div>`;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-cks]"); if (!b || !MN) return;
+  const [k, v] = b.dataset.cks.split("|"), r = CLS.r[k] = CLS.r[k] || {}; r.s = v; r.o = r.o || "";
+  const el = b.closest(".ckit"), l = ckLinhas().find(x => x.k === k); if (el && l) el.outerHTML = ckItemHtml(l);
+  const pg = $("ckProg"); if (pg) pg.textContent = `${ckLinhas().filter(x => (CLS.r[x.k] || {}).s).length} de ${ckLinhas().length} itens marcados`;
+  rascSalvar();
+});
+document.addEventListener("input", ev => {
+  const o = ev.target.closest("[data-cko]"); if (o) { (CLS.r[o.dataset.cko] = CLS.r[o.dataset.cko] || {}).o = o.value; }
+  if (ev.target.id === "ckG") CLG = ev.target.value;
+  rascSalvar();
+});
+document.addEventListener("change", ev => {
+  if (ev.target.id !== "ckTipo" || !MN) return;
+  CLS = { tipo: ev.target.value || null, r: {} }; telaMnt();
+});
+
+// ---- v7 (10/12/2026): FASE 1 – fechar a SS (peças/horímetro/pendência/parado), SEM assinatura ----
+async function fecharSS(b) {
+  const er = t => { $("mnErro").textContent = t; };
+  const horimetros = [];
+  if (ehAval(MN)) {   // v14: avaliação = horímetro opcional, uma linha só (equipamento pode ser do cliente, sem histórico FF)
+    const v = ($("avHor") && $("avHor").value || "").trim();
+    if (v) { const h = Number(v.replace(",", ".")); if (!(h >= 0)) return er("Horímetro inválido."); horimetros.push({ tag: String(MN.tag || "AVALIACAO").toUpperCase(), horas: h }); }
+  } else if (temHoro()) {
+    const hs = salvarHl().filter(r => abCorr(MN) ? (r.hh.trim() || r.nl) : (r.tag.trim() || r.hh.trim() || r.nl));   // v29: corretiva residente – horímetro opcional
+    if (!hs.length && !abCorr(MN)) return er("Informe o horímetro (ou marque que não conseguiu ler).");
+    for (const r of hs) {
+      const tag = r.tag.trim().toUpperCase(); if (!tag) return er("Preencha a TAG de cada linha de horímetro.");
+      if (r.nl) { if (r.mo.trim().length < 3) return er("Diga o motivo de não ter lido o horímetro de " + tag + "."); horimetros.push({ tag, horas: null, nao_lido: true, motivo: r.mo.trim() }); }
+      else { const h = Number(String(r.hh).replace(",", ".")); if (!(h >= 0) || r.hh.trim() === "") return er("Horímetro inválido em " + tag + "."); horimetros.push({ tag, horas: h }); }
+    }
+  }
+  let atx = "";
+  if (ehAval(MN)) { atx = ($("aTxt").value || "").trim(); if (atx.length < 3) return er("Descreva o que foi encontrado no equipamento."); if (!((FOT[String(MN.numero)] || {}).ok > 0)) return er("Envie pelo menos 1 foto da avaliação."); if ((FOT[String(MN.numero)] || {}).env) return er("Aguarde terminar o envio das fotos."); PEND = false; }
+  else if (abCorr(MN)) { const f = FOT[String(MN.numero)] || {}; if (f.env) return er("Aguarde terminar o envio das fotos."); if (!(f.ok > 0)) return er("Tire pelo menos 1 foto do serviço realizado."); }   // v33 (Lobo 24/12): foto livre obrigatória
+  else if (!ehPrev(MN)) { if (AVAL === null) return er("Responda a avaliação: a situação encontrada está de acordo com o motivo do chamado?"); atx = ($("aTxt").value || "").trim(); if (AVAL === false && atx.length < 3) return er("Diga o que você viu/encontrou no equipamento."); }
+  let cklist = null, nok = [];
+  if (ckAtivo()) {
+    if (!ckTipo()) return er("Escolha o tipo do equipamento para o check list.");
+    const L = ckLinhas(), falta = L.filter(l => !(CLS.r[l.k] || {}).s);
+    if (falta.length) return er(`Check list: faltam ${falta.length} item(ns) – ex.: ${falta[0].g} – ${falta[0].i}.`);
+    const sem = L.find(l => CLS.r[l.k].s === "nok" && (CLS.r[l.k].o || "").trim().length < 3);
+    if (sem) return er(`Check list: informe o motivo do item Não OK – ${sem.g} – ${sem.i}.`);
+    cklist = L.map(l => ({ g: l.g, i: l.i, r: CLS.r[l.k].s, o: (CLS.r[l.k].o || "").trim() }));
+    nok = cklist.filter(x => x.r === "nok");
+  }
+  let stx = ($("sTxt").value || "").trim(); if (ehAbbott() && cklist) stx = ckTextoAb(cklist, stx); else if (stx.length < 3) return er(ehAval(MN) ? "Informe as peças e serviços necessários." : "Informe os serviços realizados.");
+  if (PEND === null) return er("Responda: existe pendência?");
+  const ptx = $("pTxt") ? $("pTxt").value.trim() : ""; if (PEND && ptx.length < 3) return er("Diga o que ficou pendente.");
+  if (PARA === null) return er(ehAval(MN) ? "Responda: o equipamento encontra-se parado?" : "Responda: o equipamento ficou parado?");
+  if (ehBaseFF(MN) && LIB === null) return er("Responda: equipamento liberado para operação?");
+  const gfF = gfFalta(MN); if (gfF.length) return er(`Fotos: faltam ${gfF.length} – ${gfF.map(f => f[1]).join(", ")}.`);
+  const auto = tagsAuto(), conferir = (ehAval(MN) || ehAbbott()) ? [] : [...new Set(horimetros.map(h => h.tag).filter(t => !auto.includes(t)))];   // v14: avaliação não gera aviso de TAG fora do cadastro   // TAG digitada em "+ outra" que não é do cliente
+  const pp = pecasPendentes();
+  if (pp.receber.length) return er("Antes de fechar: confirme o recebimento das peças desta SS (botão verde na seção Peças desta SS).");
+  if (pp.aplicar.length) return er("Antes de fechar: aplique as peças na SS, informando para cada uma se retorna ao estoque, vai para descarte ou reparo (botão \"Aplicar as peças na SS\").");
+  b.disabled = true; er("");
+  const ss = MN, n = String(ss.numero);
+  try {
+    const dados = { fechada_em: serverTimestamp(), fecho_chave: K, horimetros, pendencia: PEND || nok.length > 0, pendencia_texto: (PEND || nok.length) ? [PEND ? ptx : "", nok.length ? "Check list Não OK: " + nok.map(x => `${x.i} (${x.o})`).join("; ") : ""].filter(Boolean).join(" | ") : "", parado: PARA, tags_conferir: conferir, servico_realizado: stx };
+    if (cklist) { dados.checklist = cklist; dados.checklist_tipo = ckTipo(); dados.checklist_geral = ($("ckG") ? $("ckG").value : CLG).trim().slice(0, 1000); }
+    const gfS = gfSemItem(ss); if (gfS.length && cklist) dados.checklist_geral = [dados.checklist_geral, "Fotos – item que o equipamento não tem: " + gfS.join(", ")].filter(Boolean).join(" | ").slice(0, 1000);
+    if (ehAval(MN)) { dados.avaliacao_texto = atx.slice(0, 1000); dados.servico_realizado = ("Peças/serviços necessários (avaliação técnica): " + stx).slice(0, 2000); }
+    else if (!ehPrev(MN) && !abCorr(MN)) { dados.avaliacao_ok = AVAL; dados.avaliacao_texto = AVAL ? "" : atx; }
+    if (ehBaseFF(ss)) dados.liberado = LIB;
+    if (semPecas(ss)) { const { fechada_em, fecho_chave, ...so } = dados; await guardar({ t: "fechar", ss: n, d: so }, Object.assign({ fechada_em: new Date().toISOString() }, so)); }
+    else await updateDoc(doc(db, "execucao_ss", n), dados);
+    REAB.delete(n); rascLimpar(); DRAFT = null;
+    aviso(conferir.length ? "SS fechada ✔ – TAG fora da lista do cliente (" + conferir.join(", ") + "): a gestão será avisada." : "SS " + fmtSS(ss.numero) + " fechada ✔");
+    fecharMnt();
+    if (semPecas(ss)) { let t = 0; const ir = () => { if (pendentesEncerrar("SS:" + ss.numero).length) abrirEncerrar("SS:" + ss.numero); else if (++t < 12) setTimeout(ir, 500); }; setTimeout(ir, 300); return; }   // v30: residente – assinatura logo após fechar, só desta SS
+    const g = (FILA.ss || []).filter(x => x.cliente === ss.cliente && emAtend(x) && !(exs(x.numero) || {}).fim_em);
+    if (g.length === 1) abrirEncerrar(ss.cliente);   // cliente com uma SS só: vai direto para a assinatura
+  } catch (e) { b.disabled = false; er("Não gravou: " + (e.code || e.message) + " – o ADM precisa publicar as regras v16"); }
+}
+
+// ---- v7: FASE 2 – Encerrar: quem assina (uma vez) + assinatura de cada SS, em sequência ----
+const PAPEIS = ["Responsável do cliente", "Operador do equipamento (responsável ausente)", "Outro funcionário do cliente (responsável e operador ausentes)"];
+function resumoFecho(x) {
+  const hs = (x.horimetros || []).map(h => `<div>${esc(h.tag)}: <b>${h.nao_lido ? "não lido (" + esc(h.motivo) + ")" : esc(h.horas) + " h"}</b></div>`).join("");
+  return hs + `<div>Pendência: <b>${x.pendencia ? "Sim – " + esc(x.pendencia_texto) : "Não"}</b></div><div>Equipamento ficou parado: <b>${x.parado ? "Sim" : "Não"}</b></div>`;
+}
+function pendentesEncerrar(cli) {
+  if (String(cli).startsWith("SS:")) return (FILA.ss || []).filter(x => "SS:" + x.numero === cli && exs(x.numero) && exs(x.numero).fechada_em && !exs(x.numero).fim_em);   // v30: residente, uma SS
+  return (FILA.ss || []).filter(x => x.cliente === cli && !semPecas(x) && emAtend(x) && exs(x.numero) && exs(x.numero).fechada_em && !exs(x.numero).fim_em).sort((a, b) => Number(a.numero) - Number(b.numero));
+}
+function abrirEncerrar(cli) {
+  if ($("encOv") || !FILA) return;
+  const L = pendentesEncerrar(cli); if (!L.length) return;
+  const falta = String(cli).startsWith("SS:") ? [] : (FILA.ss || []).filter(x => x.cliente === cli && !semPecas(x) && emAtend(x) && !(exs(x.numero) || {}).fechada_em && !(exs(x.numero) || {}).fim_em);
+  if (falta.length) { aviso("Ainda falta fechar: " + falta.map(x => "SS " + fmtSS(x.numero)).join(", ")); return; }
+  const o = document.createElement("div"); o.id = "encOv";
+  o.innerHTML = `<div class="top"><div><b>Encerrar – ${esc(String(cli).startsWith("SS:") ? cliTx(L[0]) || "SS " + fmtSS(L[0].numero) : cli)}</b><div style="font-size:13px;opacity:.85">${L.length} SS para assinar</div></div><button class="bt x" id="encCan">Cancelar</button></div>
+    <div class="cx"><div class="card"><h2>SS deste cliente</h2>${L.map(x => `<div class="rsm"><b>SS ${fmtSS(x.numero)}</b> · ${esc(x.equipamento)} ${esc(idSS(x))}</div>`).join("")}</div>
+    <div class="card"><h2>Quem assina pelo cliente</h2><div class="mut">Vale para todas as assinaturas abaixo (perguntado uma vez só).</div>
+      <select id="encPapel" style="margin-top:8px">${PAPEIS.map(p => `<option>${esc(p)}</option>`).join("")}</select>
+      <input id="encNome" placeholder="Nome de quem assina (obrigatório)" style="margin-top:8px">
+      <input id="encFunc" placeholder="Função de quem assina (obrigatório)" hidden style="margin-top:8px">
+      <div class="erro" id="encErr"></div>
+      <button class="bt ok" id="encIni">✍ Começar as assinaturas (${L.length})</button></div></div>`;
+  document.body.appendChild(o); document.body.style.overflow = "hidden";
+  const fim = () => { o.remove(); document.body.style.overflow = ""; };
+  $("encCan").onclick = fim;
+  $("encPapel").onchange = () => { $("encFunc").hidden = $("encPapel").selectedIndex !== 2; };
+  $("encNome").onblur = () => { $("encNome").value = titulo($("encNome").value); };
+  $("encIni").onclick = async ev => {
+    const er = t => { $("encErr").textContent = t; };
+    const nome = titulo($("encNome").value.trim()), outro = $("encPapel").selectedIndex === 2, func = $("encFunc").value.trim();
+    if (nome.length < 3) return er("Informe o nome de quem assina.");
+    if (outro && func.length < 3) return er("Informe a função de quem assina (obrigatório quando não é o responsável nem o operador).");
+    const q = { nome, papel: $("encPapel").value, funcao: outro ? func : "" };
+    ev.target.disabled = true; er("");
+    for (let i = 0; i < L.length; i++) {
+      const x = L[i], e = exs(x.numero);
+      const img = await pedirAssinatura(`Assinatura ${i + 1} de ${L.length}`, `<b>SS ${fmtSS(x.numero)}</b> · ${esc(x.equipamento)} ${esc(idSS(x))}<div class="mut">${esc(cliTx(x))}</div>${resumoFecho(e)}`, `${q.nome} – ${q.papel}${q.funcao ? " (" + q.funcao + ")" : ""}`);
+      if (!img) { er("Assinaturas interrompidas. As já assinadas ficaram gravadas; toque em Encerrar de novo para continuar."); ev.target.disabled = false; return; }
+      try { await encerrarSS(x, img, q); }
+      catch (err) { er("Não gravou a SS " + fmtSS(x.numero) + ": " + (err.code || err.message) + " – o ADM precisa publicar as regras v16."); ev.target.disabled = false; return; }
+    }
+    fim(); if (!semPecas(L[0])) aviso("Todas as SS do cliente foram encerradas e assinadas ✔"); else if (!(exs(L[0].numero) || {}).pendencia) aviso("SS encerrada e assinada ✔");
+    setTimeout(perguntaAlmocoAssinatura, 1500);   // v20 (item 35)
+  };
+}
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-enc]"); if (b) abrirEncerrar(b.dataset.enc); });
+async function encerrarSS(x, assinatura, q) {
+  const n = String(x.numero), e = exs(n);
+  const filha = !ehAval(x) && (semPecas(x) ? !!e.pendencia : e.pendencia || e.parado || (ehBaseFF(x) && e.liberado === false));   // v14: avaliação técnica não abre SS filha (vira orçamento)
+  let nf = null;
+  if (semPecas(x)) {   // v34: residente – assinatura (e a filha da pendência) vão juntas, na hora ou quando o sinal voltar
+    const d = { resp_nome: q.nome, resp_papel: q.papel, assinatura }; if (q.funcao) d.resp_funcao = q.funcao;
+    const nova = filha ? novaLocal(dadosFilha(x, "Retorno (SS filha)", "Pendência: " + (e.pendencia_texto || "") + (e.parado ? " Equipamento ficou parado." : ""), !!e.parado, "Pendência – " + (e.pendencia_texto || ""))) : null;
+    await guardar({ t: "encerrar", ss: n, d, nova }, Object.assign({ fim_em: new Date().toISOString() }, d));
+    if (nova) aviso(`SS encerrada ✔ – a SS filha fica para ${diaBR(proxDiaUtil())}`); return;
+  }
+  if (filha) nf = await criarFilha(x, !!e.pendencia, e.pendencia_texto || "", !!e.parado, e.liberado);
+  const dados = { fim_em: serverTimestamp(), fim_chave: K, resp_nome: q.nome, resp_papel: q.papel, assinatura };
+  if (q.funcao) dados.resp_funcao = q.funcao;
+  if (nf) dados.filha_ss = nf;
+  await updateDoc(doc(db, "execucao_ss", n), dados);
+  if (nf) aviso(`SS ${fmtSS(x.numero)} encerrada ✔ – criada a SS filha ${fmtSS(nf)}`);
+}
+function pedirAssinatura(titulo, resumoHtml, quem) {
+  return new Promise(resolve => {
+    const o = document.createElement("div"); o.id = "asOv";
+    o.innerHTML = `<b>${esc(titulo)}</b><div>${resumoHtml}</div><div class="mut">Assina: ${esc(quem)}. Assine com o dedo dentro do quadro. A tela não rola enquanto você assina.</div><canvas id="assin" width="520" height="170"></canvas>
+      <div class="dupla"><button class="bt x" id="asCan">Cancelar</button><button class="bt x" id="asLimpa">Limpar</button><button class="bt ok" id="asOk">Confirmar</button></div>`;
+    document.body.appendChild(o);
+    const cv = $("assin"), cx = cv.getContext("2d"); cx.lineWidth = 2.5; cx.lineCap = "round"; cx.strokeStyle = "#14202C"; let des = false, tem = false;
+    const pt = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * cv.width / r.width, (ev.clientY - r.top) * cv.height / r.height]; };
+    cv.onpointerdown = ev => { des = true; cv.setPointerCapture(ev.pointerId); const [x, y] = pt(ev); cx.beginPath(); cx.moveTo(x, y); };
+    cv.onpointermove = ev => { if (!des) return; const [x, y] = pt(ev); cx.lineTo(x, y); cx.stroke(); tem = true; };
+    cv.onpointerup = cv.onpointercancel = () => { des = false; };
+    $("asLimpa").onclick = () => { cx.clearRect(0, 0, cv.width, cv.height); tem = false; };
+    $("asCan").onclick = () => { o.remove(); resolve(null); };
+    $("asOk").onclick = () => { if (!tem) return; const url = cv.toDataURL("image/png"); o.remove(); resolve(url); };
+  });
+}
+
+// ---- v5 (30/11/2026): SS filha ----
+const codAc = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"; return Array.from(crypto.getRandomValues(new Uint32Array(24)), x => a[x % a.length]).join(""); };
+async function criarFilha(ss, pend, ptx, para, lib) {
+  const cod = codAc(), agora = new Date().toISOString(), pai = Number(ss.numero), rn = (ss.retorno_n || 0) + 1;
+  const motivos = [pend ? "Pendência: " + ptx : "", para ? "Equipamento ficou parado." : "", ehBaseFF(ss) && lib === false ? "Equipamento NÃO liberado para operação." : ""].filter(Boolean).join(" ");
+  const d = { teste: true, pedido: ss.pedido || "", cliente: ss.cliente || "", contato_nome: ss.contato_nome || "", contato_celular: ss.contato_celular || "", contato_email: ss.contato_email || "",
+    origem: ss.origem || "", equipamento: ss.equipamento || "", tag: ss.tag || "", serie: ss.serie || "", marca: ss.marca || "", modelo: ss.modelo || "",
+    parado: !!para, categoria: ss.categoria || "", tipo: "Retorno (SS filha)", descricao: `SS filha da SS ${fmtSS(pai)} (retorno ${rn}). ${motivos}`, midia: "", midias_ids: [], alertas: [],
+    ss_pai: pai, ss_origem: ss.ss_origem || pai, retorno_n: rn, base_ff: ehBaseFF(ss), tecnico_anterior: FILA.nome || NOME || "" };
+  return await runTransaction(db, async t => {
+    const cRef = doc(db, "contadores", "ss"), c = await t.get(cRef), n = c.data().ultimo + 1;
+    t.set(doc(db, "ss", String(n)), Object.assign({}, d, { numero: n, status: "recebida", ordem: n, acompanhar: cod, criado_em: serverTimestamp(), etapas: { recebida: agora }, historico: [{ em: agora, por: "app do técnico (" + (FILA.nome || NOME || "") + ")", acao: "SS filha aberta a partir da SS " + pai }] }));
+    t.set(doc(db, "acompanhar", cod), { ss: n, status: "recebida", teste: true, equipamento: d.equipamento, tag: d.tag, etapas: { recebida: agora } });
+    t.update(cRef, { ultimo: n });
+    return n;
+  });
+}
+
+// ---- v33 (Lobo 24/12/2026): OPERAÇÃO RESIDENTE – abrir SS, impossibilitado de encerrar e SS filha ----
+const FERIADOS = new Set(["2026-12-25", "2027-01-01", "2027-01-20", "2027-02-08", "2027-02-09", "2027-03-26", "2027-04-21", "2027-04-23", "2027-05-01", "2027-05-27", "2027-09-07", "2027-10-12", "2027-11-02", "2027-11-15", "2027-11-20", "2027-12-25"]);   // mesma lista do robô de abertura – conferir a cada ano
+const isoDia = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function proxDiaUtil() { const d = new Date(); d.setHours(12, 0, 0, 0); do d.setDate(d.getDate() + 1); while ([0, 6].includes(d.getDay()) || FERIADOS.has(isoDia(d))); return isoDia(d); }
+function diaBR(iso) { const d = new Date(String(iso) + "T12:00:00"); return isNaN(d) ? "" : ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][d.getDay()] + " " + d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }); }
+const TESTE_SS = true;   // _TESTE: SS marcadas como teste; trocar para false na operação real
+// cria a SS já designada ao próprio residente (regras do Firestore v20). extra(t, n): gravações que precisam entrar junto
+// v34: roda dentro de uma transação já aberta. Todas as leituras vêm antes das gravações
+async function abrirSSResidente(t, d, cod, em) {
+  const nome = (FILA && FILA.nome) || NOME || "", { _acao, _hist, _pai, _origem, tipo_eq, checklist_tipo, ...campos } = d;
+  const cRef = doc(db, "contadores", "ss"), nRef = doc(db, "fila_tecnico", `${TID}_${K}_novas`);
+  const c = await t.get(cRef), nv = await t.get(nRef), n = c.data().ultimo + 1;
+  if (_pai) { const p = real(_pai), o = real(_origem || _pai); campos.ss_pai = Number(p); campos.ss_origem = Number(o); campos.pedido = "res-filha-" + p; campos.descricao = campos.descricao.replace("{PAI}", fmtSS(p)); }
+  return { n, gravar() {
+    t.set(doc(db, "ss", String(n)), Object.assign({}, campos, { teste: TESTE_SS, numero: n, status: "designada", ordem: n, ordem_tec: campos.ss_pai ? 0 : 90, tecnico_id: TID, tecnico_nome: nome, chave_tec: K, aberta_pelo_tecnico: true, acompanhar: cod, criado_em: serverTimestamp(), aberta_cel: em, etapas: { recebida: em, designada: em }, historico: [{ em, por: "app do técnico (" + nome + ")", acao: _acao.replace("{PAI}", campos.ss_pai || "") }] }));
+    t.set(doc(db, "acompanhar", cod), { ss: n, status: "designada", teste: TESTE_SS, equipamento: campos.equipamento, tag: campos.tag, etapas: { recebida: em, designada: em } });
+    t.update(cRef, { ultimo: n });
+    const antes = ((nv.exists() && nv.data().ss) || []).filter(x => !(EX[String(x.numero)] || {}).fim_em && ACOMP[x.acompanhar] !== "cancelada");   // as terminadas saem
+    t.set(nRef, { tecnico_id: TID, ss: [...antes, cartaoDe(Object.assign({}, d, campos), n, cod)].slice(-60), atualizado_em: serverTimestamp() });
+  } };
+}
+function cartaoDe(d, numero, cod) {
+  return { numero, status: "designada", chegou_em: "", pedido: d.pedido || "", cliente: d.cliente, equipamento: d.equipamento, tag: d.tag, marca: d.marca, modelo: d.modelo, serie: d.serie, local_setor: d.local_setor, tags_cliente: [], endereco: "", mapa: "", origem: d.origem, categoria: d.categoria, tipo: d.tipo, descricao: d.descricao, tipo_eq: d.tipo_eq || "", checklist_tipo: d.checklist_tipo || "", ss_pai: d.ss_pai || d._pai || 0, ss_origem: d.ss_origem || d._origem || 0, retorno_n: d.retorno_n || 0, programada_para: d.programada_para || "", motivo_filha: d.motivo_filha || "", contato_email: d.contato_email, contato_nome: d.contato_nome, contato_celular: "", historico: (d._hist || []).slice(0, 10), acompanhar: cod };
+}
+function dadosFilha(x, tipo, motivo, parado, curto) {
+  const rn = (x.retorno_n || 0) + 1, pai = String(x.numero);
+  return { pedido: "", cliente: x.cliente || "", contato_nome: x.contato_nome || "", contato_celular: "", contato_email: x.contato_email || "", origem: "Operação Residente", equipamento: x.equipamento || "", tag: x.tag || "", serie: x.serie || "", marca: x.marca || "", modelo: x.modelo || "", local_setor: x.local_setor || "",
+    parado: !!parado, categoria: x.categoria || "", tipo, descricao: `SS filha da SS {PAI} (retorno ${rn}). ${motivo}`.slice(0, 2900), midia: "", alertas: [], _pai: pai, _origem: String(x.ss_origem || pai), retorno_n: rn, programada_para: proxDiaUtil(), motivo_filha: String(curto || "").slice(0, 300),
+    tipo_eq: x.tipo_eq || "", checklist_tipo: x.checklist_tipo || "", _hist: x.historico, _acao: "SS filha aberta a partir da SS {PAI}" };
+}
+
+// motivos validados pelo Lobo em 24/12
+const MOTIVOS_NAO = ["Aguardando peça", "Equipamento em uso, não liberado", "Serviço maior que o previsto", "Aguardando autorização da Abbott", "Fim do expediente", "Outro"];
+function impossHtml() {
+  return `<div class="card imposs" style="margin-top:12px"><button type="button" class="bt x" id="impAb" style="width:100%">Impossibilitado de encerrar na data de abertura</button>
+    <div id="impBox" hidden><h2>Qual o motivo?</h2>${MOTIVOS_NAO.map(m => `<label><input type="radio" name="impM" value="${esc(m)}">${esc(m)}</label>`).join("")}
+      <input id="impOut" maxlength="200" placeholder="Descreva o motivo (obrigatório)" hidden style="margin-top:6px;width:100%">
+      <div class="mut" style="margin-top:10px">Esta SS sai da sua lista e o sistema abre uma SS filha, a primeira da lista de <b>${diaBR(proxDiaUtil())}</b>.</div>
+      <div class="erro" id="impErr"></div><button type="button" class="bt pri" id="impOk">Registrar e abrir a SS filha</button></div></div>`;
+}
+function ligarImposs(ant) {
+  if (!$("impAb")) return;
+  const mostra = () => { $("impErr").textContent = ""; $("impOut").hidden = (document.querySelector("[name=impM]:checked") || {}).value !== "Outro"; };
+  if (ant) { $("impBox").hidden = !ant.ab; $("impOut").value = ant.ou; document.querySelectorAll("[name=impM]").forEach(r => { r.checked = r.value === ant.mo; }); mostra(); }
+  $("impAb").onclick = () => { $("impBox").hidden = !$("impBox").hidden; if (!$("impBox").hidden) $("impBox").scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  document.querySelectorAll("[name=impM]").forEach(r => { r.onchange = mostra; });
+  $("impOk").onclick = ev => impossibilitado(ev.target);
+}
+async function impossibilitado(b) {
+  const er = t => { $("impErr").textContent = t; }, sel = (document.querySelector("[name=impM]:checked") || {}).value;
+  if (!sel) return er("Escolha o motivo.");
+  const out = $("impOut").value.trim(); if (sel === "Outro" && out.length < 3) return er("Descreva o motivo.");
+  const n = String(MN.numero), x = MN, e = EX[n], mot = sel === "Outro" ? "Outro: " + out : sel;
+  if ((FOT[n] || {}).env || Object.keys(GF_ENV).some(k => k.startsWith(n + "_"))) return er("Aguarde um instante: guardando a foto.");
+  // o que já foi feito vai junto, sem ser exigido
+  const feitos = e && ckAtivo() ? ckLinhas().filter(l => (CLS.r[l.k] || {}).s).map(l => l.i + ": " + ({ ok: "OK", nok: "Não OK", na: "Não se aplica" })[CLS.r[l.k].s] + (CLS.r[l.k].o ? " (" + CLS.r[l.k].o.trim() + ")" : "")) : [];
+  const feito = [($("sTxt") || {}).value, ($("aTxt") || {}).value, feitos.length ? "Check list: " + feitos.join("; ") : ""].map(v => (v || "").trim()).filter(Boolean).join(" | ").slice(0, 2000);
+  b.disabled = true; er("");
+  try {
+    const nova = novaLocal(dadosFilha(x, x.tipo || "", `Não encerrada na data de abertura. Motivo: ${mot}.${feito ? " Já feito: " + feito : ""}`, PARA === true, mot));
+    const agora = new Date().toISOString();
+    await guardar({ t: "nao", ss: n, comInicio: !!e, d: { nao_motivo: mot, nao_feito: feito }, x: { cliente: x.cliente || "", tag: x.tag || "" }, nova }, { nao_encerrada_em: agora, fim_em: agora, nao_motivo: mot });
+    REAB.delete(n); rascLimpar(); DRAFT = null; if (MN) fecharMnt();
+    aviso(`Registrado ✔ – a SS filha fica para ${diaBR(proxDiaUtil())}`);
+  } catch (err) { b.disabled = false; er("Não guardou no celular: " + (err.message || err.name)); }
+}
+
+// ---- Nova SS: corretiva ou avaliação técnica, com a mesma busca do Painel ADM ----
+const maqTxt = m => [m.local_setor || m.cliente, m.tipo, m.marca, m.modelo, m.serie, m.tag, m.cliente].filter(Boolean).join(" ");
+$("btNova").onclick = () => {
+  if ($("novaOv")) return;
+  const S = { tipo: "", m: null, cat: "", par: null };
+  const o = document.createElement("div"); o.id = "novaOv";
+  const esc3 = (g, L) => `<div class="esc3 ${L.length === 2 ? "dois" : ""}">${L.map(([v, r]) => `<button type="button" data-op="${g}|${v}">${r}</button>`).join("")}</div>`;
+  o.innerHTML = `<div class="top"><b>Nova SS</b><button class="bt x" id="nvCan">Cancelar</button></div><div class="cx">
+    <div class="card bl"><b>Tipo</b>${esc3("tipo", [["Corretiva", "Corretiva"], ["Avaliação técnica", "Avaliação técnica"]])}</div>
+    <div class="card bl"><b>Máquina</b><input id="nvBusca" placeholder="Setor, modelo ou nº de série" autocomplete="off"><div id="nvMaq"></div></div>
+    <div class="card bl" id="nvCatC"><b>Categoria</b>${esc3("cat", [["Elétrica", "Elétrica"], ["Hidráulica", "Hidráulica"], ["Mecânica", "Mecânica"]])}</div>
+    <div class="card bl"><b>Equipamento parado?</b>${esc3("par", [["1", "Sim"], ["0", "Não"]])}</div>
+    <div class="card bl"><b>Motivo da abertura</b><textarea id="nvMot" rows="3" maxlength="1500" placeholder="Ex.: giroflex queimado"></textarea></div>
+    <div class="card bl"><b>Quem solicitou</b><input id="nvNome" maxlength="100" placeholder="Nome" autocomplete="off"><input id="nvMail" type="email" maxlength="100" placeholder="E-mail que recebe a cópia da SS" autocomplete="email" inputmode="email"></div>
+    <div><div class="erro" id="nvErr"></div><button class="bt ok" id="nvOk" style="width:100%">Abrir a SS</button></div></div>`;
+  document.body.appendChild(o); document.body.style.overflow = "hidden";
+  const fecha = () => { o.remove(); document.body.style.overflow = ""; };
+  const lin = (m, i, on) => `<button type="button" class="maq ${on ? "on" : ""}" data-maq="${i}">${icoEq(m.tipo)}<span><b>${esc([m.local_setor || cliTx(m), m.serie ? "Série " + m.serie : ""].filter(Boolean).join(" · "))}</b>${esc([m.tipo, m.marca, m.modelo].filter(Boolean).join(" · "))}</span></button>`;
+  const lista = () => {
+    if (S.m) { $("nvMaq").innerHTML = lin(S.m, "x", true) + `<div class="mut" style="margin-top:6px">Toque na máquina para trocar.</div>`; $("nvBusca").hidden = true; return; }
+    $("nvBusca").hidden = false; const p = norm($("nvBusca").value).split(/\s+/).filter(Boolean);
+    if (!p.length) { $("nvMaq").innerHTML = `<div class="mut" style="margin-top:6px">Digite para procurar entre as ${MAQ.length} máquinas.</div>`; return; }
+    const L = MAQ.map((m, i) => [m, i]).filter(([m]) => { const k = norm(maqTxt(m)); return p.every(w => k.includes(w)); });
+    $("nvMaq").innerHTML = L.length ? L.slice(0, 12).map(([m, i]) => lin(m, i)).join("") + (L.length > 12 ? `<div class="mut" style="margin-top:6px">Mais ${L.length - 12}. Digite mais um pouco.</div>` : "") : `<div class="mut" style="margin-top:6px">Nenhuma máquina com esse texto.</div>`;
+  };
+  lista(); $("nvBusca").oninput = lista; $("nvCan").onclick = fecha;
+  $("nvNome").onblur = () => { $("nvNome").value = titulo($("nvNome").value); };
+  o.addEventListener("click", ev => {
+    const q = ev.target.closest("[data-maq]"), p = ev.target.closest("[data-op]");
+    if (q) { S.m = q.dataset.maq === "x" ? null : MAQ[+q.dataset.maq]; lista(); }
+    if (p) { const [g, v] = p.dataset.op.split("|"); S[g] = v; p.parentElement.querySelectorAll("button").forEach(z => z.classList.toggle("on", z === p)); if (g === "tipo") $("nvCatC").hidden = v !== "Corretiva"; }
+  });
+  $("nvOk").onclick = async ev => {
+    const er = t => { $("nvErr").textContent = t; }, mot = $("nvMot").value.trim(), nome = titulo($("nvNome").value.trim()), mail = $("nvMail").value.trim().toLowerCase(), m = S.m;
+    if (!S.tipo) return er("Escolha o tipo: corretiva ou avaliação técnica.");
+    if (!m) return er("Escolha a máquina.");
+    if (S.tipo === "Corretiva" && !S.cat) return er("Escolha a categoria.");
+    if (S.par === null) return er("Informe se o equipamento está parado.");
+    if (mot.length < 3) return er("Escreva o motivo da abertura.");
+    if (nome.length < 3) return er("Informe quem solicitou.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return er("Informe um e-mail válido.");
+    ev.target.disabled = true; er("");
+    try {
+      const nova = novaLocal({ pedido: "res-" + codAc().slice(0, 12), cliente: m.cliente, contato_nome: nome, contato_celular: "", contato_email: mail, origem: "Operação Residente", equipamento: m.tipo || "", tag: m.tag || "", serie: m.serie || "", marca: m.marca || "", modelo: m.modelo || "", local_setor: m.local_setor || "",
+        parado: S.par === "1", categoria: S.tipo === "Corretiva" ? S.cat : "", tipo: S.tipo, descricao: mot, midia: "", alertas: [], programada_para: isoDia(new Date()), tipo_eq: m.tipo || "", checklist_tipo: m.checklist_tipo || "", _acao: "SS " + S.tipo + " aberta pelo técnico residente" });
+      await guardar({ t: "nova", ss: nova.tmp, nova });
+      fecha(); aviso("SS aberta ✔ – já está na sua lista");
+    } catch (e) { ev.target.disabled = false; er("Não guardou no celular: " + (e.message || e.name)); }
+  };
+};
+
+// ==== v34 (Lobo 25/12/2026): MODO SEM SINAL – Operação Residente ====
+// Tudo o que o residente registra é guardado primeiro no celular (com a hora real) e depois enviado, na ordem. Sem internet, ele trabalha igual; o envio acontece sozinho quando o sinal volta e o app está aberto.
+const TS_OFF = 60000;   // passou de 1 min entre fazer e enviar: grava também a hora do celular (campos _cel, regras v21)
+function semResp(s) { return !s.exists() && !!(s.metadata && s.metadata.fromCache); }   // sem internet: "não existe" não é resposta do servidor
+let BD = null; const bdPronto = new Promise((ok, er) => {
+  const q = indexedDB.open("ff_residente_" + TID, 1);
+  q.onupgradeneeded = () => { q.result.createObjectStore("ops", { keyPath: "id" }); q.result.createObjectStore("fotos", { keyPath: "id" }); q.result.createObjectStore("kv"); };
+  q.onsuccess = () => { BD = q.result; ok(BD); }; q.onerror = () => er(q.error);
+});
+const bd = async (loja, modo, f) => { await bdPronto; return await new Promise((ok, er) => { const tx = BD.transaction(loja, modo), rq = f(tx.objectStore(loja)); tx.oncomplete = () => ok(rq && rq.result); tx.onerror = tx.onabort = () => er(tx.error || new Error("memória do celular cheia")); }); };
+const kvGravar = (k, v) => bd("kv", "readwrite", s => s.put(JSON.parse(JSON.stringify(v)), k)).catch(() => { });
+const EXS = {}, LOC = {}, MAPA = {}; let NOVLOC = [], OPS = [], FOTOS = [], SEQ = 0;
+const real = n => MAPA[String(n)] || String(n);
+const isoTs = v => v && v.toDate ? v.toDate().toISOString() : v;
+function exServidor(n, d) {   // hora real (celular) no lugar da hora do envio
+  if (d) { d = Object.assign({}, d); ["inicio", "fechada_em", "fim_em", "nao_encerrada_em"].forEach(k => { if (d[k]) d[k] = d[k + "_cel"] || isoTs(d[k]); }); if (d.nao_encerrada_em) d.fim_em = d.nao_encerrada_em; }
+  EXS[n] = d; locLimpar(n); if (d) kvGravar("ex_" + n, Object.assign({}, d, { assinatura: "" })); exJuntar(n);
+}
+function exJuntar(n) { EX[n] = LOC[n] ? Object.assign({}, EXS[n] || {}, LOC[n]) : EXS[n] === undefined ? (ehProv(n) ? null : EX[n]) : EXS[n]; }
+// a cópia local sai quando o servidor já mostra a mesma coisa
+const igual = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
+function locLimpar(n) { const l = LOC[n], s = EXS[n]; if (l && s && !OPS.some(o => o.ss === n) && Object.keys(l).every(k => /_em$|^inicio$/.test(k) ? s[k] : igual(s[k]) === igual(l[k]))) { delete LOC[n]; locGravar().catch(() => { }); } }
+function locGravar() { return bd("kv", "readwrite", s => s.put(JSON.parse(JSON.stringify({ LOC, MAPA, NOVLOC, SEQ })), "loc")); }
+function novaLocal(d) {
+  const cod = codAc(), tmp = "P" + cod.slice(0, 10), nova = { tmp, cod, d };
+  nova.cartao = Object.assign(cartaoDe(d, tmp, cod), { descricao: String(d.descricao || "").replace("{PAI}", fmtSS(d._pai || "")) }); return nova;
+}
+// guarda no celular (só depois disso a tela segue) e tenta enviar
+async function guardar(op, local) {
+  op = Object.assign({ id: Date.now() * 1000 + (SEQ++ % 1000), em: new Date().toISOString(), tent: 0 }, op);
+  await bd("ops", "readwrite", s => s.put(op)); OPS.push(op);
+  if (local) LOC[op.ss] = Object.assign({}, LOC[op.ss] || {}, local);
+  if (op.nova) { NOVLOC.push(op.nova.cartao); EX[op.nova.tmp] = null; }
+  await locGravar(); exJuntar(op.ss); if (FP) juntarFila(); else renderSS();
+  if (MN && String(MN.numero) === op.ss) telaMnt();
+  rede(); enviar();
+}
+async function fotoGuardar(f) { f.em = new Date().toISOString(); f.tent = 0; await bd("fotos", "readwrite", s => s.put(f)); FOTOS.push({ ...f, blob: null }); rede(); enviar(); }
+
+const semRede = e => navigator.onLine === false || /unavailable|deadline|network|fetch|timeout|offline|aborted|cancelled|internal|resource-exhausted/i.test(String((e && (e.code || "")) + " " + (e && e.message)));
+const limite = (p, ms) => Promise.race([p, new Promise((_, er) => setTimeout(() => er(new Error("timeout")), ms))]);
+async function enviarOp(op) {
+  const n = real(op.ss), atraso = Date.now() - new Date(op.em) > TS_OFF, ts = k => atraso ? { [k]: serverTimestamp(), [k + "_cel"]: op.em } : { [k]: serverTimestamp() };
+  const nome = (FILA && FILA.nome) || NOME || "", base = x => ({ ss: Number(n), tecnico_id: TID, tecnico_nome: nome, cliente: x.cliente, tag: x.tag, chave: K });
+  return await runTransaction(db, async t => {
+    const ref = op.t === "nova" ? null : doc(db, "execucao_ss", n), s = ref ? await t.get(ref) : null, e = s && s.exists() ? s.data() : null;
+    if (op.nova) { const a = await t.get(doc(db, "acompanhar", op.nova.cod)); if (a.exists()) return a.data().ss; }   // já tinha ido; faltou só a resposta
+    if (op.t === "inicio") { if (!e) t.set(ref, Object.assign(base(op.x), ts("inicio"))); return null; }
+    if (op.t !== "nova" && e && (e.fim_em || e.nao_encerrada_em)) return e.filha_ss || null;
+    const nv = op.nova ? await abrirSSResidente(t, op.nova.d, op.nova.cod, op.em) : null;
+    if (op.t === "fechar") t.update(ref, Object.assign({}, op.d, { fecho_chave: K }, !atraso && e && e.fechada_em_cel ? { fechada_em_cel: null } : {}, ts("fechada_em")));   // correção feita com sinal: vale a hora do servidor
+    if (op.t === "encerrar") t.update(ref, Object.assign({}, op.d, { fim_chave: K }, ts("fim_em"), nv ? { filha_ss: nv.n } : {}));
+    if (op.t === "nao") { const c = Object.assign({}, op.d, ts("nao_encerrada_em"), { filha_ss: nv.n }); if (e) t.update(ref, Object.assign(c, { fim_chave: K })); else t.set(ref, Object.assign(c, base(op.x))); }
+    if (nv) nv.gravar();
+    return nv ? nv.n : null;
+  });
+}
+// a SS aberta sem sinal recebeu o número oficial: troca em tudo que estava guardado
+async function virouNumero(tmp, n) {
+  n = String(n); MAPA[tmp] = n;
+  NOVLOC.forEach(c => { if (String(c.numero) === tmp) c.numero = Number(n); ["ss_pai", "ss_origem"].forEach(k => { if (String(c[k]) === tmp) c[k] = Number(n); }); c.descricao = String(c.descricao || "").replace("SS filha da SS aguardando número", c.ss_pai == n ? "SS filha da SS " + fmtSS(n) : "SS filha da SS aguardando número"); });
+  if (LOC[tmp]) { LOC[n] = LOC[tmp]; delete LOC[tmp]; }
+  if (FOT[tmp]) { FOT[n] = FOT[tmp]; delete FOT[tmp]; } if (GF_MEM[tmp]) { GF_MEM[n] = GF_MEM[tmp]; delete GF_MEM[tmp]; }
+  Object.keys(GF_MINI).forEach(k => { if (k.startsWith(tmp + "_")) { GF_MINI[n + k.slice(tmp.length)] = GF_MINI[k]; delete GF_MINI[k]; } });
+  try { [[fotK(tmp), fotK(n)], [gfKey(tmp), gfKey(n)]].forEach(([a, b]) => { const v = localStorage.getItem(a); if (v !== null) { localStorage.setItem(b, v); localStorage.removeItem(a); } }); } catch (e) { }
+  const ult = rascLer(), rs = rascLer(tmp); if (rs) { rs.ss = n; rascLimpar(tmp); rascGravar(rs); if (ult && ult.ss !== tmp) rascGravar(ult); }
+  for (const o of OPS) if (o.ss === tmp) { o.ss = n; await bd("ops", "readwrite", s => s.put(o)); }
+  if (REAB.has(tmp)) { REAB.delete(tmp); REAB.add(n); }
+  EX[n] = EX[tmp] === undefined ? null : EX[tmp]; delete EX[tmp]; await locGravar(); exJuntar(n);
+  if (EX[n] === undefined) EX[n] = null;
+  if (MN && String(MN.numero) === tmp) { MN = Object.assign({}, MN, { numero: Number(n) }); rascSalvar(); }
+}
+let redeTx = "", ENVIANDO = false, DEPOIS = false, OKATE = 0;
+async function enviar() {
+  if (ENVIANDO) { DEPOIS = true; return; }
+  if (!OPS.length && !FOTOS.length || navigator.onLine === false) { rede(); return; }
+  ENVIANDO = true; let foi = 0, caiu = false; const parado = new Set(); rede();
+  try {
+    for (const op of [...OPS]) {
+      const cadeia = [op.ss, op.nova && op.nova.tmp, op.nova && op.nova.d._pai].filter(Boolean).map(real);
+      if (cadeia.some(c => parado.has(c)) || (ehProv(real(op.ss)) && op.t !== "nova")) { cadeia.forEach(c => parado.add(c)); continue; }
+      try {
+        const n = await limite(enviarOp(op), 30000);
+        if (op.nova && n) await virouNumero(op.nova.tmp, n);
+        OPS = OPS.filter(o => o !== op); await bd("ops", "readwrite", s => s.delete(op.id)); foi++; rede();
+      } catch (e) { if (semRede(e)) { caiu = true; break; } op.erro = String(e.code || e.message); op.tent++; bd("ops", "readwrite", s => s.put(op)).catch(() => { }); cadeia.forEach(c => parado.add(c)); }
+    }
+    for (const f of caiu ? [] : [...FOTOS]) {
+      const n = real(f.ss); if (ehProv(n)) continue;
+      try { await enviarFoto(f, n); FOTOS = FOTOS.filter(x => x !== f); await bd("fotos", "readwrite", s => s.delete(f.id)); foi++; rede(); }
+      catch (e) { if (semRede(e)) { caiu = true; break; } f.erro = String(e.code || e.message); f.tent++; }
+    }
+  } finally { ENVIANDO = false; }
+  // o que já foi confirmado deixa de ser "local"; o cartão local sai quando o servidor mostrar o dele
+  if (foi) { setTimeout(() => { Object.keys(LOC).forEach(n => { locLimpar(n); exJuntar(n); }); const nv = new Set(NOVAS.map(x => String(x.numero))); NOVLOC = NOVLOC.filter(c => ehProv(c.numero) || !nv.has(String(c.numero))); locGravar().catch(() => { }); if (FP) juntarFila(); }, 1500);
+    if (!OPS.length && !FOTOS.length) OKATE = Date.now() + 6000; if (FP) juntarFila(); }
+  rede(); if (DEPOIS) { DEPOIS = false; if (!caiu) enviar(); }
+}
+async function enviarFoto(f, n) {
+  const g = await bd("fotos", "readonly", s => s.get(f.id)); if (!g) return;
+  const nome = f.pref + "_" + n + ".jpg";
+  if (!g.subiu) {
+    const b64 = await new Promise((ok, er) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = er; fr.readAsDataURL(g.blob); });
+    const resp = await limite(fetch(API_NUVEM, { method: "POST", body: JSON.stringify({ acao: "midia_parte", mid: f.id, parte: 0, total: 1, nome, mime: "image/jpeg", tipo: "foto", bytes: g.blob.size, b64 }) }).then(r => r.json()), 90000);
+    if (!resp.ok) throw new Error("Drive: " + (resp.erro || "sem resposta"));
+    g.subiu = true; await bd("fotos", "readwrite", s => s.put(g));
+  }
+  try { await limite(runTransaction(db, async t => { t.set(doc(db, "midias_ss", n + "_" + f.id), { ss: Number(n), mid: f.id, tipo: "foto", nome, seg: null, bytes: g.blob.size, criado_em: serverTimestamp() }); }), 30000); }
+  catch (e) { if (/permission/i.test(String(e.code)) && g.tentReg) return; if (!g.tentReg) { g.tentReg = 1; await bd("fotos", "readwrite", s => s.put(g)); } throw e; }   // registro não se altera: recusado na 2ª vez = já estava lá
+}
+function rede() {
+  const b = $("rede"), q = OPS.length + FOTOS.length, off = navigator.onLine === false, er = [...OPS, ...FOTOS].find(o => o.erro && o.tent > 1);
+  const it = [OPS.length ? OPS.length + (OPS.length > 1 ? " registros" : " registro") : "", FOTOS.length ? FOTOS.length + (FOTOS.length > 1 ? " fotos" : " foto") : ""].filter(Boolean).join(" e ");
+  let tx = "", c = "";
+  if (off) tx = "Sem internet. Pode continuar trabalhando." + (q ? ` Guardado no celular: ${it}.` : "");
+  else if (er) { tx = `Não foi possível enviar ${it}. Está guardado no celular; avise o ADM. (${er.erro})`; c = "err"; }
+  else if (q) { tx = `Enviando ${it}. Deixe o app aberto.`; c = "env"; }
+  else if (Date.now() < OKATE) { tx = "Tudo enviado ✔"; c = "bom"; setTimeout(rede, 6200); }
+  b.textContent = tx; b.className = c; b.hidden = !tx; redeTx = c === "bom" || c === "env" ? "" : tx; if ($("rede2")) $("rede2").textContent = redeTx;
+}
+addEventListener("online", () => { rede(); setTimeout(enviar, 800); }); addEventListener("offline", rede);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) enviar(); });
+setInterval(enviar, 20000);
+addEventListener("beforeunload", ev => { if (FOTOS.length + OPS.length && navigator.onLine !== false) { ev.preventDefault(); ev.returnValue = ""; } });
+// ao abrir: devolve o que estava guardado (o app abre igual mesmo sem internet)
+(async () => {
+  if (!TID || !K) return;
+  try {
+    const kv = k => bd("kv", "readonly", s => s.get(k)), l = await kv("loc");
+    if (l) { Object.assign(LOC, l.LOC); Object.assign(MAPA, l.MAPA); NOVLOC = [...(l.NOVLOC || []), ...NOVLOC]; SEQ = l.SEQ || 0; }
+    OPS = [...((await bd("ops", "readonly", s => s.getAll())) || []), ...OPS].sort((a, b) => a.id - b.id); FOTOS = [...((await bd("fotos", "readonly", s => s.getAll())) || []).map(f => ({ ...f, blob: null })), ...FOTOS];
+    if (!MAQ.length) { MAQ = (await kv("maq")) || []; $("btNova").hidden = !MAQ.length; }
+    if (!NOVAS.length) NOVAS = (await kv("novas")) || [];
+    const fp = FP || (await kv("fp"));
+    if (fp) { for (const x of [...(fp.ss || []), ...NOVAS, ...NOVLOC]) { const n = String(x.numero); if (EXS[n] === undefined && !ehProv(n)) { const e = await kv("ex_" + n); if (EXS[n] === undefined && e) EXS[n] = e; } if (EXS[n] === undefined && EX[n] === undefined && semPecas(x)) EX[n] = null; exJuntar(n);/* Wi-Fi ligado mas sem internet: não fica esperando resposta */ }
+      if (!FP) FP = fp; if (semPecas((fp.ss || [])[0]) || MAQ.length) juntarFila(); else if (navigator.onLine === false) juntarFila(); if (MN) telaMnt(); rascRetomar(); }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+  } catch (e) { aviso("Este celular não deixou guardar os registros. Use o app só com internet."); }
+  rede(); enviar();
+  // abre sem internet: guarda o próprio app no celular
+  if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register(RAIZ + "sw_tecnico_TESTE.js").then(() => navigator.serviceWorker.ready).then(s => s.active && s.active.postMessage({ guardar: location.origin + location.pathname })).catch(() => { });
+})();
+</script>
+</body>
+</html>
