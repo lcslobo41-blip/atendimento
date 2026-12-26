@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preventivas Abbott</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a26);--ink:light-dark(#14202c,#eef3f8);--mut:light-dark(#54657a,#a5b5c6);--ln:light-dark(#d9e0e8,#2b3c4e);--fx:light-dark(#f1f4f8,#182635);--az:#0c427e;--link:light-dark(#0c427e,#8dbcf2);--prog:light-dark(#a9b3bf,#5d6d7e);--ok:#1e9e50;--fora:#e0a800;--ant:#1b8fd6;--nao:#d3352b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,Arial,sans-serif;overflow-x:clip}
+.b{max-width:1120px;margin:auto;padding:0 16px}
+button,select{font:inherit;color:inherit}button:focus-visible,select:focus-visible{outline:3px solid #e75723;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#0c427e;color:#fff;padding:18px 0 20px;border-bottom:6px solid #e75723}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.05;margin:2px 0 14px}header p{margin:0}
+.n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.n b{display:block;font-size:clamp(28px,7vw,44px);line-height:1}.n span{font-size:14px;line-height:1.2;display:block;margin-top:4px}
+.bar{height:12px;background:#ffffff38;margin-top:16px;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#4fd483}
+.ex{font-size:14px;padding:10px 0;color:var(--mut)}
+</style>
+<header><div class="b"><p>FF Logística · Operação Residente Abbott</p><h1 id="tit">Preventivas</h1>
+<div class="n" id="num"></div><div class="bar"><i id="pb"></i></div></div></header>
+<div class="b"><div class="ex" id="pos">Carregando…</div></div>
+<style>
+.f{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}.f button,.f select{min-height:44px;padding:0 14px;border:1px solid var(--ln);background:var(--bg);border-radius:22px;font-weight:600;font-size:16px}.f button[aria-pressed=true]{background:#0c427e;color:#fff;border-color:#0c427e}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:10px}.lg i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;vertical-align:-4px;margin-right:5px;color:#fff;font:700 13px Barlow,Arial}
+.g h2{font-size:18px;margin:18px 0 6px}
+.r,.h{display:grid;grid-template-columns:clamp(112px,30vw,330px) repeat(var(--n,13),minmax(0,1fr));gap:2px;align-items:center;width:100%}
+.h{font-size:13px;font-weight:600;text-align:center;color:var(--mut);padding:4px 0;border-bottom:2px solid var(--ink)}.h span:first-child{text-align:left}.h .hj{background:#e75723;color:#fff;border-radius:4px}
+.r{border:0;border-bottom:1px solid var(--ln);background:none;padding:3px 0;min-height:44px;text-align:left;cursor:pointer}.r:hover{background:var(--fx)}
+.r .nm{font-weight:600;font-size:15px;line-height:1.15;padding-right:4px}.r small{display:none;font-weight:400;color:var(--mut);font-size:13px}
+.r em{height:30px;border-radius:4px;display:grid;place-items:center;font:700 14px Barlow,Arial;color:#fff;background:var(--fx)}
+@media(min-width:640px){.r small{display:block}}
+em.prog,i.prog{background:var(--prog)}em.ok,i.ok{background:var(--ok)}em.fora,i.fora{background:var(--fora)}em.ant,i.ant{background:var(--ant)}em.nao,i.nao{background:var(--nao)}em.era{background:none;border:2px dashed var(--prog)}
+.vz{padding:18px 0;color:var(--mut)}
+</style>
+<main class="b"><div class="f" id="fil"><select id="mes" aria-label="Mês" hidden></select><button data-f="todas" aria-pressed="true">Todas</button><button data-f="feitas" aria-pressed="false">Feitas</button><button data-f="fazer" aria-pressed="false">A fazer</button><select id="setor" aria-label="Setor"><option value="">Todos os setores</option></select></div>
+<div class="lg"><span><i class="ok"></i>Realizada</span><span><i class="fora"></i>Realizada fora da data</span><span><i class="ant"></i>Antecipada</span><span><i class="nao"></i>Não realizada</span><span><i class="prog"></i>Programada</span></div>
+<div class="g" id="grade"></div>
+<style>
+.co{margin:34px 0 40px}.co h2{font-size:24px;margin:0 0 6px}.co button{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--ln);padding:12px 0;cursor:pointer;min-height:44px}.co b{display:block}.co span{font-size:15px;color:var(--mut)}.sel{font-weight:700;font-size:14px;color:var(--link)!important}
+dialog{border:0;padding:0;width:min(560px,100vw);max-width:100vw;max-height:92dvh;background:var(--bg);color:var(--ink);border-radius:14px;overflow:auto}dialog::backdrop{background:#000a}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100vw;border-radius:16px 16px 0 0}}
+.dt{color:#fff;padding:16px 18px;display:flex;justify-content:space-between;gap:10px;align-items:start}.dt h3{margin:0;font-size:24px;line-height:1.1}.dt p{margin:4px 0 0}.dt.prog{background:#54657a}.dt.ok{background:#157a3c}.dt.fora{background:#8a6700}.dt.ant{background:#0f6ba6}.dt.nao{background:#b3261e}.dt button{width:44px;height:44px;border:0;border-radius:50%;background:#0003;color:#fff;font-size:24px;line-height:1;flex:none;cursor:pointer}
+.dc{padding:16px 18px 24px}dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:var(--mut)}dd{margin:0;font-weight:600}
+.ck{margin:16px 0 0;padding:0;list-style:none;columns:2 180px}.ck li{padding:4px 0;break-inside:avoid}.ck b{color:var(--ok)}.ck .x{color:light-dark(#b3261e,#ff8d84);font-weight:600}.ck .x b{color:inherit}.ck .na{color:var(--mut)}.ck .na b{color:inherit}.rt{border-top:1px solid var(--ln);margin-top:18px;padding-top:14px}.fz{margin:14px 0 0;white-space:pre-line;overflow-wrap:anywhere}.dc h4{margin:18px 0 0;font-size:17px}
+</style>
+<section class="co" id="co1"><h2>Corretivas do mês</h2><div id="cor"></div></section><section class="co" id="co2" hidden><h2>Avaliações técnicas</h2><div id="ava"></div></section></main>
+<dialog id="d" aria-labelledby="dh"></dialog>
+<script>{
+// Página de acompanhamento da Abbott: não guarda dado nenhum. Lê só o que o robô publicou para o código que vem no link.
+const U='https://firestore.googleapis.com/v1/projects/ff-atendimento/databases/(default)/documents/painel_cliente/',COD=(location.hash.match(/^#([A-Za-z0-9]{24,60})$/)||[])[1];
+const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),dm=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],nm=m=>MES[m.slice(5)-1]+(ano?' de '+m.slice(0,4):'');
+const NOME={ok:'Realizada',fora:'Realizada fora da data',ant:'Antecipada',nao:'Não realizada na data',prog:'Programada'};
+let ano=false,MS=[],mes='',L=[],O=[],D=[],HOJE='',f='todas',ult='';
+const hoje=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
+async function ler(id){const r=await fetch(U+id,{cache:'no-store'});if(r.status===403||r.status===404)return null;if(!r.ok)throw new Error(r.status);return(await r.json()).fields||{}}
+const grupo=s=>s.replace(/\s*\d+$/,'');
+const cab=t=>`<h2>${t}</h2><div class="h"><span>Setor</span>${D.map(d=>`<span class="${d===HOJE?'hj':''}">${d.slice(8)}</span>`).join('')}</div>`;
+const lin=x=>`<button class="r" data-i="${L.indexOf(x)}"><span class="nm">${esc(x.s)}<small>${esc(x.tipo)} · ${esc(x.mod)}${x.ser?' · '+esc(x.ser):''}</small></span>${D.map(d=>{const a=d===(x.f[0]?x.f[0].dia:x.dia)||(x.f[0]&&!D.includes(x.f[0].dia)&&d===x.dia);return a?`<em class="${x.st}"></em>`:d===x.dia?'<em class="era"></em>':d===x.nova?'<em class="prog"></em>':'<em></em>'}).join('')}</button>`;
+function des(){const se=$('setor').value,v=L.filter(x=>(!se||grupo(x.s)===se)&&(f==='todas'||f==='feitas'&&x.f.length||f==='fazer'&&!x.f.length)),man=x=>/manual/i.test(x.tipo),a=v.filter(x=>!man(x)),b=v.filter(man);
+ $('grade').innerHTML=(a.length?cab('Empilhadeiras e transpaleteiras')+a.map(lin).join(''):'')+(b.length?cab('Paleteiras manuais')+b.map(lin).join(''):'')||'<p class="vz">Nenhuma máquina com esse filtro.</p>'}
+const lista=(v,vz)=>v.map(c=>`<button data-o="${O.indexOf(c)}"><b>${dm(c.dia)}</b><div><b>${esc(c.s)}</b><span>${esc(c.mot)}</span></div><span class="sel">${!c.f.length?'Em andamento':'Concluída'}</span></button>`).join('')||`<p class="vz">${vz}</p>`;
+function tudo(){HOJE=hoje();D=[...new Set(L.flatMap(x=>[x.dia,x.nova,x.f[0]&&x.f[0].dia]).filter(d=>d&&d.slice(0,7)===mes))].sort();document.documentElement.style.setProperty('--n',D.length);
+ const F=L.filter(x=>x.f.length).length;$('tit').textContent='Preventivas de '+nm(mes);
+ $('num').innerHTML=[[L.length,'programadas'],[F,'feitas'],[L.length-F,'a fazer']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');$('pb').style.width=(L.length?100*F/L.length:0)+'%';
+ const s=$('setor').value;$('setor').innerHTML='<option value="">Todos os setores</option>'+[...new Set(L.map(x=>grupo(x.s)))].sort().map(x=>`<option>${esc(x)}</option>`).join('');$('setor').value=s;if($('setor').selectedIndex<0)$('setor').value='';
+ $('cor').innerHTML=lista(O.filter(x=>x.tp==='cor'),'Nenhuma corretiva neste mês.');const av=O.filter(x=>x.tp==='aval');$('co2').hidden=!av.length;$('ava').innerHTML=lista(av,'');des()}
+const dl=l=>'<dl>'+l.filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')+'</dl>';
+const feito=(a,id)=>dl([...id,['Feita em',dm(a.dia)+(a.ini&&a.fim?', das '+a.ini+' às '+a.fim:'')],['SS',a.ss],['Fotos',a.fotos||''],['Assinado por',a.por]])+(a.achou?`<h4>O que foi encontrado</h4><p class="fz">${esc(a.achou)}</p>`:'')+(a.fez?`<h4>${id.aval?'Peças e serviços necessários':'O que foi feito'}</h4><p class="fz">${esc(a.fez)}</p>`:'')
+ +(a.ck.length?'<h4>O que foi verificado</h4><ul class="ck">'+a.ck.map(([i,r,o])=>r==='nok'?`<li class="x"><b>Não OK</b> ${esc(i)}${o?': '+esc(o):''}</li>`:r==='na'?`<li class="na"><b>–</b> ${esc(i)}: não se aplica</li>`:`<li><b>✓</b> ${esc(i)}</li>`).join('')+'</ul>':'');
+const todos=(x,id)=>x.f.map((a,i)=>i?`<div class="rt"><h4 style="margin:0 0 12px">Retorno em ${dm(a.dia)}</h4>${feito(a,[])}</div>`:feito(a,id)).join('');
+function abre(st,t,sub,c){$('d').innerHTML=`<div class="dt ${st}"><div><h3 id="dh">${esc(t)}</h3><p>${sub}</p></div><button aria-label="Fechar">×</button></div><div class="dc">${c}</div>`;$('d').showModal();$('d').scrollTop=0}
+$('grade').onclick=e=>{const b=e.target.closest('.r');if(!b)return;const x=L[b.dataset.i],id=[['Máquina',[x.tipo,x.mar,x.mod].filter(Boolean).join(' ')],['Nº de série',x.ser],['Programada para',dm(x.dia)]];
+ abre(x.st,x.s,NOME[x.st]+(x.f[0]?' em '+dm(x.f[0].dia):''),x.f.length?todos(x,id):dl([...id,['Nova data',dm(x.nova)]]))};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const c=O[b.dataset.o],av=c.tp==='aval',id=[['Máquina',[c.tipo,c.mod].filter(Boolean).join(' ')],['Nº de série',c.ser],['Aberta em',dm(c.dia)],['Motivo',c.mot]];id.aval=av;
+ abre(c.f.length?'ok':'prog',c.s,c.f.length?(av?'Avaliação técnica':'Corretiva')+' concluída em '+dm(c.f[0].dia):'Em andamento',c.f.length?todos(c,id):dl([...id,['SS',c.ss]]))});
+$('d').onclick=e=>{if(e.target===$('d')||e.target.closest('.dt button'))$('d').close()};
+$('fil').onclick=e=>{const b=e.target.closest('button');if(!b)return;f=b.dataset.f;for(const x of $('fil').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);des()};$('setor').onchange=des;
+$('mes').onchange=()=>{mes=$('mes').value;ult='';busca()};
+const some=t=>{document.querySelector('main').hidden=true;$('pos').textContent=t;$('num').innerHTML='';$('pb').style.width=0};
+async function busca(){
+ if(!COD)return some('Este link está incompleto. Abra de novo o link que você recebeu da FF Logística.');
+ try{const i=await ler(COD);if(!i)return some('Este link não está mais ativo. Fale com a FF Logística: WhatsApp (21) 98103-8612.');
+  MS=(i.meses.arrayValue.values||[]).map(x=>x.stringValue);ano=new Set(MS.map(m=>m.slice(0,4))).size>1;if(!MS.includes(mes)){const h=hoje().slice(0,7);mes=MS.includes(h)?h:MS[MS.length-1]}
+  $('mes').innerHTML=MS.map(m=>`<option value="${m}">${nm(m)}</option>`).join('');$('mes').value=mes;$('mes').hidden=MS.length<2;
+  const pedi=mes,m=await ler(COD+'_'+mes);if(!m||pedi!==mes)return;const j=m.dados.stringValue,h=hoje();if(j+h!==ult){ult=j+h;const o=JSON.parse(j);L=o.l;O=o.o;tudo()}
+  document.querySelector('main').hidden=false;$('pos').textContent=(i.teste&&i.teste.booleanValue?'AMBIENTE DE TESTE. ':'')+'Atualizado em '+new Date(i.atualizado_em.timestampValue).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'. Toque na máquina para ver o que foi feito.'}
+ catch(e){if(!ult)some('Sem conexão. Tentando de novo…')}}
+busca();setInterval(()=>{if(!document.hidden)busca()},180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)busca()});addEventListener('online',busca);addEventListener('hashchange',()=>location.reload());
+}</script></body></html>
