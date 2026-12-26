@@ -52,9 +52,9 @@ dialog{border:0;padding:0;width:min(560px,100vw);max-width:100vw;max-height:92dv
 // Página de acompanhamento da Abbott: não guarda dado nenhum. Lê só o que o robô publicou para o código que vem no link.
 const U='https://firestore.googleapis.com/v1/projects/ff-atendimento/databases/(default)/documents/painel_cliente/',COD=(location.hash.match(/^#([A-Za-z0-9]{24,60})$/)||[])[1];
 const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),dm=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
-const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],nm=m=>MES[m.slice(5)-1]+(ano?' de '+m.slice(0,4):'');
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],nm=m=>MES[m.slice(5)-1]+' de '+m.slice(0,4);
 const NOME={ok:'Realizada',fora:'Realizada fora da data',ant:'Antecipada',nao:'Não realizada na data',prog:'Programada'};
-let ano=false,MS=[],mes='',L=[],O=[],D=[],HOJE='',f='todas',ult='';
+let MS=[],mes='',L=[],O=[],D=[],HOJE='',f='todas',ult='';
 const hoje=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
 async function ler(id){const r=await fetch(U+id,{cache:'no-store'});if(r.status===403||r.status===404)return null;if(!r.ok)throw new Error(r.status);return(await r.json()).fields||{}}
 const grupo=s=>s.replace(/\s*\d+$/,'');
@@ -84,7 +84,7 @@ const some=t=>{document.querySelector('main').hidden=true;$('pos').textContent=t
 async function busca(){
  if(!COD)return some('Este link está incompleto. Abra de novo o link que você recebeu da FF Logística.');
  try{const i=await ler(COD);if(!i)return some('Este link não está mais ativo. Fale com a FF Logística: WhatsApp (21) 98103-8612.');
-  MS=(i.meses.arrayValue.values||[]).map(x=>x.stringValue);ano=new Set(MS.map(m=>m.slice(0,4))).size>1;if(!MS.includes(mes)){const h=hoje().slice(0,7);mes=MS.includes(h)?h:MS[MS.length-1]}
+  MS=(i.meses.arrayValue.values||[]).map(x=>x.stringValue);if(!MS.includes(mes)){const h=hoje().slice(0,7);mes=MS.includes(h)?h:MS[MS.length-1]}
   $('mes').innerHTML=MS.map(m=>`<option value="${m}">${nm(m)}</option>`).join('');$('mes').value=mes;$('mes').hidden=MS.length<2;
   const pedi=mes,m=await ler(COD+'_'+mes);if(!m||pedi!==mes)return;const j=m.dados.stringValue,h=hoje();if(j+h!==ult){ult=j+h;const o=JSON.parse(j);L=o.l;O=o.o;tudo()}
   document.querySelector('main').hidden=false;$('pos').textContent=(i.teste&&i.teste.booleanValue?'AMBIENTE DE TESTE. ':'')+'Atualizado em '+new Date(i.atualizado_em.timestampValue).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'. Toque na máquina para ver o que foi feito.'}
