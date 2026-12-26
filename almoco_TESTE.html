@@ -23,16 +23,19 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .conf.on{display:flex}.cbox{background:#fff;border-radius:16px;padding:20px;max-width:360px;display:grid;gap:12px}
 .cbox button{font:700 17px system-ui,sans-serif;border:0;border-radius:10px;padding:14px;cursor:pointer}
 .sim{background:var(--ok);color:#fff}.nao{background:#E6EAF0;color:var(--ink)}
+.ext{background:none;border:2px solid var(--muted);color:var(--ink);border-radius:12px;padding:12px 14px;font:700 15px system-ui,sans-serif;cursor:pointer;max-width:340px}
+.cbox select,.cbox textarea{font:16px system-ui,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;width:100%}
 </style>
 </head>
 <body>
-<div class="teste">TESTE – almoco_TESTE</div>
+<div class="teste">TESTE – almoco_TESTE (11h às 14h)</div>
 <header>FF <b>LOGÍSTICA</b> · Almoço</header>
 <main>
   <div class="ola" id="ola">Olá!</div>
   <div class="relogio" id="rel">--:--</div>
   <button class="bt" id="bt" disabled>…</button>
   <div class="msg" id="msg">Carregando…</div>
+  <button class="ext" id="btExt" hidden>⏳ Estou numa operação que não posso interromper</button>
 </main>
 <div class="conf" id="cien" role="dialog" aria-modal="true"><div class="cbox">
   <b style="font-size:19px">🍽 Seu intervalo de almoço começou</b>
@@ -40,9 +43,17 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
   <span style="font-size:14px;color:#5B6B7B">Para continuar usando o app você precisa confirmar que está ciente.</span>
   <button class="sim" id="cienOk">Estou ciente</button>
 </div></div>
+<div class="conf" id="cext" role="dialog" aria-modal="true"><div class="cbox">
+  <b style="font-size:18px">Extensão do horário de almoço</b>
+  <span>Use só se estiver numa operação que não pode ser interrompida. O almoço (70 min) começa depois da extensão, no máximo às 13:20.</span>
+  <label>Quanto tempo?<select id="extMin"></select></label>
+  <label>Motivo (obrigatório)<textarea id="extMot" rows="3" maxlength="200" placeholder="Ex.: troca de bateria em andamento, não posso parar"></textarea></label>
+  <span id="extErr" class="erro"></span>
+  <button class="sim" id="extSim">Confirmar extensão e almoço</button><button class="nao" id="extNao">Cancelar</button>
+</div></div>
 <div class="conf" id="conf" role="dialog" aria-modal="true"><div class="cbox">
   <b style="font-size:18px">Iniciar o almoço agora?</b>
-  <span>São <b>60 minutos fixos</b>. Não dá para voltar antes nem dividir. No minuto 61 você volta sozinho a disponível.</span>
+  <span>São <b>70 minutos</b> (60 de almoço + 10 de deslocamento e higiene). Não dá para voltar antes nem dividir. Depois dos 70 minutos você volta sozinho a disponível.</span>
   <button class="sim" id="sim">Sim, iniciar almoço</button><button class="nao" id="nao">Cancelar</button>
 </div></div>
 
@@ -54,7 +65,9 @@ const app = initializeApp({ apiKey: "AIzaSyDYul8Os92mtNRjnV-Zxe_GA8Z8ymrWfJ0", a
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const P = new URLSearchParams(location.search), TID = P.get("t") || "", K = P.get("k") || "", NOME = P.get("n") || "";
-const MIN = 60, LIBERA_H = 12;
+// Lobo 26/12/2026, Operação Residente e Operação Campo: janela 11:00–14:00 · 11:00 libera · 12:50 automático (termina 14:00) · extensão: início até 13:20
+const MIN = 70, LIBERA_MIN = 11 * 60, LIMITE_INI = 13 * 60 + 20;
+const minDia = d => d.getHours() * 60 + d.getMinutes();
 const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const hm = d => d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 let REG = null, dia = hojeISO(), unsub = null;
@@ -69,35 +82,59 @@ function ouvir() {
 }
 function tela() {
   const n = new Date(); $("rel").textContent = hm(n);
+  if (!TID || !K) return;
   if (hojeISO() !== dia) { dia = hojeISO(); ouvir(); return; }
   const bt = $("bt"); bt.classList.remove("almoco");
+  $("btExt").hidden = true;
   if (REG && REG.inicio) {
-    const ini = REG.inicio.toDate ? REG.inicio.toDate() : new Date(REG.inicio), fim = new Date(ini.getTime() + MIN * 60000);
+    const ped = REG.inicio.toDate ? REG.inicio.toDate() : new Date(REG.inicio), ext = REG.ext_min || 0;
+    const ini = new Date(ped.getTime() + ext * 60000), fim = new Date(ini.getTime() + MIN * 60000);
     // automático: bloqueia a tela até o técnico dar "Estou ciente" (registro legal do intervalo)
     const precisaCiente = REG.tipo === "automatico" && !REG.ciente_em;
     $("cien").classList.toggle("on", precisaCiente);
-    if (precisaCiente) $("cienTx").innerHTML = `Você não iniciou o almoço até as 14:30, então o <b>intervalo automático</b> foi registrado de <b>${hm(ini)} às ${hm(fim)}</b>. Durante esse período você não recebe atendimentos.`;
-    if (n < fim) {
+    if (precisaCiente) $("cienTx").innerHTML = `Você não iniciou o almoço até as 12:50, então o <b>intervalo automático</b> foi registrado de <b>${hm(ini)} às ${hm(fim)}</b>.`;
+    if (n < ini) {
+      bt.disabled = true; bt.classList.add("almoco"); bt.innerHTML = `⏳ Extensão de ${ext} min<small>almoço começa às ${hm(ini)}</small>`;
+      $("msg").textContent = "Termine a operação. O almoço de 70 minutos começa sozinho no horário acima.";
+    } else if (n < fim) {
       const f = Math.max(1, Math.ceil((fim - n) / 60000));
       bt.disabled = true; bt.classList.add("almoco"); bt.innerHTML = `🍽 Em almoço<small>volta às ${hm(fim)} · faltam ${f} min</small>`;
-      $("msg").textContent = REG.tipo === "automatico" ? "Almoço automático: você não iniciou até as 14:30." : "Bom almoço! No minuto 61 você volta sozinho a disponível.";
+      $("msg").textContent = REG.tipo === "automatico" ? "Almoço automático: você não iniciou até as 12:50." : "Bom almoço! Depois dos 70 minutos você volta sozinho a disponível.";
     } else {
       bt.disabled = true; bt.innerHTML = `✔ Almoço feito<small>${hm(ini)} – ${hm(fim)}</small>`;
       $("msg").textContent = "Você já está disponível para o próximo atendimento.";
     }
     return;
   }
-  if (n.getHours() < LIBERA_H) { bt.disabled = true; bt.innerHTML = "Almoço<small>libera às 12:00</small>"; $("msg").textContent = "O botão fica ativo a partir das 12:00."; return; }
-  bt.disabled = false; bt.innerHTML = "🍽 Iniciar almoço<small>60 minutos</small>";
-  $("msg").textContent = "Aperte quando for almoçar. Se não apertar até as 14:30, o almoço automático começa às 14:30.";
+  if (minDia(n) < LIBERA_MIN) { bt.disabled = true; bt.innerHTML = "Almoço<small>libera às 11:00</small>"; $("msg").textContent = "O botão fica ativo a partir das 11:00."; return; }
+  bt.disabled = false; bt.innerHTML = "🍽 Iniciar almoço<small>70 minutos</small>";
+  $("msg").textContent = "Aperte quando for almoçar. Se não apertar até as 12:50, o almoço automático começa às 12:50.";
+  $("btExt").hidden = minDia(n) > LIMITE_INI - 5;
 }
 $("bt").onclick = () => { if (!$("bt").disabled) $("conf").classList.add("on"); };
 $("nao").onclick = () => $("conf").classList.remove("on");
 $("sim").onclick = async () => {
   $("conf").classList.remove("on"); $("bt").disabled = true; $("msg").textContent = "Registrando…";
   try {
-    await setDoc(doc(db, "almocos", `${TID}_${dia}`), { tecnico_id: TID, tecnico_nome: NOME, data: dia, inicio: serverTimestamp(), tipo: "manual", chave: K, origem: "botao_celular" });
-  } catch (e) { $("msg").innerHTML = `<span class="erro">Não registrou (${e.code || e.message}). Tente de novo ou avise o ADM.</span>`; tela(); }
+    await setDoc(doc(db, "almocos", `${TID}_${dia}`), { tecnico_id: TID, tecnico_nome: NOME, data: dia, inicio: serverTimestamp(), tipo: "manual", chave: K, origem: "botao_celular", ext_min: 0 });
+  } catch (e) { tela(); $("msg").innerHTML = `<span class="erro">Não registrou (${e.code || e.message}). Tente de novo ou avise o ADM.</span>`; }
+};
+$("btExt").onclick = () => {
+  const n = new Date(), lim = LIMITE_INI - minDia(n), o = [5, 10, 15, 20, 25, 30].filter(x => x <= lim);
+  if (!o.length) { alert("Não dá mais para estender: o almoço precisa começar até as 13:20."); return; }
+  $("extMin").innerHTML = o.map(x => `<option value="${x}">${x} minutos</option>`).join(""); $("extMot").value = ""; $("extErr").textContent = "";
+  $("cext").classList.add("on");
+};
+$("extNao").onclick = () => $("cext").classList.remove("on");
+$("extSim").onclick = async () => {
+  const mot = $("extMot").value.trim(), ext = +$("extMin").value;
+  if (mot.length < 5) { $("extErr").textContent = "Escreva o motivo da extensão."; return; }
+  $("extSim").disabled = true;
+  try {
+    await setDoc(doc(db, "almocos", `${TID}_${dia}`), { tecnico_id: TID, tecnico_nome: NOME, data: dia, inicio: serverTimestamp(), tipo: "manual", chave: K, origem: "botao_celular", ext_min: ext, ext_motivo: mot });
+    $("cext").classList.remove("on");
+  } catch (e) { $("extErr").textContent = `Não registrou (${e.code || e.message}). Tente de novo ou avise o ADM.`; }
+  $("extSim").disabled = false;
 };
 $("cienOk").onclick = async () => {
   $("cienOk").disabled = true;
