@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Torre FF – Técnico (TESTE v47)</title>
+<title>Torre FF – Técnico (TESTE v48)</title>
 <meta name="theme-color" content="#09131C">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
@@ -257,7 +257,7 @@ textarea:focus,input:focus,select:focus{outline:0;border-color:var(--ff);box-sha
 <div id="bloqAlm" hidden><h1>⚠ HORÁRIO DE ALMOÇO</h1><p id="bloqTx"></p><p>O app fica bloqueado até você confirmar.</p><p id="somAviso" style="font-size:15px;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 10px">🔊 Toque em qualquer lugar da tela para ativar o som</p><button id="btCiente">✔ Estou ciente do meu horário de almoço</button></div>
 <div id="av11" hidden role="alertdialog" aria-labelledby="av11T"><h1 id="av11T">🍽 O horário do almoço começou</h1><p>Não se esqueça de marcar o início do seu almoço no botão <b>Almoço</b>.</p><p>Horário: das <b>11:00 às 14:00</b>.</p><p style="font-size:16px">Se você não marcar até as 12:50, o almoço automático começa às 12:50.</p><button id="av11Ok">OK</button></div>
 <div id="emAlm" hidden><h1>🍽 Em horário de almoço</h1><p id="emTx"></p><p style="opacity:.8">O app volta sozinho no fim do intervalo do almoço.</p></div>
-<div class="teste">AMBIENTE DE TESTE – pecas_tecnico_v47_TESTE</div>
+<div class="teste">AMBIENTE DE TESTE – pecas_tecnico_v48_TESTE</div>
 <div id="dst" hidden>
   <div class="vwtop"><b id="dstTit">Aplicar peças na SS</b><button class="bt x" id="dstFechar">✕ Fechar</button></div>
   <div class="wrap">
@@ -382,7 +382,7 @@ function ontemHtml(x) {
   const L = ONT === null ? [] : ONT ? ONT_SIM : ONT_NAO;
   return `<div class="card imposs"><b>A SS ${fmtSS(x.ss_pai)} ficou aberta e o sistema fechou no fim do expediente.</b><h2 style="margin-top:14px">O serviço foi concluído?</h2>
     <div class="sn"><button class="nao ${ONT === true ? "on" : ""}" data-ont="1">Sim</button><button class="sim ${ONT === false ? "on" : ""}" data-ont="0">Não</button></div>
-    ${ONT === null ? "" : `<h2 style="margin-top:16px">${ONT ? "Por que não foi assinada?" : "Por que não foi concluído?"}</h2>${L.map(m => `<label><input type="radio" name="ontM" value="${esc(m)}">${esc(m)}</label>`).join("")}<input id="ontOut" maxlength="200" placeholder="Descreva (obrigatório)" hidden style="margin-top:6px;width:100%"><div class="erro" id="ontErr"></div><button type="button" class="bt pri" id="ontOk" style="width:100%;margin-top:10px">Continuar</button>`}</div>`;
+    ${ONT === null ? "" : `<h2 style="margin-top:16px">${ONT ? "Por que não foi assinada?" : "Por que não foi concluído?"}</h2>${L.map(m => `<label><input type="radio" name="ontM" value="${esc(m)}">${esc(m)}</label>`).join("")}<input id="ontOut" maxlength="200" placeholder="Descreva (obrigatório)" hidden style="margin-top:6px;width:100%"><div class="erro" id="ontErr"></div><button type="button" class="bt pri" id="ontOk" style="width:100%;margin-top:10px">${ONT ? "Continuar" : "▶ Continuar o serviço agora"}</button>${ONT ? "" : `<button type="button" class="bt nao3" id="ontNao" style="width:100%;margin-top:10px">Hoje também não vou conseguir</button>`}`}</div>`;
 }
 // o que foi preenchido e fotografado na SS original passa para a filha, que só colhe a assinatura
 const FK = n => "ff_fech_" + TID + "_" + n;
@@ -394,18 +394,22 @@ function herdar(pai, n) {
   Object.keys(GF_MINI).forEach(k => { if (k.startsWith(pai + "_")) GF_MINI[n + k.slice(pai.length)] = GF_MINI[k]; });
   try { localStorage.setItem(fotK(n), FOT[n].ok); localStorage.setItem(gfKey(n), JSON.stringify(GF_MEM[n])); } catch (e) { }
 }
-async function responderOntem(b, c, m) {
+// v48 (Lobo 29/12): respondeu "Não" e vai continuar = o serviço já abre (registra o início), sem passar de novo pelos três botões
+async function responderOntem(b, c, m, seguir) {
   const n = String(MN.numero), pai = String(MN.ss_pai); b.disabled = true;
   try {
     await guardar({ t: "resp", ss: pai, d: { nao_concluida: !!c, nao_motivo: ((c ? "Serviço concluído, sem assinatura: " : "") + m).slice(0, 220) } });
     if (c) herdar(pai, n);
-    localStorage.setItem("ffOnt_" + n, JSON.stringify({ c: !!c, m })); ONT = null; if (MN && String(MN.numero) === n) abrirMnt(n); renderSS();
+    localStorage.setItem("ffOnt_" + n, JSON.stringify({ c: !!c, m })); ONT = null; if (seguir) await iniciarChamado(n);
+    if (MN && String(MN.numero) === n) { abrirMnt(n); if (!c && !seguir && $("impBox")) $("impBox").hidden = false; } renderSS();
   } catch (e) { b.disabled = false; $("ontErr").textContent = "Não guardou no celular: " + (e.message || e.name); }
 }
 function ligarOntem() {
   document.querySelectorAll("[data-ont]").forEach(b => { b.onclick = () => { ONT = b.dataset.ont === "1"; telaMnt(); }; });
   document.querySelectorAll("[name=ontM]").forEach(r => { r.onchange = () => { $("ontOut").hidden = r.value !== "Outro"; }; });
-  if ($("ontOk")) $("ontOk").onclick = () => { let m = (document.querySelector("[name=ontM]:checked") || {}).value; if (m === "Outro") m = $("ontOut").value.trim(); if (!m || m.length < 3) { $("ontErr").textContent = "Escolha o motivo."; return; } responderOntem($("ontOk"), ONT, m); };
+  const resp = (b, seguir) => { let m = (document.querySelector("[name=ontM]:checked") || {}).value; if (m === "Outro") m = $("ontOut").value.trim(); if (!m || m.length < 3) { $("ontErr").textContent = "Escolha o motivo."; return; } responderOntem(b, ONT, m, seguir); };
+  if ($("ontOk")) $("ontOk").onclick = () => resp($("ontOk"), !ONT);
+  if ($("ontNao")) $("ontNao").onclick = () => resp($("ontNao"), false);
 }
 const topoSS = x => `<div class="nss"><b>SS ${fmtSS(x.numero)}</b>${x.ss_pai ? `<div>Filha da SS ${fmtSS(x.ss_pai)}</div>` : ""}</div>`;
 const motFilha = x => x.motivo_filha || (NOVAS.find(y => String(y.numero) === String(x.numero)) || {}).motivo_filha || "";   // Lobo 25/12: por que a filha está na lista
